@@ -146,7 +146,7 @@ function extraNote_(x) {
   var f = function (n) { return qtyText_(n); };
   var cs = (x.costs || []).filter(function (c) { return toNumber_(c && c.amount) > 0; }).map(function (c) { return (String(c.name || '기타').trim() || '기타') + ' ' + (String(c.cur || 'KRW').toUpperCase()) + ' ' + f(toNumber_(c.amount)); });
   var mov = x.mov && toNumber_(x.mov.amount) > 0 ? '최소주문 ' + String(x.mov.cur || 'KRW').toUpperCase() + ' ' + f(toNumber_(x.mov.amount)) : '';
-  return [cs.length ? '추가 비용 ' + cs.join(' · ') : '', mov].filter(Boolean).join(' / ');
+  return [cs.length ? '추가 비용 ' + cs.join(' · ') : '', mov, String(x.inc || '').trim() ? 'Incoterms ' + String(x.inc).trim() : ''].filter(Boolean).join(' / ');
 }
 /** VAT 포함 견적이면 VAT 제외 단가 (/1.1, 소수 둘째 자리) */
 function exVat_(price) { var n = toNumber_(price); return n === null ? price : Math.round(n / 1.1 * 100) / 100; }
@@ -764,10 +764,27 @@ function schedMonths_(schedule) {
   var m = Math.round(Number(schedule && !Array.isArray(schedule) ? schedule.months : 0));
   return m > 0 ? Math.max(SCHEDULE_MONTHS.MIN, Math.min(SCHEDULE_MONTHS.MAX, m)) : SCHEDULE_MONTHS.MIN;
 }
-/** 한 달을 몇 칸으로 나누는지: 2 = 반 달(기본), 4 = 0.25개월 */
-function schedUnit_(schedule) { return schedule && !Array.isArray(schedule) && Number(schedule.unit) === 4 ? 4 : 2; }
-/** 막대 길이(칸) → 'n.nM' (반 달 칸은 소수 한 자리, 0.25개월 칸은 두 자리) */
-function schedLen_(len, unit) { return (len / unit).toFixed(unit === 4 ? 2 : 1) + 'M'; }
+/** 한 달을 몇 칸으로 나누는지: 2 = 반 달(기본), 4 = 0.25개월, 1 = 분기 보기(한 칸 = 한 달) */
+function schedUnit_(schedule) { return schedQtr_(schedule) ? 1 : schedule && !Array.isArray(schedule) && Number(schedule.unit) === 4 ? 4 : 2; }
+/** 막대 길이(칸) → 'n.nM' (반 달 칸은 소수 한 자리, 0.25개월 칸은 두 자리, 분기 보기 달 칸은 정수) */
+function schedLen_(len, unit) { return unit === 1 ? len + 'M' : (len / unit).toFixed(unit === 4 ? 2 : 1) + 'M'; }
+var SCHEDULE_YEARS = { MIN: 1, MAX: 5 };   // 분기 보기 표시 연수
+/** 분기 보기: 작성일이 든 분기부터 표시 연수 × 4 분기, 분기마다 3칸(달) */
+function schedQtr_(schedule) { return !!(schedule && !Array.isArray(schedule) && schedule.q); }
+function schedYears_(schedule) {
+  var y = Math.round(Number(schedule && schedule.years));
+  return y > 0 ? Math.max(SCHEDULE_YEARS.MIN, Math.min(SCHEDULE_YEARS.MAX, y)) : 1;
+}
+/** 일정 칸 구조: q 분기 보기 · P 머리글 한 칸(달 또는 분기)의 칸 수 · groups 머리글 칸 수 · slots 전체 칸 · start 첫 칸의 달(1일) */
+function schedGeom_(schedule, base) {
+  var b = base ? new Date(base.getFullYear(), base.getMonth(), 1) : null;
+  if (schedQtr_(schedule)) {
+    var Y = schedYears_(schedule);
+    return { q: true, P: 3, unit: 1, groups: 4 * Y, slots: 12 * Y, start: b && new Date(b.getFullYear(), b.getMonth() - b.getMonth() % 3, 1) };
+  }
+  var M = schedMonths_(schedule), P = schedUnit_(schedule);
+  return { q: false, P: P, unit: P, groups: M, slots: M * P, start: b };
+}
 /** 화면에서 받은 막대 값 검사·보정. len 0 = 비어 있음. slots = 표시 개월 × 2 */
 function normSchedule_(sched, slots) {
   slots = slots || SCHEDULE_SLOTS;
@@ -1245,67 +1262,79 @@ function buildPurchasePlan_(lines, curs, rates, base, schedule, extra) {
 }
 
 /** 구매일정·사업부 담당 확인 탭 (계약·Spot 구매내역서 공통) */
-function scheduleConfirmOps_(base, schedule, extra) {
+/** 구매일정 탭 위치: 기본(계약 · Spot 템플릿) = 4행 연도 · 5행 월 · 6~10행 막대, D열 L/T, E열부터 일정, W·X 칸이 서식 원본 */
+var SCHED_LAYOUT = { yr: 4, mr: 5, r0: 6, lt: 4, c0: 5, fa: 23, fb: 24, minCols: 28 };
+function scheduleConfirmOps_(base, schedule, extra, layout) {
   extra = extra || {};
+  var L = layout || {}, LY = {};
+  Object.keys(SCHED_LAYOUT).forEach(function (k) { LY[k] = L[k] !== undefined ? L[k] : SCHED_LAYOUT[k]; });
   var ops = [];
   var add = function (o) { ops.push(o); };
   var set = function (s, r, c, v) { add({ op: 'set', s: s, r: r, c: c, v: v }); };
-  /* ---------- 구매일정: 작성일 달부터 표시 개월(기본 12) 머리글 (E열부터 달마다 P칸: 반 달 2칸 · 0.25개월 4칸) ---------- */
-  var G = TPL.SCHEDULE, M = schedMonths_(schedule), P = schedUnit_(schedule), slots = M * P, lastCol = 4 + slots, clearTo = Math.max(28, lastCol);
+  /* ---------- 구매일정: 작성일 달부터 표시 개월(기본 12) 머리글 (E열부터 달마다 P칸: 반 달 2칸 · 0.25개월 4칸)
+     분기 보기: 작성일이 든 분기부터 표시 연수 × 4 분기, 분기마다 3칸(한 칸 = 한 달) ---------- */
+  var G = L.sheet || TPL.SCHEDULE, geo = schedGeom_(schedule, base), P = geo.P, slots = geo.slots, C0 = LY.c0;
+  var lastCol = C0 - 1 + slots, clearTo = Math.max(LY.minCols, lastCol), YR = LY.yr, MR = LY.mr;
   add({ op: 'ensureCols', s: G, n: clearTo });   // 표시 개월·칸이 늘어 탭 열이 모자라면 늘림
-  // 일정 칸 너비를 모두 같게 (템플릿에 따라 Y·AA·AB가 넓게 남는 경우가 있음). 0.25개월 칸은 반 너비 → 한 달 너비는 같음
-  var colPx = P === 4 ? Math.round(SCHEDULE_COL_PX / 2) : SCHEDULE_COL_PX;
-  for (var wc = 5; wc <= lastCol; wc++) add({ op: 'width', s: G, c: wc, px: colPx });
-  // 연도(4행)·월(5행) 병합을 먼저 모두 풀어야 서식 복사가 병합 칸과 겹치지 않음
+  // 일정 칸 너비를 모두 같게 (템플릿에 따라 Y·AA·AB가 넓게 남는 경우가 있음). 0.25개월 칸은 반 너비 → 한 달 너비는 같음 · 분기 보기 달 칸은 조금 넓게
+  var colPx = geo.q ? SCHEDULE_COL_PX + 7 : P === 4 ? Math.round(SCHEDULE_COL_PX / 2) : SCHEDULE_COL_PX;
+  for (var wc = C0; wc <= lastCol; wc++) add({ op: 'width', s: G, c: wc, px: colPx });
+  // 연도·월 병합을 먼저 모두 풀어야 서식 복사가 병합 칸과 겹치지 않음
   // (구글 시트: "부분적으로 병합과 교차되는 붙여넣기를 실행할 수 없습니다")
-  add({ op: 'unmerge', s: G, r1: 4, c1: 5, r2: 5, c2: clearTo });
-  // 반 달: 11번째 달(Y)부터는 템플릿에 서식이 없을 수 있어 W·X 서식을 복사 (표시 개월이 늘면 그만큼)
-  // 0.25개월: 템플릿은 반 달 짝이라 모든 칸을 다시 — 달 첫 칸은 W(왼쪽 실선), 나머지는 X(왼쪽 점선·오른쪽 실선)를
-  // 왼쪽부터 차례로 덮어 달 경계는 실선, 달 안 0.25개월 경계는 점선
-  for (var fr = 4; fr <= 10; fr++) {
-    if (P === 2) {
-      for (var fc = 25; fc < lastCol; fc += 2) {
-        add({ op: 'cellFmt', s: G, r: fr, c: fc, fs: G, fr: fr, fc: 23 });
-        add({ op: 'cellFmt', s: G, r: fr, c: fc + 1, fs: G, fr: fr, fc: 24 });
+  add({ op: 'unmerge', s: G, r1: YR, c1: C0, r2: MR, c2: clearTo });
+  // 반 달(기본 템플릿): 11번째 달(Y)부터는 템플릿에 서식이 없을 수 있어 W·X 서식을 복사 (표시 개월이 늘면 그만큼)
+  // 그 밖(0.25개월 · 분기 보기 · 다른 템플릿): 모든 칸을 다시 — 묶음(달 · 분기) 첫 칸은 fa(왼쪽 실선), 나머지는 fb(왼쪽 점선·오른쪽 실선)를
+  // 왼쪽부터 차례로 덮어 묶음 경계는 실선, 안쪽 경계는 점선. 서식 원본 칸(fa)은 맨 나중에 (먼저 덮으면 뒤 칸이 바뀐 서식을 복사함)
+  var allFmt = geo.q || P === 4 || L.allFmt;
+  var fmtCol = function (fr, qc) { add({ op: 'cellFmt', s: G, r: fr, c: qc, fs: G, fr: fr, fc: (qc - C0) % P === 0 ? LY.fa : LY.fb }); };
+  for (var fr = YR; fr <= LY.r0 + SCHEDULE_TASKS.length - 1; fr++) {
+    if (!allFmt) {
+      for (var fc = LY.fa + 2; fc < lastCol; fc += 2) {
+        add({ op: 'cellFmt', s: G, r: fr, c: fc, fs: G, fr: fr, fc: LY.fa });
+        add({ op: 'cellFmt', s: G, r: fr, c: fc + 1, fs: G, fr: fr, fc: LY.fb });
       }
+    } else if (fr === YR) {   // 연도 줄은 첫 칸(E) 서식으로 (W·X 의 연도 줄은 병합 안쪽이라 서식이 없음)
+      for (var yc = C0 + 1; yc <= lastCol; yc++) add({ op: 'cellFmt', s: G, r: fr, c: yc, fs: G, fr: fr, fc: C0 });
     } else {
-      for (var qc = 5; qc <= lastCol; qc++) add({ op: 'cellFmt', s: G, r: fr, c: qc, fs: G, fr: fr, fc: (qc - 5) % P === 0 ? 23 : 24 });
+      for (var qc = C0; qc <= lastCol; qc++) if (qc !== LY.fa) fmtCol(fr, qc);
+      if (LY.fa <= lastCol) fmtCol(fr, LY.fa);
     }
   }
-  for (var mc = 5; mc <= lastCol; mc += P) add({ op: 'merge', s: G, r1: 5, c1: mc, r2: 5, c2: mc + P - 1 });   // 월 칸: 달마다 P칸
-  for (var c = 5; c <= clearTo; c++) set(G, 4, c, '');
-  var y = base.getFullYear(), m = base.getMonth() + 1, segStart = 5;
-  for (var k = 0; k < M; k++) {
-    var col = 5 + k * P;
-    set(G, 5, col, m);
-    var endOfYear = m === 12 || k === M - 1;
+  for (var mc = C0; mc <= lastCol; mc += P) add({ op: 'merge', s: G, r1: MR, c1: mc, r2: MR, c2: mc + P - 1 });   // 월(분기) 칸: P칸씩
+  for (var c = C0; c <= clearTo; c++) set(G, YR, c, '');
+  var st = geo.start || new Date(base.getFullYear(), base.getMonth(), 1);
+  var y = st.getFullYear(), m = st.getMonth() + 1, segStart = C0;
+  for (var k = 0; k < geo.groups; k++) {
+    var col = C0 + k * P, qn = Math.floor((m - 1) / 3) + 1;
+    set(G, MR, col, geo.q ? qn + 'Q' : m);
+    var endOfYear = (geo.q ? qn === 4 : m === 12) || k === geo.groups - 1;
     if (endOfYear) {
-      add({ op: 'cellFmt', s: G, r: 4, c: segStart, fs: G, fr: 4, fc: 5 });
-      set(G, 4, segStart, y + '년');
-      add({ op: 'merge', s: G, r1: 4, c1: segStart, r2: 4, c2: col + P - 1 });
+      add({ op: 'cellFmt', s: G, r: YR, c: segStart, fs: G, fr: YR, fc: C0 });
+      set(G, YR, segStart, y + '년');
+      add({ op: 'merge', s: G, r1: YR, c1: segStart, r2: YR, c2: col + P - 1 });
       segStart = col + P;
     }
-    m++;
-    if (m > 12) { m = 1; y++; }
+    m += geo.q ? 3 : 1;
+    if (m > 12) { m -= 12; y++; }
   }
 
-  // 막대: 6~10행, E(5)열부터 표시 칸 수만큼. L/T(D열)는 막대 길이로 계산
+  // 막대: 일정 줄(기본 6~10행), 일정 첫 열부터 표시 칸 수만큼. L/T(D열)는 막대 길이로 계산
   normSchedule_(schedule, slots).forEach(function (b, i) {
-    var row = 6 + i;
-    set(G, row, 4, b.len ? schedLen_(b.len, P) : b.none ? '-' : '');
+    var row = LY.r0 + i;
+    set(G, row, LY.lt, b.len ? schedLen_(b.len, geo.unit) : b.none ? '-' : '');
     for (var k = 0; k < slots; k++) {
-      add({ op: 'bg', s: G, r: row, c: 5 + k, color: k >= b.start && k < b.start + b.len ? SCHEDULE_COLORS[i] : '#ffffff' });
+      add({ op: 'bg', s: G, r: row, c: C0 + k, color: k >= b.start && k < b.start + b.len ? SCHEDULE_COLORS[i] : '#ffffff' });
     }
   });
 
   /* ---------- 사업부 담당 확인 ---------- */
   // A2 사업부 담당자(이름 직급), B2 제목 = 구매내역서 제목, C2 확인 날짜는 담당자가 직접 입력(노란 칸)
-  var who = normPerson_(extra.confirmer);
-  if (who) set(TPL.CONFIRM, 2, 1, who);
-  else add({ op: 'bg', s: TPL.CONFIRM, r: 2, c: 1, color: TPL.FILL });
-  set(TPL.CONFIRM, 1, 2, '구매내역서 제목');
-  set(TPL.CONFIRM, 2, 2, txt_(extra.title || ''));
-  add({ op: 'bg', s: TPL.CONFIRM, r: 2, c: 3, color: TPL.FILL });
+  var CF = L.confirm || TPL.CONFIRM, who = normPerson_(extra.confirmer);
+  if (who) set(CF, 2, 1, who);
+  else add({ op: 'bg', s: CF, r: 2, c: 1, color: TPL.FILL });
+  set(CF, 1, 2, L.confirmHead || '구매내역서 제목');
+  set(CF, 2, 2, txt_(extra.title || ''));
+  add({ op: 'bg', s: CF, r: 2, c: 3, color: TPL.FILL });
 
   return ops;
 }
@@ -1684,6 +1713,18 @@ function quoteSheetSelected_(values) {
   });
   return out;
 }
+/** HW 양식 견적 종합 값 → 선정한 줄 (B = "Y"&P/N). 3행부터, D P/N · E Part Name · F Qty · G UOM · H U/P · I L/T · K MFG · P Supplier · Q 검토 조건 · R CUR */
+function hwQuoteSelected_(values) {
+  var out = [];
+  (values || []).slice(HW.Q_FIRST - 1).forEach(function (r) {
+    var pn = String(r[3] || '').trim();
+    if (!pn || String(r[1] || '').trim() !== 'Y' + pn) return;
+    if (toNumber_(r[7]) === null) return;
+    out.push({ item: itemKey_(pn), desc: String(r[4] || ''), supplier: String(r[15] || ''), qty: r[5], mfg: String(r[10] || ''), uom: String(r[6] || ''),
+      price: r[7], cur: String(r[17] || 'USD'), lt: String(r[8] || ''), reason: String(r[16] || ''), supplierName: String(r[15] || '') });
+  });
+  return out;
+}
 /**
  * 이력 행들 → Item 별 가장 최근 구매 {year, qty, cur, price, supplier, date} (견적 종합의 '직전 구매' 채우기)
  * values: 구매이력 탭 값 (머리글 포함)
@@ -2016,4 +2057,288 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
 
   /* ---------- 구매일정 · 사업부 담당 확인 (계약 구매내역서와 같음) ---------- */
   return ops.concat(scheduleConfirmOps_(base, schedule, extra));
+}
+
+/* ------------------------------------------------------------------
+ * HW(하드웨어 · 표준부품) 견적 구매내역서
+ * 템플릿: templates/HW_구매내역서_템플릿.xlsx (tools/build_hw_template.py)
+ *   견적 종합: 2행 머리글, 3행부터 견적 낸 업체 줄. A = P/N&Supplier, B = 선정이면 "Y"&P/N (아니면 P/N),
+ *     C L/I · D P/N · E Part Name · F PO Qty · G UOM · H U/P · I Lead Time · J MOQ · K MFG(QPL) · L Need by date ·
+ *     M Quality Doc · N NOTE · O Program · P Supplier · Q 검토 조건(목록) · R CUR
+ *   구매내역서: 3·4행 머리글, 6행부터 자재마다 한 줄. 금번 구매 · 선정 결과는 견적 종합의 "Y"&P/N 줄을 찾아 옴,
+ *     R 부터 업체마다 3칸(U/P · Delivery · Remark), 업체 칸 다음 열 CUR(선정 업체 통화)
+ *   구매요약: 3행 머리글, 4행부터 업체마다 두 줄(업체명 / (공급사, 국가)), 합계 · 원화 합계
+ *   구매일정계획: 2행 연도 · 3행 월(분기) · 4~8행 막대 / 사업부담당확인: B1 품의 제목
+ * 선정은 시트 견적 종합 B열에서도 바꿀 수 있음 ("Y"& 를 붙인 줄이 선정)
+ * ------------------------------------------------------------------ */
+var HW = {
+  SUMMARY: '구매요약', DETAIL: '구매내역서', QUOTE: '견적 종합', SCHEDULE: '구매일정계획', CONFIRM: '사업부담당확인', DATA: '데이터', PROTO: '_proto',
+  P_SUM1: 1, P_SUM2: 2, P_SUM_TOTAL: 3, P_SUM_KRW: 4, P_DET_ROW: 11, P_DET_CUR: 12, P_DET_KRW: 13, P_Q_ROW: 21,
+  Q_FIRST: 3, Q_LAST: 18, D_FIRST: 6, D_V0: 18, D_GROUPS: 16, D_CUR0: 66, S_FIRST: 4, MAX_VENDORS: 20,
+  REASON_LOW: '최저단가', REASON_ONE: '단일견적', REASON_CONTRACT: '장기 계약가'
+};
+/** 시트에 쓸 업체 이름: 업체정보 SUPPLIER(정식 이름)가 있고 다른 업체와 겹치지 않으면 그 이름, 아니면 업체명 */
+function hwNames_(vendors, vendorInfo) {
+  var raw = vendors.map(function (v) { return String(vendorOf_(vendorInfo, v).supplier || '').trim() || v; });
+  return vendors.map(function (v, i) {
+    var dup = raw.some(function (x, j) { return j !== i && x.toUpperCase() === raw[i].toUpperCase(); });
+    return dup ? v : raw[i];
+  });
+}
+/** HW 양식은 자재마다 한 줄 (견적 종합 "Y"&P/N 로 찾음) — 나눈 줄 · 같은 P/N 두 줄이면 만들지 않음 */
+function hwCheckLines_(items) {
+  var seen = {}, bad = [];
+  items.forEach(function (it) {
+    var k = itemKey_(it.item);
+    if (it.part !== undefined || it.sk !== undefined || (k && seen[k])) { if (bad.indexOf(it.item) < 0) bad.push(it.item); }
+    if (k) seen[k] = 1;
+  });
+  if (bad.length) throw new Error('HW 양식은 자재마다 한 줄입니다. Need-by별 · 업체별 수량으로 나눈 줄을 합친 뒤 만들어 주세요 (' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' …' : '') + '). 나눈 줄이 꼭 필요하면 기본 양식으로 만드세요.');
+}
+/** 'yyyy.mm.dd' (여러 건이면 줄마다, 수량 함께) */
+function hwNeedText_(it) {
+  var ps = rfqParts_(it), f = function (d) { var x = toDate_(d); return x ? fmtDate_(x).replace(/-/g, '.') : 'ASAP'; };
+  if (ps.length < 2) return f(ps.length ? ps[0].needBy : it.needBy);
+  return ps.map(function (p) { return f(p.needBy) + ' (' + qtyText_(p.qty) + ')'; }).join('\n');
+}
+function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
+  extra = extra || {};
+  var ops = [], N = vendors.length, n = items.length;
+  if (!N) throw new Error('견적을 받은 업체가 없습니다.');
+  if (N > HW.MAX_VENDORS) throw new Error('HW 양식에는 업체를 ' + HW.MAX_VENDORS + '곳까지 넣을 수 있습니다. 회신 없음 업체를 빼고 만들어 주세요.');
+  hwCheckLines_(items.filter(function (it) { return !it.fixed; }));
+  var add = function (o) { ops.push(o); };
+  var set = function (s, r, c, v) { add({ op: 'set', s: s, r: r, c: c, v: v }); };
+  var Q = HW.QUOTE, D = HW.DETAIL, S = HW.SUMMARY, A = colA_, QR = "'" + Q + "'!";
+  var num = function (v) { var x = toNumber_(v); return x === null ? (v === undefined || v === null ? '' : String(v).trim()) : x; };
+  var XC = extra.costs || {}, xlines = extraLines_(XC, vendors), noted = {};
+  var names = hwNames_(vendors, extra.vendorInfo), nameOf = {};
+  vendors.forEach(function (v, j) { nameOf[v] = names[j]; });
+  var quoted = function (q) { var pr = String(q && q.price == null ? '' : q && q.price).trim(); return !!(q && !q.noReply && pr && !/^no\s*bid$/i.test(pr) && toNumber_(pr) !== null); };
+  var curOfQ = function (q) { return String((q && q.cur) || 'USD').trim().toUpperCase() || 'USD'; };
+
+  // 통화: 견적 낸 업체 · 계약 줄 · 추가 비용 (USD · EUR · JPY · SGD · KRW 순)
+  var usedSet = {};
+  xlines.forEach(function (x) { usedSet[x.cur] = 1; });
+  items.forEach(function (it) {
+    if (it.fixed) { usedSet[curOfQ(it.fixed)] = 1; return; }
+    vendors.forEach(function (v) { var q = (it.quotes || {})[v]; if (quoted(q)) usedSet[curOfQ(q)] = 1; });
+  });
+  var usedCurs = SPOT.CURS.filter(function (c) { return usedSet[c]; });
+  if (!usedCurs.length) usedCurs = ['USD'];
+
+  /* ---------- 선정: 자재마다 선정한 업체 · 사유 ---------- */
+  var pick = items.map(function (it) {
+    if (it.fixed) return { v: it.fixed.vendor, q: { sel: true, review: it.fixed.reason || HW.REASON_CONTRACT, qty: it.qty, uom: it.uom, price: it.fixed.price, cur: it.fixed.cur, lt: it.fixed.lt, moq: it.fixed.moq, mfg: it.fixed.mfg }, fixed: true };
+    var sel = vendors.filter(function (v) { return ((it.quotes || {})[v] || {}).sel && quoted(it.quotes[v]); })[0];
+    return sel ? { v: sel, q: it.quotes[sel] } : null;
+  });
+  var krwOf = function (q) { var p = toNumber_(q.price), qt = toNumber_(q.qty), c = curOfQ(q), r = c === 'KRW' ? 1 : Number(rates[c]); return p !== null && r > 0 ? p * (qt === null ? 1 : qt) * r : null; };
+  var reasonOf = function (it, i) {   // 검토 조건: 적은 검토 문구 · 견적 1곳이면 단일견적 · 최저가면 최저단가
+    var pk = pick[i]; if (!pk) return '';
+    if (String(pk.q.review || '').trim()) return String(pk.q.review).trim();
+    if (pk.fixed) return HW.REASON_CONTRACT;
+    var qs = vendors.filter(function (v) { return quoted((it.quotes || {})[v]); });
+    if (qs.length === 1) return HW.REASON_ONE;
+    var mine = krwOf(pk.q), low = Math.min.apply(null, qs.map(function (v) { var k = krwOf(it.quotes[v]); return k === null ? Infinity : k; }));
+    return mine !== null && mine <= low ? HW.REASON_LOW : '';
+  };
+
+  /* ---------- 견적 종합 ---------- */
+  var qRow = HW.Q_FIRST, groupEnds = [];
+  items.forEach(function (it, i) {
+    var rows = it.fixed ? [it.fixed.vendor] : vendors.filter(function (v) { return quoted((it.quotes || {})[v]); });
+    rows.forEach(function (v) {
+      var r = qRow++, q = it.fixed ? pick[i].q : it.quotes[v], sel = !!(pick[i] && pick[i].v === v);
+      var xv = it.fixed ? null : XC[v], vat = xv && xv.vat;
+      add({ op: 'fmt', s: Q, r: r, from: HW.P_Q_ROW, c1: 1, c2: HW.Q_LAST, fs: HW.PROTO });
+      set(Q, r, 1, '=D' + r + '&P' + r);
+      set(Q, r, 2, sel ? '="Y"&D' + r : '=D' + r);
+      set(Q, r, 3, i + 1);
+      set(Q, r, 4, txt_(it.item));
+      set(Q, r, 5, txt_(it.desc || it.name || ''));
+      var put = function (c, x) { if (x !== undefined && x !== null && String(x).trim() !== '') set(Q, r, c, typeof x === 'number' ? x : txt_(x)); };
+      put(6, num(q.qty !== undefined && String(q.qty).trim() !== '' ? q.qty : it.qty));
+      put(7, q.uom || it.uom);
+      put(8, vat ? exVat_(q.price) : num(q.price));
+      add({ op: 'nf', s: Q, r: r, c: 8, f: curFmt_(curOfQ(q)) });
+      put(9, q.lt); put(10, num(q.moq)); put(11, q.mfg || it.qpl);
+      set(Q, r, 12, hwNeedText_(it));
+      put(13, it.remark === undefined ? RFQ.REMARK : it.remark);
+      var note = [q.remark || '', q.alt ? '대체품 제안: ' + q.alt : '', vat ? 'VAT 포함 견적 ' + qtyText_(toNumber_(q.price)) + ' → VAT 제외 /1.1' : '',
+        xv && !noted[v] ? extraNote_({ costs: xv.costs, mov: xv.mov }) : ''].filter(function (t) { return String(t).trim(); }).join(' / ');   // Incoterms 는 구매요약 칸에
+      if (xv) noted[v] = 1;
+      put(14, note);
+      put(15, it.program);
+      set(Q, r, 16, txt_(it.fixed ? v : nameOf[v]));
+      if (sel) put(17, reasonOf(it, i));
+      set(Q, r, 18, curOfQ(q));
+    });
+    if (rows.length) groupEnds.push(qRow - 1);
+  });
+  var qLast = qRow - 1;
+  if (qLast >= HW.Q_FIRST) {
+    add({ op: 'listRange', s: Q, r1: HW.Q_FIRST, r2: qLast, c: 17, ref: "'" + HW.DATA + "'!$D:$D" });
+    add({ op: 'cf', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST, formula: '=$B' + HW.Q_FIRST + '="Y"&$D' + HW.Q_FIRST, bg: '#ffff00' });   // 선정 줄 노랑 (시트에서 바꿔도 따라감)
+    add({ op: 'border', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST });
+    groupEnds.forEach(function (gr) { add({ op: 'bottom', s: Q, r: gr, c1: 1, c2: HW.Q_LAST, style: 'medium' }); });   // 자재 사이 경계 굵게
+  }
+
+  /* ---------- 구매내역서 ---------- */
+  // 업체 칸: 템플릿은 16곳(R~BM). 적으면 남는 칸을 지우고, 많으면 CUR 앞에 3칸씩 넣음 (먼저 해 두고 아래는 최종 위치로 씀)
+  var G0 = HW.D_GROUPS, CURC = HW.D_V0 + 3 * N;
+  if (N < G0) add({ op: 'deleteCols', s: D, c: HW.D_V0 + 3 * N, n: 3 * (G0 - N) });
+  if (N > G0) {
+    add({ op: 'insertCols', s: D, c: HW.D_CUR0, n: 3 * (N - G0) });
+    for (var gc = HW.D_CUR0; gc < CURC; gc++) {
+      [3, 4].forEach(function (hr) { add({ op: 'cellFmt', s: D, r: hr, c: gc, fs: D, fr: hr, fc: HW.D_V0 + (gc - HW.D_CUR0) % 3 }); });
+      set(D, 4, gc, ['U/P', 'Delivery', 'Remark'][(gc - HW.D_CUR0) % 3]);
+    }
+  }
+  vendors.forEach(function (v, j) {
+    var c = HW.D_V0 + 3 * j;
+    add({ op: 'unmerge', s: D, r1: 3, c1: c, r2: 3, c2: c + 2 });
+    add({ op: 'merge', s: D, r1: 3, c1: c, r2: 3, c2: c + 2 });
+    set(D, 3, c, txt_(nameOf[v]));
+  });
+  add({ op: 'unmerge', s: D, r1: 3, c1: CURC, r2: 4, c2: CURC });
+  add({ op: 'merge', s: D, r1: 3, c1: CURC, r2: 4, c2: CURC });
+  set(D, 3, CURC, 'CUR');
+  // 업체 이름 목록(머리글 칸 목록): 데이터 탭 A열
+  names.forEach(function (nm, j) { set(HW.DATA, j + 1, 1, txt_(nm)); });
+  // 줄 순서: 선정한 자재(업체 순서 → L/I), 그다음 아직 선정하지 않은 자재
+  var order = items.map(function (it, i) { return i; });
+  var vIdx = function (i) { var pk = pick[i]; if (!pk) return 1e9; var k = vendors.indexOf(pk.v); return k < 0 ? 1e8 : k; };
+  order.sort(function (a, b) { return (vIdx(a) - vIdx(b)) || (a - b); });
+  var dRow = function (k) { return HW.D_FIRST + k; };
+  order.forEach(function (i, k) {
+    var it = items[i], r = dRow(k), p = it.prev || {}, key = '"Y"&$B' + r, pk = pick[i];
+    var lk = function (rng, col, dflt) { return '=IFERROR(VLOOKUP(' + key + ', ' + QR + rng + ', ' + col + ', FALSE), ' + (dflt === undefined ? '""' : dflt) + ')'; };
+    add({ op: 'fmt', s: D, r: r, from: HW.P_DET_ROW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
+    for (var c = 0; c < 3 * N; c++) add({ op: 'cellFmt', s: D, r: r, c: HW.D_V0 + c, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_V0 + c % 3 });
+    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_CUR0 });
+    set(D, r, 1, i + 1);
+    set(D, r, 2, txt_(it.item));
+    set(D, r, 3, txt_(it.desc || it.name || ''));
+    set(D, r, 4, txt_(it.uom || ''));
+    if (String(p.year == null ? '' : p.year).trim()) set(D, r, 5, num(p.year));
+    if (String(p.price == null ? '' : p.price).trim()) { set(D, r, 7, num(p.price)); add({ op: 'nf', s: D, r: r, c: 7, f: curFmt_(String(p.cur || 'USD').toUpperCase()) }); }
+    set(D, r, 8, lk('$B:$P', 5));
+    set(D, r, 9, '=N' + r);
+    set(D, r, 10, '=IF(AND(ISNUMBER(H' + r + '), ISNUMBER(I' + r + ')), H' + r + '*I' + r + ', "")');
+    set(D, r, 11, '=IFERROR(VLOOKUP($B' + r + ', ' + QR + '$D:$P, 12, FALSE)&"", ' + fStr_(it.program || '') + ')');
+    set(D, r, 12, lk('$B:$Q', 16));
+    set(D, r, 13, lk('$B:$P', 15));
+    set(D, r, 14, lk('$B:$P', 7));
+    set(D, r, 15, lk('$B:$P', 8));
+    set(D, r, 16, lk('$B:$L', 11, fStr_(hwNeedText_(it))));
+    var cur = pk ? curOfQ(pk.q) : usedCurs[0];
+    [9, 10, 14].forEach(function (c2) { add({ op: 'nf', s: D, r: r, c: c2, f: curFmt_(cur) }); });
+    vendors.forEach(function (v, j) {
+      var c = HW.D_V0 + 3 * j, vk = '$B' + r + '&' + A(c) + '$3';
+      set(D, r, c, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$K, 8, FALSE), "No Bid")');
+      set(D, r, c + 1, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$K, 9, FALSE)&"", "")');
+      set(D, r, c + 2, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$Q, 17, FALSE)&"", "")');
+      var q = (it.quotes || {})[v];
+      if (quoted(q)) add({ op: 'nf', s: D, r: r, c: c, f: curFmt_(curOfQ(q)) });
+    });
+    set(D, r, CURC, lk('$B:$R', 17));
+    if (String(it.program || '').trim() === '') add({ op: 'bg', s: D, r: r, c: 11, color: TPL.FILL });
+  });
+  // 업체 추가 비용 (선택): 그 업체를 견적 종합에서 한 자재라도 선정했을 때만 금액 (시트에서 선정을 바꿔도 따라감)
+  var selRng = function (c) { return QR + '$' + c + '$' + HW.Q_FIRST + ':$' + c + '$' + Math.max(HW.Q_FIRST, qLast); };
+  xlines.forEach(function (x, j) {
+    var r = dRow(n + j), nm = nameOf[x.vendor], xn = x.names.join(' · ');
+    add({ op: 'fmt', s: D, r: r, from: HW.P_DET_ROW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
+    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_CUR0 });
+    set(D, r, 2, '추가 비용'); set(D, r, 3, txt_(xn)); set(D, r, 8, 1);
+    set(D, r, 9, '=IF(SUMPRODUCT((' + selRng('P') + '=' + fStr_(nm) + ')*(' + selRng('B') + '="Y"&' + selRng('D') + '))>0, ' + x.amount + ', 0)');
+    set(D, r, 10, '=IF(AND(ISNUMBER(H' + r + '), ISNUMBER(I' + r + ')), H' + r + '*I' + r + ', "")');
+    set(D, r, 12, '추가 비용'); set(D, r, 13, txt_(nm)); set(D, r, 14, '=I' + r); set(D, r, CURC, x.cur);
+    [9, 10, 14].forEach(function (c2) { add({ op: 'nf', s: D, r: r, c: c2, f: curFmt_(x.cur) }); });
+  });
+  var dLast = dRow(n + xlines.length - 1), curL = A(CURC);
+  if (n + xlines.length) add({ op: 'border', s: D, r1: HW.D_FIRST, c1: 1, r2: dLast, c2: CURC });
+  // 통화별 합계 (USD 등) + 원화 합계 (적용 환율은 숫자로, 기준일 표시)
+  var tr = dLast + 2, totRow = {};
+  usedCurs.filter(function (c) { return c !== 'KRW' || usedCurs.length === 1; }).forEach(function (c, k) {
+    var r = tr + k; totRow[c] = r;
+    add({ op: 'fmt', s: D, r: r, from: HW.P_DET_CUR, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
+    set(D, r, 9, c);
+    set(D, r, 10, '=SUMIF($' + curL + '$' + HW.D_FIRST + ':$' + curL + '$' + dLast + ', "' + c + '", $J$' + HW.D_FIRST + ':$J$' + dLast + ')');
+    add({ op: 'nf', s: D, r: r, c: 10, f: curFmt_(c) });
+  });
+  var kr = tr + Object.keys(totRow).length, md = (base.getMonth() + 1) + '/' + base.getDate();
+  if (!(usedCurs.length === 1 && usedCurs[0] === 'KRW')) {
+    add({ op: 'fmt', s: D, r: kr, from: HW.P_DET_KRW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
+    set(D, kr, 8, md + '일 기준'); set(D, kr, 9, 'KRW');
+    set(D, kr, 10, '=' + usedCurs.map(function (c) {
+      return c === 'KRW' ? 'SUMIF($' + curL + '$' + HW.D_FIRST + ':$' + curL + '$' + dLast + ', "KRW", $J$' + HW.D_FIRST + ':$J$' + dLast + ')' : 'J' + totRow[c] + '*' + Number(rates[c]);
+    }).join('+'));
+    add({ op: 'nf', s: D, r: kr, c: 10, f: curFmt_('KRW') });
+  }
+  if (n) {
+    add({ op: 'listRange', s: D, r1: HW.D_FIRST, r2: dRow(n - 1), c: 6, ref: "'" + HW.DATA + "'!$C$1:$C$18" });
+    add({ op: 'listRange', s: D, r1: HW.D_FIRST, r2: dRow(n - 1), c: 12, ref: "'" + HW.DATA + "'!$B$1:$B$7" });
+  }
+
+  /* ---------- 구매요약: 업체마다 두 줄 (선정한 업체 · 아직 선정이 없으면 견적 낸 업체) ---------- */
+  var sv = vendors.filter(function (v) { return pick.some(function (pk) { return pk && pk.v === v; }); });
+  if (!sv.length) sv = vendors.filter(function (v) { return items.some(function (it) { return quoted((it.quotes || {})[v]); }); });
+  items.forEach(function (it, i) { if (it.fixed && sv.indexOf(it.fixed.vendor) < 0) sv.push(it.fixed.vendor); });
+  var DR = "'" + D + "'!", multi = usedCurs.length > 1;
+  sv.forEach(function (v, k) {
+    var r = HW.S_FIRST + 2 * k, nm = nameOf[v] || v, xv = XC[v] || {};
+    var mine = items.map(function (it, i) { return pick[i] && pick[i].v === v ? it : null; }).filter(Boolean);
+    var top = function (f) { var cnt = {}, best = '', bn = 0; mine.forEach(function (it) { var x = String(f(it) || '').trim(); if (!x) return; cnt[x] = (cnt[x] || 0) + 1; if (cnt[x] > bn) { bn = cnt[x]; best = x; } }); return best; };
+    var reason = (function () { var rs = {}; mine.forEach(function (it) { var x = reasonOf(it, items.indexOf(it)); if (x) rs[x] = (rs[x] || 0) + 1; }); return Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; })[0] || ''; })();
+    var vcur = (function () { var q = mine.length ? pick[items.indexOf(mine[0])].q : null; return q ? curOfQ(q) : usedCurs[0]; })();
+    add({ op: 'fmt', s: S, r: r, from: HW.P_SUM1, c1: 1, c2: 12, fs: HW.PROTO });
+    add({ op: 'fmt', s: S, r: r + 1, from: HW.P_SUM2, c1: 1, c2: 12, fs: HW.PROTO });
+    add({ op: 'height', s: S, r: r, pt: 19.5 }); add({ op: 'height', s: S, r: r + 1, pt: 19.5 });
+    set(S, r, 2, k + 1);
+    set(S, r, 3, txt_(nm));
+    set(S, r + 1, 3, '(공급사' + (String(xv.country || '').trim() ? ', ' + String(xv.country).trim() : '') + ')');
+    set(S, r, 4, txt_(top(function (it) { return String(it.desc || it.name || '').split(/[,(]/)[0]; })));
+    set(S, r, 5, txt_(top(function (it) { return it.uom; })));
+    set(S, r, 6, '=COUNTIFS(' + DR + '$M:$M, $C' + r + ', ' + DR + '$B:$B, "<>추가 비용")');   // 품목수 · 구매량에 추가 비용 줄은 세지 않음 (금액에는 들어감)
+    set(S, r, 7, '=SUMIFS(' + DR + '$H:$H, ' + DR + '$M:$M, $C' + r + ', ' + DR + '$B:$B, "<>추가 비용")');
+    // 구매금액: 통화가 하나면 그 업체 합가 모두, 여럿이면 그 업체 통화 줄만 (다른 통화 추가 비용은 아래 통화별 합계에)
+    set(S, r, 8, multi ? '=SUMIFS(' + DR + '$J:$J, ' + DR + '$M:$M, $C' + r + ', ' + DR + '$' + curL + ':$' + curL + ', "' + vcur + '")' : '=SUMIF(' + DR + '$M:$M, $C' + r + ', ' + DR + '$J:$J)');
+    add({ op: 'nf', s: S, r: r, c: 8, f: curFmt_(vcur) });
+    if (String(xv.inc || '').trim()) set(S, r, 9, String(xv.inc).trim());
+    else add({ op: 'bg', s: S, r: r, c: 9, color: TPL.FILL });
+    if (reason) set(S, r, 10, txt_(reason));
+    if (multi) set(S, r, 11, vcur);   // 통화가 여럿이면 K열 CUR 로 통화별 합계
+    [2, 4, 5, 6, 7, 8, 9, 10].concat(multi ? [11] : []).forEach(function (c) { add({ op: 'merge', s: S, r1: r, c1: c, r2: r + 1, c2: c }); });
+  });
+  var sEnd = HW.S_FIRST + 2 * sv.length - 1, sr = sEnd + 1;
+  if (multi) set(S, 3, 11, 'CUR');
+  var sumCurs = multi ? usedCurs : usedCurs.slice(0, 1), sTot = {};
+  sumCurs.forEach(function (c, k) {
+    var r = sr + k; sTot[c] = r;
+    add({ op: 'fmt', s: S, r: r, from: HW.P_SUM_TOTAL, c1: 1, c2: 12, fs: HW.PROTO });
+    add({ op: 'height', s: S, r: r, pt: 26.25 });
+    set(S, r, 2, multi ? '합  계 (' + c + ')' : '합  계');
+    add({ op: 'merge', s: S, r1: r, c1: 2, r2: r, c2: 5 });
+    var rg = function (col) { return col + HW.S_FIRST + ':' + col + Math.max(HW.S_FIRST, sEnd); };
+    set(S, r, 6, multi ? '=SUMIF(' + rg('K') + ', "' + c + '", ' + rg('F') + ')' : '=SUM(' + rg('F') + ')');
+    set(S, r, 7, multi ? '=SUMIF(' + rg('K') + ', "' + c + '", ' + rg('G') + ')' : '=SUM(' + rg('G') + ')');
+    set(S, r, 8, multi ? '=SUMIF(' + DR + '$' + curL + ':$' + curL + ', "' + c + '", ' + DR + '$J:$J)' : '=SUM(' + rg('H') + ')');   // 통화별 금액은 구매내역서 CUR 열로 (추가 비용 포함)
+    add({ op: 'nf', s: S, r: r, c: 8, f: curFmt_(c) });
+    add({ op: 'merge', s: S, r1: r, c1: 8, r2: r, c2: 10 });
+  });
+  var sk = sr + sumCurs.length, fxc = usedCurs.filter(function (c) { return c !== 'KRW'; });
+  if (fxc.length || multi) {
+    add({ op: 'fmt', s: S, r: sk, from: HW.P_SUM_KRW, c1: 1, c2: 12, fs: HW.PROTO });
+    add({ op: 'height', s: S, r: sk, pt: 26.25 });
+    set(S, sk, 2, '원화 합계');
+    add({ op: 'merge', s: S, r1: sk, c1: 2, r2: sk, c2: 7 });
+    set(S, sk, 8, '=' + sumCurs.map(function (c) { return 'H' + sTot[c] + (c === 'KRW' ? '' : '*' + Number(rates[c])); }).join('+'));
+    add({ op: 'nf', s: S, r: sk, c: 8, f: curFmt_('KRW') });
+    set(S, sk, 10, '※적용환율(' + md + ') : \n' + fxc.map(function (c) { return qtyText_(Number(rates[c])) + '원/' + c; }).join(', '));
+  }
+
+  /* ---------- 구매일정계획 · 사업부담당확인 ---------- */
+  return ops.concat(scheduleConfirmOps_(base, schedule, extra, { sheet: HW.SCHEDULE, yr: 2, mr: 3, r0: 4, lt: 4, c0: 5, fa: 5, fb: 6, minCols: 28, allFmt: true, confirm: HW.CONFIRM, confirmHead: '품의 제목' }));
 }

@@ -155,7 +155,7 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('ptabs', '#purchaseCard .panel', { p1: '.doc-tab[data-doc="spot"]', p7: '#rates .rate-src' }, { bottom: '#remarks' });
   await pg.evaluate(() => { const f = document.getElementById('flowBar'); if (f) f.style.visibility = ''; });
   await pg.click('#btnSchedExample'); await pg.click('#moUp'); await pg.click('#moUp'); await pg.click('#moUp');
-  await shot('gantt', '#schedSub', { p2: '#gbar-1', p3: '#moUp', p6: '#schedUnit', p8: '#gbar-1 [data-gx]' });
+  await shot('gantt', '#schedSub', { p2: '#gbar-1', p3: '#moUp', p6: '#schedUnit', p8: '#gbar-1 [data-gx]', p9: '#schedQtr' });
   await pg.fill('#confirmer', '홍길동 과장');
   await shot('pfoot', '#purchaseCard .panel', { p4: '#btnCreate' }, { top: '#fileName' });
   // 만드는 중 창 (14초째, 3단계)
@@ -221,6 +221,9 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('qdup', '#qItems .q-item[data-i="1"]', { q11: '#qItems .q-item[data-i="1"] .dup' });
   await shot('qbest', '#qItems', { q5: '#qBest .warn-txt', q14: '#qVendorTot h3' }, { top: '#qBest', maxH: 900 });
   await shot('qdec', '#qFilter', { q19: '[data-qdec="need"]' });
+  await pg.click('.q-tpl label:nth-child(2)'); await pg.waitForTimeout(150);
+  await shot('qtpl', '#qTplBox', { q22: '.q-tpl label:nth-child(2)' });
+  await pg.click('.q-tpl label:nth-child(1)'); await pg.waitForTimeout(150);
   await pg.evaluate(() => document.querySelector('#qItems .q-item').scrollIntoView()); await pg.waitForTimeout(200);
   await shot('qsticky', '#qSticky', { q20: '#qPickLow, #qSticky .issue, #qGoCreate' });
   await pg.click('#qBack'); await pg.waitForTimeout(200);

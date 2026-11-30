@@ -109,6 +109,18 @@ for o in ops:
         pass   # 엑셀 미리보기에서는 TRUE/FALSE 값 그대로
     elif op == 'ensureCols':
         pass   # openpyxl 은 열 수 제한이 없음
+    elif op == 'insertCols':
+        ws = wb[o['s']]
+        for m in list(ws.merged_cells.ranges):
+            if m.max_col >= o['c']:
+                ws.unmerge_cells(str(m))
+        ws.insert_cols(o['c'], o['n'])
+    elif op == 'listRange':
+        ws = wb[o['s']]
+        dv = DataValidation(type='list', formula1=o['ref'], showErrorMessage=False)
+        ws.add_data_validation(dv)
+        col = get_column_letter(o['c'])
+        dv.add('%s%d:%s%d' % (col, o['r1'], col, o['r2']))
     elif op == 'deleteCols':
         ws = wb[o['s']]
         for m in list(ws.merged_cells.ranges):

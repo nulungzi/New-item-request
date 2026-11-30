@@ -977,3 +977,67 @@ test('구매내역서에서 뺀 업체: 견적종합 줄 · 통화에 들어가�
   const curs = ops.filter(o => o.op === 'set' && o.s === L.SPOT.DETAIL && o.r === 2 && o.c >= 16 && o.c <= 19).map(o => o.v).filter(Boolean);
   assert.deepStrictEqual(curs, ['USD']);   // V2 의 EUR 은 빠짐
 });
+
+test('구매일정 분기 보기: 작성일이 든 분기부터, 분기마다 3칸 · 연수 1~5', () => {
+  const g = L.schedGeom_({ q: 1, years: 2 }, L.toDate_('2026-11-30'));
+  assert.deepStrictEqual([g.q, g.P, g.groups, g.slots, L.fmtDate_(g.start)], [true, 3, 8, 24, '2026-10-01']);
+  assert.strictEqual(L.schedYears_({ q: 1, years: 9 }), 5);
+  assert.strictEqual(L.schedYears_({ q: 1 }), 1);
+  assert.strictEqual(L.schedUnit_({ q: 1, unit: 4 }), 1);
+  assert.strictEqual(L.schedLen_(5, 1), '5M');
+  const ops = L.scheduleConfirmOps_(L.toDate_('2026-11-30'), { q: 1, years: 2, bars: [{ start: 1, len: 2 }, { start: 3, len: 12 }] }, {});
+  const at = (r, c) => (ops.filter(o => o.op === 'set' && o.r === r && o.c === c).pop() || {}).v;
+  assert.deepStrictEqual([at(5, 5), at(5, 8), at(5, 26)], ['4Q', '1Q', '3Q']);
+  assert.deepStrictEqual([at(4, 5), at(4, 8), at(4, 20)], ['2026년', '2027년', '2028년']);
+  assert.ok(ops.some(o => o.op === 'merge' && o.r1 === 5 && o.c1 === 5 && o.c2 === 7));   // 분기 = 3칸
+  assert.strictEqual(at(6, 4), '2M'); assert.strictEqual(at(7, 4), '12M');
+  const bg = ops.filter(o => o.op === 'bg' && o.r === 7 && o.color !== '#ffffff').map(o => o.c);
+  assert.deepStrictEqual([bg[0], bg[bg.length - 1], bg.length], [8, 19, 12]);
+  // 월 보기는 그대로 (반 달 2칸)
+  const m = L.scheduleConfirmOps_(L.toDate_('2026-11-30'), { months: 12, unit: 2, bars: [] }, {});
+  assert.ok(m.some(o => o.op === 'merge' && o.r1 === 5 && o.c1 === 5 && o.c2 === 6));
+});
+
+test('HW 양식: 견적 종합 "Y"&P/N 선정 · 구매내역서 찾기 · 업체 칸 · 통화 합계 · 구매요약', () => {
+  const items = [
+    { item: 'P1', desc: 'RIVET', uom: 'EA', qty: 100, needBy: L.toDate_('2027-05-01'), program: '737',
+      quotes: { A: { price: '0.4', cur: 'USD', qty: '100', sel: true }, B: { price: '0.5', cur: 'USD', qty: '100' }, C: { price: 'NO BID' } } },
+    { item: 'P2', desc: 'NUT', uom: 'EA', qty: 10, needBy: L.toDate_('2027-03-01'), quotes: { B: { price: '2', cur: 'EUR', qty: '10', sel: true, review: '최단납기' } } }
+  ];
+  const extra = { costs: { B: { costs: [{ name: 'Freight', amount: 50, cur: 'USD' }], inc: 'EXW', country: 'US' } }, vendorInfo: { a: { supplier: 'ALPHA INC' } }, title: 'T' };
+  const ops = L.buildHwPlan_(items, ['A', 'B', 'C'], { USD: 1400, EUR: 1500 }, L.toDate_('2026-11-30'), { q: 1, years: 1, bars: [] }, extra);
+  const at = (s, r, c) => (ops.filter(o => o.op === 'set' && o.s === s && o.r === r && o.c === c).pop() || {}).v;
+  const Q = L.HW.QUOTE, D = L.HW.DETAIL, S = L.HW.SUMMARY;
+  // 견적 종합: 견적 낸 업체만 (C NO BID 는 줄 없음), 선정 줄 B = "Y"&D
+  assert.deepStrictEqual([at(Q, 3, 2), at(Q, 4, 2), at(Q, 5, 2)], ['="Y"&D3', '=D4', '="Y"&D5']);
+  assert.deepStrictEqual([at(Q, 3, 16), at(Q, 4, 16), at(Q, 5, 16)], ['ALPHA INC', 'B', 'B']);
+  assert.strictEqual(at(Q, 3, 17), '최저단가'); assert.strictEqual(at(Q, 5, 17), '최단납기');
+  assert.deepStrictEqual([at(Q, 3, 18), at(Q, 5, 18)], ['USD', 'EUR']);
+  assert.strictEqual(at(Q, 6, 2), undefined);
+  assert.strictEqual(at(Q, 3, 12), '2027.05.01');
+  // 구매내역서: 업체 3곳 → 남는 13곳(39칸) 지움, CUR 은 업체 칸 바로 다음
+  assert.ok(ops.some(o => o.op === 'deleteCols' && o.s === D && o.c === 18 + 9 && o.n === 39));
+  assert.strictEqual(at(D, 3, 18 + 9), 'CUR');
+  assert.strictEqual(at(D, 3, 18), 'ALPHA INC');
+  assert.strictEqual(at(D, 6, 8), '=IFERROR(VLOOKUP("Y"&$B6, \'견적 종합\'!$B:$P, 5, FALSE), "")');
+  assert.strictEqual(at(D, 6, 18), '=IFERROR(VLOOKUP($B6&R$3, \'견적 종합\'!$A:$K, 8, FALSE), "No Bid")');
+  // 추가 비용 줄 · 통화별 합계 (USD · EUR) · 원화
+  assert.strictEqual(at(D, 8, 2), '추가 비용');
+  assert.deepStrictEqual([at(D, 10, 9), at(D, 11, 9), at(D, 12, 9)], ['USD', 'EUR', 'KRW']);
+  assert.strictEqual(at(D, 12, 10), '=J10*1400+J11*1500');
+  // 구매요약: 선정 업체 A · B, 통화가 둘이라 K CUR, Incoterms · 국가
+  assert.deepStrictEqual([at(S, 4, 3), at(S, 6, 3), at(S, 7, 3), at(S, 6, 9), at(S, 6, 11)], ['ALPHA INC', 'B', '(공급사, US)', 'EXW', 'EUR']);
+  // 구매일정계획 · 사업부담당확인
+  assert.strictEqual(at(L.HW.SCHEDULE, 3, 5), '4Q');
+  assert.strictEqual(at(L.HW.CONFIRM, 1, 2), '품의 제목');
+  // 나눈 줄은 만들지 않음
+  assert.throws(() => L.buildHwPlan_([Object.assign({}, items[0], { part: 0 })], ['A'], { USD: 1 }, L.toDate_('2026-11-30'), null, {}), /자재마다 한 줄/);
+});
+
+test('HW 견적 종합에서 선정 줄 읽기 (완료 · 구매 이력)', () => {
+  const rows = [[], [], ['P1ALPHA', 'YP1', 1, 'P1', 'RIVET', 100, 'EA', 0.4, '8 W', '', 'AHG', '2027.05.01', '', '', '737', 'ALPHA INC', '최저단가', 'USD'],
+    ['P1BETA', 'P1', 1, 'P1', 'RIVET', 100, 'EA', 0.5, '', '', '', '', '', '', '', 'BETA', '', 'USD'],
+    ['P2BETA', 'YP2', 2, 'P2', 'NUT', 10, 'EA', 2, '', '', '', '', '', '', '', 'BETA', '최단납기', 'EUR']];
+  const sel = L.hwQuoteSelected_(rows);
+  assert.deepStrictEqual(sel.map(h => [h.item, h.supplier, h.price, h.cur, h.reason]), [['P1', 'ALPHA INC', 0.4, 'USD', '최저단가'], ['P2', 'BETA', 2, 'EUR', '최단납기']]);
+});

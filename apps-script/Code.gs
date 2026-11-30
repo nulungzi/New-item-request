@@ -14,6 +14,7 @@
  *   RFQ2_TEMPLATE_ID (견적요청서 2, 목록형) — templates/견적요청서_템플릿2_목록형.xlsx
  *   ARCHIVE_SHEET_ID (완료 보관) 완료된 기록을 옮겨 둘 다른 스프레드시트 ID
  *   SPOT_TEMPLATE_ID (Spot 견적) Spot 견적 구매내역서 템플릿 구글 시트 ID — templates/Spot_구매내역서_템플릿.xlsx
+ *   HW_TEMPLATE_ID   (선택, HW 양식) HW 견적 구매내역서 템플릿 구글 시트 ID — templates/HW_구매내역서_템플릿.xlsx
  */
 var SHEET_MASTER = '자재정보';
 var SHEET_RATE = '환율';
@@ -840,6 +841,13 @@ function applyPlan_(ss, ops, opt) {
       case 'freeze': sh(o.s).setFrozenRows(o.rows); sh(o.s).setFrozenColumns(o.cols); break;
       case 'checkbox': sh(o.s).getRange(o.r1, o.c, o.r2 - o.r1 + 1, 1).insertCheckboxes(); break;
       case 'deleteCols': sh(o.s).deleteColumns(o.c, o.n); break;
+      case 'insertCols': sh(o.s).insertColumnsBefore(o.c, o.n); break;
+      case 'listRange': {   // 목록: 다른 탭의 칸 (예: '데이터'!$B$1:$B$7) · 목록에 없는 값도 허용
+        var lr = sh(o.s), src = o.ref.match(/^'?(.+?)'?!(.+)$/);
+        lr.getRange(o.r1, o.c, o.r2 - o.r1 + 1, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+          .requireValueInRange(sh(src[1]).getRange(src[2].replace(/\$/g, '')), true).setAllowInvalid(true).build());
+        break;
+      }
       case 'ensureCols': { var ec = sh(o.s), have = ec.getMaxColumns(); if (have < o.n) ec.insertColumnsAfter(have, o.n - have); break; }
       case 'cf': {   // 조건부 서식 규칙을 맨 앞에 추가 (나중에 넣은 규칙이 우선)
         var cfSheet = sh(o.s), rules = cfSheet.getConditionalFormatRules();
@@ -996,6 +1004,11 @@ function systemChecks_() {
     chk('SPOT_TEMPLATE_ID', 'Spot 견적 구매내역서 템플릿', function (ss) {
       var miss = [SPOT.SUMMARY, SPOT.DETAIL, SPOT.QUOTE, SPOT.PROTO].filter(function (n) { return !ss.getSheetByName(n); });
       return miss.length ? '없는 탭 ' + miss.join(', ') : !spotTemplateCurrent_(ss) ? '예전 버전 (Need-by 구분 · 수량 열 없음) — 새 템플릿을 올려 주세요' : '';
+    });
+    if (!prop_('HW_TEMPLATE_ID')) info('HW 양식 템플릿(HW_TEMPLATE_ID)은 아직 없습니다 — 견적 종합에서 HW 양식을 쓰려면 templates/HW_구매내역서_템플릿.xlsx 를 올리고 설정');
+    else chk('HW_TEMPLATE_ID', 'HW 견적 구매내역서 템플릿', function (ss) {
+      var miss = [HW.SUMMARY, HW.DETAIL, HW.QUOTE, HW.SCHEDULE, HW.CONFIRM, HW.DATA, HW.PROTO].filter(function (n) { return !ss.getSheetByName(n); });
+      return miss.length ? '없는 탭 ' + miss.join(', ') : !hwTemplateCurrent_(ss) ? '예전 버전 (견적 종합 R열 CUR 없음) — 새 템플릿을 올려 주세요' : '';
     });
     chk('RFQ_TEMPLATE_ID', '견적요청서 템플릿', function (ss) { return ss.getSheetByName(RFQ.SHEET) ? '' : '"' + RFQ.SHEET + '" 탭 없음'; });
     chk('RFQ2_TEMPLATE_ID', '견적요청서 템플릿 2 (목록형)', function (ss) { return ss.getSheetByName(RFQ2.SHEET) ? '' : '"' + RFQ2.SHEET + '" 탭 없음'; });
@@ -1315,6 +1328,11 @@ function vendorSheet_() {
   return null;
 }
 /** Spot 템플릿이 선정 결과 뒤 W Need-by · X UOM · Y Tax Code · Z SUPPLIER · AA SITE 가 있는 새 버전인지 */
+/** HW 템플릿이 견적 종합 R열 CUR · 구매내역서 CUR 열이 있는 버전인지 */
+function hwTemplateCurrent_(ss) {
+  var q = ss.getSheetByName(HW.QUOTE), d = ss.getSheetByName(HW.DETAIL);
+  return !!q && String(q.getRange(2, 18).getValue()).trim() === 'CUR' && !!d && String(d.getRange(3, HW.D_CUR0).getValue()).trim() === 'CUR';
+}
 function spotTemplateCurrent_(ss) {
   var d = ss.getSheetByName(SPOT.DETAIL);
   var q = ss.getSheetByName(SPOT.QUOTE);
@@ -1456,7 +1474,7 @@ function addRecord_(o) {
     var id = Utilities.formatDate(now, 'Asia/Seoul', 'yyMMdd-HHmmss') + '-' + (Math.random().toString(36) + '000000').slice(2, 8);   // 같은 초에 여러 개 만들어도 겹치지 않게
     var data = { items: o.items || [], due: o.due || '' };
     // group: 같은 소요제기에서 만든 파일 묶음, parent: 이 파일을 만든 견적요청서, fixed: 하나로 만들기 때 같이 들어갈 계약 줄
-    ['group', 'parent', 'fixed', 'reqDates', 'template', 'direct', 'fx'].forEach(function (k) { if (o[k] && (!Array.isArray(o[k]) || o[k].length)) data[k] = o[k]; });
+    ['group', 'parent', 'fixed', 'reqDates', 'template', 'direct', 'fx', 'tpl'].forEach(function (k) { if (o[k] && (!Array.isArray(o[k]) || o[k].length)) data[k] = o[k]; });
     var json = JSON.stringify(data);
     if (json.length > RECORD_CELL_MAX) throw new Error(RECORD_TOO_BIG);
     sh.appendRow([id, o.kind, me_(), now, txt_(o.title), o.url, o.fileId, o.status, '', '', json, now]);
@@ -1575,9 +1593,9 @@ function historyCandidates_(ids) {
         if (d) dates[itemKey_(it.item)] = d;
       });
       try {
-        var q = SpreadsheetApp.openById(r.fileId).getSheetByName(SPOT.QUOTE);
-        if (!q) throw new Error('견적종합 탭이 없습니다');
-        quoteSheetSelected_(q.getDataRange().getValues()).forEach(function (h, k) {
+        var qss = SpreadsheetApp.openById(r.fileId), q = qss.getSheetByName(SPOT.QUOTE), qh = !q && qss.getSheetByName(HW.QUOTE);   // 기본 양식 '견적종합' · HW 양식 '견적 종합'
+        if (!q && !qh) throw new Error('견적종합 탭이 없습니다');
+        (q ? quoteSheetSelected_(q.getDataRange().getValues()) : hwQuoteSelected_(qh.getDataRange().getValues())).forEach(function (h, k) {
           h.mode = /^lta$|^3pp$/i.test(h.reason) ? h.reason.toUpperCase() : 'SPOT 견적';
           h.reqDate = dates[h.item] || firstDate(r) || (parent ? firstDate(parent) : '');
           push(h, k);
@@ -2071,7 +2089,12 @@ function cleanExtra_(extra, vendors) {
       return { name: String(c.name || '기타').trim().slice(0, 40) || '기타', amount: a, cur: cur };
     }).filter(Boolean);
     var mov = x.mov && toNumber_(x.mov.amount) > 0 ? { amount: toNumber_(x.mov.amount), cur: String(x.mov.cur || 'KRW').toUpperCase() } : null;
-    if (costs.length || x.vat || mov) out[v] = { costs: costs, vat: !!x.vat, mov: mov };
+    var inc = String(x.inc || '').trim().toUpperCase().slice(0, 20), country = String(x.country || '').trim().slice(0, 20);   // Incoterms · 국가 (선택, HW 구매요약)
+    if (costs.length || x.vat || mov || inc || country) {
+      out[v] = { costs: costs, vat: !!x.vat, mov: mov };
+      if (inc) out[v].inc = inc;
+      if (country) out[v].country = country;
+    }
   });
   return out;
 }
@@ -2264,8 +2287,10 @@ function apiCreateSpotPurchase(payload) {
 function apiCreateSpotPurchase_(payload) {
   var found = findRecord_(payload.recordId, true);
   if (found.rec.kind !== '견적요청서') throw new Error('견적요청서 기록이 아닙니다.');
-  var tid = prop_('SPOT_TEMPLATE_ID');
-  if (!tid) throw new Error('스크립트 속성 SPOT_TEMPLATE_ID(Spot 견적 구매내역서 템플릿 시트 ID)를 설정해 주세요. README 참고.');
+  var hw = payload.tpl === 'hw';   // HW 양식 (견적 종합에서 고름)
+  var tid = prop_(hw ? 'HW_TEMPLATE_ID' : 'SPOT_TEMPLATE_ID');
+  if (!tid) throw new Error(hw ? 'HW 양식 템플릿이 아직 설정되지 않았습니다. templates/HW_구매내역서_템플릿.xlsx 를 드라이브에 올려 구글 시트로 저장하고 스크립트 속성 HW_TEMPLATE_ID 에 그 ID 를 넣어 주세요 (README 참고). 지금은 기본 양식으로 만들 수 있습니다.'
+    : '스크립트 속성 SPOT_TEMPLATE_ID(Spot 견적 구매내역서 템플릿 시트 ID)를 설정해 주세요. README 참고.');
   // 이미 만든 파일이 있으면 한 번 더 확인 (화면이 again 으로 다시 보냄) · 다른 창에서 견적을 먼저 저장했으면 멈춤
   var hadSpot = !!found.rec.spotFile;
   if (hadSpot && !payload.again && spotLive_(found.rec)) throw new Error(SPOT_EXISTS + '|' + found.rec.spotFile + '|이 견적요청서로 이미 Spot 견적 구매내역서를 만들었습니다. 하나 더 만들려면 한 번 더 누르세요.');
@@ -2281,6 +2306,7 @@ function apiCreateSpotPurchase_(payload) {
   // 하나로 만들기로 붙여 둔 계약 품목이 있으면 앞에 넣음 (견적종합에 계약 업체로 미리 선정)
   items = (found.rec.fixed || []).map(fixedSpotItem_).concat(items);
   if (!items.length) throw new Error('구매내역서에 넣을 품목이 없습니다.');
+  if (hw) hwCheckLines_(items.filter(function (it) { return !it.fixed; }));   // 파일을 만들기 전에 (자재마다 한 줄)
   var vendors = uniq_((payload.vendors || []).map(function (v) { return String(v).trim(); }));
   var rates = {};
   Object.keys(payload.rates || {}).forEach(function (k) { var n = Number(payload.rates[k]); if (n > 0) rates[k] = n; });
@@ -2296,16 +2322,18 @@ function apiCreateSpotPurchase_(payload) {
   var folder = targetFolder_(payload.folder), tpl = DriveApp.getFileById(tid);
   var file = folder ? tpl.makeCopy(name, folder) : tpl.makeCopy(name);
   var ss = SpreadsheetApp.openById(file.getId());
-  if (!spotTemplateCurrent_(ss)) {
+  if (hw ? !hwTemplateCurrent_(ss) : !spotTemplateCurrent_(ss)) {
     DriveApp.getFileById(ss.getId()).setTrashed(true);
-    throw new Error('Spot 구매내역서 템플릿이 예전 버전입니다 (선정 결과 Need-by 옆 수량 열이 없음). ' +
+    throw new Error(hw ? 'HW 구매내역서 템플릿이 예전 버전입니다 (견적 종합 R열 CUR 없음). templates/HW_구매내역서_템플릿.xlsx 를 새로 올려 구글 시트로 저장하고 HW_TEMPLATE_ID 를 바꿔 주세요.'
+      : 'Spot 구매내역서 템플릿이 예전 버전입니다 (선정 결과 Need-by 옆 수량 열이 없음). ' +
       'templates/Spot_구매내역서_템플릿.xlsx 를 새로 올려 구글 시트로 저장하고 SPOT_TEMPLATE_ID 를 바꿔 주세요.');
   }
   trashOnFail_(ss, function () {
-    applyPlan_(ss, buildSpotPlan_(items, vendors, rates, base, payload.schedule, { title: name, confirmer: payload.confirmer, vendorInfo: vendorInfoMap_(), costs: costs }));
-    var proto = ss.getSheetByName(SPOT.PROTO);
+    var x = { title: name, confirmer: payload.confirmer, vendorInfo: vendorInfoMap_(), costs: costs };
+    applyPlan_(ss, hw ? buildHwPlan_(items, vendors, rates, base, payload.schedule, x) : buildSpotPlan_(items, vendors, rates, base, payload.schedule, x));
+    var proto = ss.getSheetByName(hw ? HW.PROTO : SPOT.PROTO);
     if (proto) ss.deleteSheet(proto);
-    ss.setActiveSheet(ss.getSheetByName(SPOT.SUMMARY));
+    ss.setActiveSheet(ss.getSheetByName(hw ? HW.SUMMARY : SPOT.SUMMARY));
   });
   var savedAt = new Date().toISOString(), prevQuote = found.rec.quote || {}, quote = {};
   Object.keys(prevQuote).forEach(function (k) { quote[k] = prevQuote[k]; });   // 회신 없음 · 제목 · 담당자는 그대로 두고
@@ -2315,6 +2343,7 @@ function apiCreateSpotPurchase_(payload) {
   quote.rates = payload.rates; quote.savedAt = savedAt;
   if (payload.exclude) quote.exclude = payload.exclude;
   if (payload.extra) quote.extra = costs;
+  quote.tpl = hw ? 'hw' : '';
   quote.items = (payload.items || []).map(function (it, i) {   // 나눈 줄(at · part)을 지켜야 다시 열었을 때 견적이 다른 품목으로 밀리지 않음
     var o = {}, pv = prevItems[i] || {};
     Object.keys(it).forEach(function (k) { o[k] = it[k]; });
@@ -2328,7 +2357,7 @@ function apiCreateSpotPurchase_(payload) {
   });
   warn += (warn ? '\n' : '') + afterEffect_('Spot 견적 구매내역서 파일은 만들었지만', function () {
     if (rec.id) return;
-    rec = addRecord_({ fx: fx, kind: '견적 구매내역서', title: name, url: ss.getUrl(), fileId: ss.getId(), status: '작성', parent: found.rec.id, group: found.rec.group || found.rec.id,
+    rec = addRecord_({ fx: fx, tpl: hw ? 'hw' : undefined, kind: '견적 구매내역서', title: name, url: ss.getUrl(), fileId: ss.getId(), status: '작성', parent: found.rec.id, group: found.rec.group || found.rec.id,
       items: items.map(function (it) { return { item: it.item, qty: it.qty, needBy: fmtDate_(it.needBy), supplier: it.fixed ? it.fixed.vendor : selectedVendor_(it), deadline: (spotDeadline_(it) || {}).date || '' }; }) });
   });
   if (hadSpot && rec.id) warn += (warn ? '\n' : '') + replaceOldSpot_(found.rec.id, rec.id, ss.getUrl());   // 예전 기록(파일을 지운 것 포함)은 대체됨
