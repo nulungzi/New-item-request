@@ -968,3 +968,12 @@ test('업체 추가 비용 (선택): 업체 · 통화별 줄, 선정했을 때�
   // 품목 사이 굵은 줄
   assert.ok(ops.some(o => o.op === 'bottom' && o.s === L.SPOT.QUOTE && o.style === 'medium' && o.r === L.SPOT.Q_FIRST + 1));
 });
+
+test('구매내역서에서 뺀 업체: 견적종합 줄 · 통화에 들어가지 않음', () => {
+  const items = [{ item: 'K1', name: 'A', qty: 1, uom: 'EA', needBy: L.toDate_('2027-01-10'), quotes: { V1: { price: '10', cur: 'USD', sel: true }, V2: { price: '9', cur: 'EUR' }, V3: { noReply: true } } }];
+  const ops = L.buildSpotPlan_(items, ['V1'], { USD: 1400 }, L.toDate_('2026-11-30'), null, {});
+  const vendCol = ops.filter(o => o.op === 'set' && o.s === L.SPOT.QUOTE && o.c === 30).map(o => o.v);
+  assert.deepStrictEqual(vendCol, ['V1']);
+  const curs = ops.filter(o => o.op === 'set' && o.s === L.SPOT.DETAIL && o.r === 2 && o.c >= 16 && o.c <= 19).map(o => o.v).filter(Boolean);
+  assert.deepStrictEqual(curs, ['USD']);   // V2 의 EUR 은 빠짐
+});

@@ -1794,7 +1794,7 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
   xlines.forEach(function (x) { usedSet[x.cur] = 1; });
   items.forEach(function (it) {
     if (it.fixed && it.fixed.cur) usedSet[String(it.fixed.cur).toUpperCase()] = 1;
-    Object.keys(it.quotes || {}).forEach(function (v) { var q = it.quotes[v] || {}; if (q.cur && !q.noReply) usedSet[String(q.cur).toUpperCase()] = 1; });
+    Object.keys(it.quotes || {}).forEach(function (v) { var q = it.quotes[v] || {}; if (q.cur && !q.noReply && vendors.indexOf(v) >= 0) usedSet[String(q.cur).toUpperCase()] = 1; });   // 구매내역서에 넣는 업체만
   });
   var usedCurs = SPOT.CURS.filter(function (c) { return usedSet[c]; });
   if (!usedCurs.length) usedCurs = ['USD'];

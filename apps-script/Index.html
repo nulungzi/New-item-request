@@ -820,6 +820,19 @@ table.list td.nw { white-space: nowrap }
 .fx-meta { font-family: var(--font-data) } .fx-meta b { color: var(--warn); font-weight: 600 }
 .qprog i { width: 46px; height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--p), var(--surface-2) var(--p)); border: 1px solid var(--line) }
 .qprog.full i { background: var(--ok) }
+.q-filter-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: .86rem }
+.q-filter-bar > span:first-child { margin-right: auto }
+.nr-panel { display: grid; gap: 8px; padding: 10px 12px; margin: 6px 0; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface) }
+.nr-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: .86rem }
+.nr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 10px }
+.nr-v { display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: .88rem }
+.nr-v:hover { background: var(--surface-2) } .nr-v small { margin-left: auto; font-family: var(--font-data) }
+.nr-tools { gap: 8px } .nr-tools .spacer { flex: 1 }
+.incl-list { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 4px 0 8px }
+.incl-v { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-size: .86rem }
+.incl-v.off { background: var(--surface-2); color: var(--muted) } .incl-v.off > span { text-decoration: line-through }
+.incl-v .vtag { margin-left: 2px }
+.vq-table td.in-nb { text-align: center; min-width: 54px } .vq-table td.in-nb input { width: 16px; height: 16px }
 .rate-src { display: block; margin-top: 3px; font: .7rem var(--font-body); color: var(--muted); font-weight: 400 }
 .rate-src.auto { color: var(--ok, #1a7f37) }
 .rate-src.old { color: var(--warn) }
@@ -1388,9 +1401,11 @@ td .empty { border: 0; padding: 18px 8px }
         <div id="qVendorTot"></div>
         <div id="qFixed"></div>
         <h3>품목별 종합</h3>
+        <div id="qFilter"></div>
         <div id="qItems" class="q-items"></div>
       </div>
       <div class="sub" id="qSchedSlot"></div>
+      <div class="sub" id="qIncl"></div>
       <div class="sub">
         <h3>구매내역서 제목 · 사업부 담당 확인</h3>
         <div class="fields wide">
@@ -2589,6 +2604,7 @@ function quoteFor(rec) {
     vendors: (rec.vendors || []).slice(),            // 메일 초안에서 고른 업체만
     noReply: Object.assign({}, saved.noReply || {}),
     valid: Object.assign({}, saved.valid || {}),     // 업체별 견적 유효기간 'yyyy-mm-dd'
+    exclude: Object.assign({}, saved.exclude || {}), // 구매내역서에서 뺄 업체 (만들기 직전에 고름)
     extra: JSON.parse(JSON.stringify(saved.extra || {})),   // 업체별 추가 비용 · VAT 포함 · 최소주문 (선택)
     rates: Object.assign({}, state.rates, saved.rates || {}),
     savedAt: saved.savedAt || '',
@@ -2735,7 +2751,7 @@ function vendorStatus(c, v) {
 }
 function quotePayload(c) {
   return {
-    vendors: c.vendors.slice(), noReply: c.noReply, valid: c.valid || {}, extra: c.extra || {}, rates: c.rates, name: c.name, confirmer: c.confirmer,
+    vendors: c.vendors.slice(), noReply: c.noReply, valid: c.valid || {}, extra: c.extra || {}, exclude: c.exclude || {}, rates: c.rates, name: c.name, confirmer: c.confirmer,
     items: c.items.map(function (x) {
       var quotes = {};
       c.vendors.forEach(function (v) {
@@ -2787,12 +2803,23 @@ function vendorListHtml(rec) {
   }).join('') +
   '<div class="rec-vfoot"><span class="muted">업체별로 모두 입력했으면 종합하세요. 회신이 없는 업체는 입력 창에서 <b>회신 없음</b>을 체크합니다.</span>' +
   '<button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ▴</button>' +
+  '<button class="btn-ghost" type="button" data-nrbulk="' + esc(rec.id) + '" title="여러 업체를 한 번에 회신 없음으로">회신 없음 한 번에</button>' +
   (!spotMade(rec) ? '<button class="btn-ghost" type="button" data-vedit="' + esc(rec.id) + '" title="메일 없이 견적을 입력할 업체를 더하거나 뺍니다">업체 추가 · 빼기</button>' : '') +
   '<span class="row">' + (rec.quoteSheet ? '<a class="btn-ghost" href="' + esc(rec.quoteSheet) + '" target="_blank" rel="noopener">견적 입력용 시트 열기 ↗</a>'
     : '<button class="btn-ghost" type="button" data-qsheet="' + esc(rec.id) + '" title="업체별 탭에 Item code·이름·요청 수량·Need-by 를 채운 구글 시트">견적 입력용 시트 만들기</button>') +
   '<button class="btn" type="button" data-sum="' + esc(rec.id) + '">견적 종합 →</button></span></div>';
 }
 function bindVendorList(box) {
+  box.querySelectorAll('[data-nrbulk]').forEach(function (b) {
+    b.onclick = function () {
+      var rec = recById(b.dataset.nrbulk), c = quoteFor(rec), old = box.querySelector('.nr-panel');
+      if (old) { old.remove(); return; }
+      var wrap = document.createElement('div');
+      wrap.innerHTML = nrPanelHtml(c);
+      box.querySelector('.rec-vfoot').insertAdjacentElement('beforebegin', wrap.firstChild);
+      bindNrPanel(box.querySelector('.nr-panel'), c, function () { refreshVendorList(rec); refreshProgress(rec); });
+    };
+  });
   box.querySelectorAll('[data-vedit]').forEach(function (b) { b.onclick = function () { var r = recById(b.dataset.vedit); openDraft(r.id, r.title, false, r.direct ? 'direct' : 'pick'); }; });
   box.querySelectorAll('[data-vendor]').forEach(function (b) {
     b.onclick = function () { openDrawer(recById(b.dataset.rec), b.dataset.vendor); };
@@ -2878,6 +2905,7 @@ function renderDrawer() {
     '<div class="vq-tip"><span>업체 견적서나 <b>견적 입력용 시트</b>에서 복사해 붙여넣을 수 있습니다 (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</span>' +
     '<span>시트의 <b>줄 전체</b>를 복사하면 Item code로 맞춰 들어가고, 입력 칸만 복사하면 커서가 있는 칸부터 채웁니다.</span><span class="vq-pasted" id="vqPasted"></span></div>' +
     '<div class="vq-wrap"><table class="vq-table"><thead><tr><th class="sticky">No</th><th>Item code</th><th>Item name</th><th>요청 수량</th><th>Need-by</th>' +
+      '<th class="in c-nb" title="이 품목은 견적 불가 (NO BID) — 체크하면 단가 칸에 NO BID">NO BID</th>' +
       Q_COLS.map(function (k) { return '<th class="in c-' + k[0] + '">' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     c.items.map(function (x, i) {
       var q = qOf(x, v), it = x.src, nb = /^no\s*bid$/i.test(String(q.price || '').trim());
@@ -2889,6 +2917,7 @@ function renderDrawer() {
           (x.part === 0 && x.sk === undefined ? '<button type="button" class="link-btn vq-split" data-merge="' + x.at + '" title="나눈 줄을 다시 한 줄로 (첫 줄 견적을 씀)">다시 합치기</button>' : '') +
           (canQtySplit(x) ? '<button type="button" class="link-btn vq-split" data-qsplit="' + i + '" title="한 품목을 두 업체에 나눠 발주할 때: 수량을 나눠 줄마다 다른 업체를 선정 (모든 업체 같이)">업체별 수량 나누기</button>' : '') +
           (x.sk === 0 ? '<button type="button" class="link-btn vq-split" data-qmerge="' + i + '" title="나눈 수량을 다시 한 줄로 (첫 줄 견적을 씀)">수량 다시 합치기</button>' : '') + '</td>' +
+        '<td class="in-nb"><input type="checkbox" data-nbc="' + i + '"' + (nb ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc((it.item || '') + ' NO BID') + '"></td>' +
         Q_COLS.map(function (k, ci) {
           var dis = none ? ' disabled' : '', key = k[0];
           var el = key === 'cur' ? '<select data-f="cur" data-c="' + ci + '"' + dis + '><option value=""></option>' + Q_CURS.map(function (x2) { return '<option' + (q.cur === x2 ? ' selected' : '') + '>' + x2 + '</option>'; }).join('') + '</select>'
@@ -2897,6 +2926,15 @@ function renderDrawer() {
           return '<td class="in-' + key + '">' + el + '</td>';
         }).join('') + '</tr>';
     }).join('') + '</tbody></table></div>';
+  $('vdBody').querySelectorAll('[data-nbc]').forEach(function (k) {   // 품목 NO BID 체크 (단가 칸에 NO BID · 풀면 비움)
+    k.onchange = function () {
+      var x = c.items[+k.dataset.nbc], q = qOf(x, v);
+      q.price = k.checked ? 'NO BID' : (/^no\s*bid$/i.test(String(q.price || '').trim()) ? '' : q.price);
+      var tr = k.closest('tr'), pr = tr.querySelector('[data-f="price"]');
+      if (pr) pr.value = q.price || '';
+      tr.classList.toggle('nobid', k.checked); tr.classList.toggle('filled', qFilled(q));
+    };
+  });
   $('vdBody').querySelectorAll('[data-split]').forEach(function (b) { b.onclick = function () { splitLine(c, +b.dataset.split); renderDrawer(); }; });
   $('vdBody').querySelectorAll('[data-merge]').forEach(function (b) { b.onclick = function () { mergeLine(c, +b.dataset.merge); renderDrawer(); }; });
   $('vdBody').querySelectorAll('[data-qsplit]').forEach(function (b) {
@@ -2915,7 +2953,7 @@ function renderDrawer() {
       var h = function () {
         q[el.dataset.f] = el.value;
         if (el.dataset.f === 'cur') renderVdRates();
-        if (el.dataset.f === 'price') { box.classList.toggle('nobid', /^no\s*bid$/i.test(el.value.trim())); box.classList.toggle('filled', qFilled(q)); }
+        if (el.dataset.f === 'price') { var isNb = /^no\s*bid$/i.test(el.value.trim()); box.classList.toggle('nobid', isNb); box.classList.toggle('filled', qFilled(q)); var nbk = box.querySelector('[data-nbc]'); if (nbk) nbk.checked = isNb; }
       };
       el.oninput = h; el.onchange = h;
     });
@@ -3285,7 +3323,65 @@ function loadDups(c) {
     });
   }).catch(function () { c.dupsAt = 0; });
 }
+/* 회신 없음 여러 업체 한 번에: 체크 → 적용. '견적이 하나도 없는 업체' 를 한 번에 고를 수 있음 */
+function noQuoteVendors(c) { return c.vendors.filter(function (v) { return !c.items.some(function (x) { return qFilled(x.quotes[v]); }); }); }
+function nrPanelHtml(c) {
+  var empty = noQuoteVendors(c);
+  return '<div class="nr-panel"><div class="nr-head"><b>회신 없음 한 번에</b><span class="muted">체크한 업체는 회신 없음(NO BID)으로 · 체크를 풀면 다시 입력 대상</span></div>' +
+    '<div class="nr-list">' + c.vendors.map(function (v) {
+      var n = c.items.filter(function (x) { return qFilled(x.quotes[v]); }).length;
+      return '<label class="nr-v"><input type="checkbox" data-nrv="' + esc(v) + '"' + (c.noReply[v] ? ' checked' : '') + '><span>' + esc(v) + '</span><small class="muted">' + (n ? '견적 ' + n + '/' + c.items.length : '견적 없음') + '</small></label>';
+    }).join('') + '</div>' +
+    '<div class="row nr-tools"><button type="button" class="btn-ghost" data-nrempty' + (empty.length ? '' : ' disabled') + '>견적이 하나도 없는 업체 모두 체크 (' + empty.length + ')</button>' +
+    '<button type="button" class="btn-ghost" data-nrclear>모두 풀기</button><span class="spacer"></span><button type="button" class="btn-ghost" data-nrclose>닫기</button><button type="button" class="btn" data-nrapply>적용</button></div></div>';
+}
+function bindNrPanel(box, c, done) {
+  box.querySelector('[data-nrempty]').onclick = function () { var e = noQuoteVendors(c); box.querySelectorAll('[data-nrv]').forEach(function (k) { if (e.indexOf(k.dataset.nrv) >= 0) k.checked = true; }); };
+  box.querySelector('[data-nrclear]').onclick = function () { box.querySelectorAll('[data-nrv]').forEach(function (k) { k.checked = false; }); };
+  box.querySelector('[data-nrclose]').onclick = function () { done(false); };
+  box.querySelector('[data-nrapply]').onclick = function () {
+    var before = Object.keys(c.noReply).filter(function (v) { return c.noReply[v]; }).length;
+    box.querySelectorAll('[data-nrv]').forEach(function (k) { if (k.checked) c.noReply[k.dataset.nrv] = true; else delete c.noReply[k.dataset.nrv]; });
+    var after = Object.keys(c.noReply).filter(function (v) { return c.noReply[v]; }).length;
+    saveQuoteSilently(c).then(function () { toast('<b>회신 없음 ' + after + '곳으로 저장했습니다</b><span class="muted">' + (after - before >= 0 ? '+' : '') + (after - before) + '곳 · 견적 종합에서는 숨기고, 구매내역서에 넣을지는 만들기 전에 고릅니다</span>'); })
+      .catch(function (e) { toast('<b>저장하지 못했습니다</b><span class="muted">' + esc(e.message || e) + '</span>', 'err'); });
+    done(true);
+  };
+}
+/* 견적 종합 위 막대: 회신 없음 업체 숨김 · 견적 없는 줄 숨김 · 회신 없음 한 번에 */
+function renderQFilter() {
+  var none = qs.vendors.filter(function (v) { return qs.noReply[v]; });
+  $('qFilter').innerHTML = '<div class="q-filter-bar"><span>' + (none.length ? '회신 없음 <b>' + none.length + '곳</b> ' + (state.qShowNone ? '보이는 중' : '숨김') + ' <span class="muted">(' + esc(none.join(', ')) + ')</span>' : '<span class="muted">회신 없음으로 표시한 업체 없음</span>') + '</span>' +
+    '<label class="inline"><input type="checkbox" id="qShowNone"' + (state.qShowNone ? ' checked' : '') + (none.length ? '' : ' disabled') + '> 회신 없음 업체도 보기</label>' +
+    '<label class="inline"><input type="checkbox" id="qHideEmpty"' + (state.qHideEmpty ? ' checked' : '') + '> 그 품목에 견적이 없는 업체 숨기기</label>' +
+    '<button type="button" class="btn-ghost" id="qNrBulk">회신 없음 한 번에 체크</button></div><div id="qNrBox"></div>';
+  $('qShowNone').onchange = function () { state.qShowNone = this.checked; rerenderQSum(); };
+  $('qHideEmpty').onchange = function () { state.qHideEmpty = this.checked; rerenderQSum(); };
+  $('qNrBulk').onclick = function () {
+    var box = $('qNrBox');
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = nrPanelHtml(qs);
+    bindNrPanel(box, qs, function (changed) { box.innerHTML = ''; if (changed) rerenderQSum(); });
+  };
+}
+function rerenderQSum() { qs.name = $('qName').value; qs.confirmer = $('qConfirmer').value; renderQSum(); }
+/* 구매내역서에 넣을 업체 (만들기 직전): 기본은 모두 · 회신 없음 업체 빼기 · 업체마다 체크 */
+function renderQIncl() {
+  qs.exclude = qs.exclude || {};
+  var inc = qs.vendors.filter(function (v) { return !qs.exclude[v]; }).length;
+  $('qIncl').innerHTML = '<h3>구매내역서에 넣을 업체 <span class="muted">(' + inc + '/' + qs.vendors.length + ' · 체크를 풀면 견적종합 · 업체 비교 칸에서 빠짐)</span></h3>' +
+    '<div class="incl-list">' + qs.vendors.map(function (v) {
+      var sel = qs.items.filter(function (x) { return x.quotes[v] && x.quotes[v].sel; }).length;
+      return '<label class="incl-v' + (qs.exclude[v] ? ' off' : '') + '"><input type="checkbox" data-incl="' + esc(v) + '"' + (qs.exclude[v] ? '' : ' checked') + '><span>' + esc(v) + '</span>' +
+        (qs.noReply[v] ? '<small class="vtag">회신 없음</small>' : '') + (sel ? '<small class="vtag ok">선정 ' + sel + '</small>' : '') + '</label>';
+    }).join('') + '</div>' +
+    '<div class="row"><button type="button" class="btn-ghost" id="qExNone"' + (qs.vendors.some(function (v) { return qs.noReply[v]; }) ? '' : ' disabled') + '>회신 없음 업체 빼기</button><button type="button" class="btn-ghost" id="qExAll">모두 넣기</button></div>';
+  $('qIncl').querySelectorAll('[data-incl]').forEach(function (k) { k.onchange = function () { if (k.checked) delete qs.exclude[k.dataset.incl]; else qs.exclude[k.dataset.incl] = true; renderQIncl(); }; });
+  $('qExNone').onclick = function () { qs.vendors.forEach(function (v) { if (qs.noReply[v]) qs.exclude[v] = true; }); renderQIncl(); };
+  $('qExAll').onclick = function () { qs.exclude = {}; renderQIncl(); };
+}
 function renderQSum() {
+  renderQFilter(); renderQIncl();
   // 견적에 나온 외화만 (구매내역서에도 그 통화만 들어감)
   var usedQ = {};
   (qs.rec.fixed || []).forEach(function (l) { if (l.cur) usedQ[String(l.cur).toUpperCase()] = 1; });
@@ -3318,7 +3414,12 @@ function renderQSum() {
         '<label class="field">직전 단가<input data-p="price" value="' + esc(x.prev.price) + '" inputmode="decimal" placeholder="선택"></label>' +
       '</div>' +
       '<div class="scroll"><table class="list q-table"><tr><th>선정</th><th>업체</th><th class="n">U/P</th><th>CUR</th><th class="n">수량</th><th class="n">원화</th><th>순위</th><th>MOQ</th><th>L/T</th><th title="L/T 때문에 소요제기 Need-by 를 못 맞추면 조정 · 구매내역서 Need-by 에 들어감">Need-by</th><th>SUPPLIER REMARKS</th><th>검토 문구</th></tr>' +
-        qs.vendors.map(function (v) {
+        qs.vendors.filter(function (v) {   // 회신 없음 업체는 숨김 (보기를 켜면 보임) · 견적 없는 업체 숨기기를 켜면 그 품목에 견적이 없는 업체도
+          var q0 = x.quotes[v] || {};
+          if (q0.sel) return true;
+          if (qs.noReply[v] && !state.qShowNone) return false;
+          return !(state.qHideEmpty && !qs.noReply[v] && !qFilled(q0));
+        }).map(function (v) {
           var none = !!qs.noReply[v], q = x.quotes[v] || {};
           var price = none ? 'NO BID' : (q.price || '—');
           return '<tr data-v="' + esc(v) + '"' + (none ? ' class="nobid"' : '') + '><td><input type="radio" name="sel-' + i + '"' + (q.sel ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc(v) + ' 선정"></td><td class="nw">' + esc(v) + validTag(qs, v) + altTags(it, q, none) + (qfilesOf(qs.rec, v).length ? ' <a class="vclip" href="' + esc(qfilesOf(qs.rec, v)[0].url) + '" target="_blank" rel="noopener" title="붙인 견적서 열기">📎</a>' : '') + '</td>' +
@@ -3467,12 +3568,17 @@ $('qCreate').onclick = function () {
   var p = quotePayload(qs);
   $('qMsg').innerHTML = '';
   if (!p.vendors.length) { $('qMsg').innerHTML = '<span class="err">메일 초안에서 고른 업체가 없습니다.</span>'; return; }
+  var ex = qs.exclude || {}, inV = p.vendors.filter(function (v) { return !ex[v]; });
+  if (!inV.length) { $('qMsg').innerHTML = '<span class="err">구매내역서에 넣을 업체를 한 곳 이상 체크해 주세요 (아래 \'구매내역서에 넣을 업체\').</span>'; $('qIncl').scrollIntoView({ block: 'center' }); return; }
+  var exSel = [];
+  qs.items.forEach(function (x) { p.vendors.forEach(function (v) { if (ex[v] && x.quotes[v] && x.quotes[v].sel) exSel.push(x.src.item + '(' + v + ')'); }); });
+  if (exSel.length) { $('qMsg').innerHTML = '<span class="err">선정한 업체를 구매내역서에서 뺄 수 없습니다: ' + esc(exSel.join(', ')) + ' — 선정을 바꾸거나 그 업체를 다시 넣어 주세요.</span>'; return; }
   var noRev = [], empty = [];
   qs.items.forEach(function (x) {
     var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
     if (sel && !String(x.quotes[sel].review || '').trim()) noRev.push(x.src.item + '(' + sel + ')');
   });
-  qs.vendors.forEach(function (v) { if (!qs.noReply[v] && !qs.items.some(function (x) { return qFilled(x.quotes[v]); })) empty.push(v); });
+  qs.vendors.forEach(function (v) { if (!ex[v] && !qs.noReply[v] && !qs.items.some(function (x) { return qFilled(x.quotes[v]); })) empty.push(v); });
   if (noRev.length) { $('qMsg').innerHTML = '<span class="err">선정한 업체의 검토 문구를 적어 주세요: ' + esc(noRev.join(', ')) + '</span>'; return; }
   // 선정한 업체 중 견적 유효기간이 지난 곳
   var expired = qs.vendors.filter(function (v) { return validState(qs, v).cls === 'old' && qs.items.some(function (x) { return x.quotes[v] && x.quotes[v].sel; }); });
@@ -3497,7 +3603,7 @@ $('qCreate').onclick = function () {
     // 저장 중인 견적이 있으면 끝난 뒤에 (그 저장 시각을 base 로 보내 다른 창 저장과 섞이지 않게)
     return (qs.saving || Promise.resolve()).catch(function () {}).then(function () {
       return call('apiCreateSpotPurchase', { recordId: qs.rec.id, baseDate: $('base').value, rates: qs.rates, folder: folder.id, name: p.name, confirmer: p.confirmer,
-        schedule: schedPayload(), vendors: p.vendors, items: items, base: qs.savedAt || '', again: again, extra: p.extra });
+        schedule: schedPayload(), vendors: inV, allVendors: p.vendors, exclude: ex, items: items, base: qs.savedAt || '', again: again, extra: p.extra });
     }).then(function (d) {
       qs.rec.quote = p; qs.savedAt = d.savedAt || qs.savedAt;
       $('qMsg').innerHTML = '<span class="ok-msg">Spot 견적 구매내역서를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ↗</a></span>';
@@ -4487,6 +4593,8 @@ var GUIDES = [
       { id: 'q11', img: 'qdup', t: '진행 중 같은 자재 알림', d: '견적 종합에서 같은 자재가 진행 중인 다른 견적요청서 · 구매내역서(모든 담당자)에도 있으면 그 자재 아래에 제목과 담당자가 나옵니다. 두 번 사지 않게 확인하세요.' },
       { id: 'q15', img: 'drive', t: '드라이브에서 견적서 가져오기', d: '+ 드라이브에서를 누르면 최근 30일 파일 · 내 드라이브 폴더 · 이름 찾기(공유받은 파일 포함) · 드라이브 링크로 파일을 골라 여러 개를 한 번에 붙입니다. 기본은 견적요청서 폴더에 [업체]_견적서_날짜_원래이름 으로 복사(원본이 옮겨지거나 지워져도 근거가 남음), 링크만 붙이기를 고르면 복사하지 않고(🔗 점선) 빼도 원본은 그대로입니다.' },
       { id: 'q16', img: 'qnb', t: '다시 만들기 · 테스트 값 지우기', d: '이미 Spot 견적 구매내역서를 만든 견적요청서로 다시 누르면 만든 파일 링크와 함께 한 번 더 확인하고, 하나 더 만들기를 누르면 새 파일을 만듭니다 (예전 기록은 대체됨). 만든 기록을 지웠거나 파일을 휴지통으로 보냈으면 묻지 않고 새로 만들고, 견적요청서 수정 · 업체 바꾸기도 다시 됩니다. 테스트로 넣은 값은 견적 종합 아래 입력한 견적 모두 지우기(두 번 눌러 확인) 또는 입력 창의 이 업체 견적 지우기로 정리합니다.' },
+      { id: 'q17', img: 'qnb', t: '회신 없음 숨기기 · 한 번에 체크 · NO BID 체크', d: '견적 종합에서는 회신 없음 업체 줄을 숨깁니다 (위 막대의 회신 없음 업체도 보기 · 그 품목에 견적이 없는 업체 숨기기로 바꿈). 회신 없음 한 번에 체크(업체 목록 · 견적 종합)로 여러 업체를 고르고, 견적이 하나도 없는 업체를 한 번에 체크할 수 있습니다. 입력 창의 NO BID 칸을 체크하면 그 품목 단가가 NO BID 가 됩니다.' },
+      { id: 'q18', img: 'qnb', t: '구매내역서에 넣을 업체', d: '만들기 직전 구매내역서에 넣을 업체에서 체크를 풀면 그 업체는 견적종합 · 업체 비교 칸에 들어가지 않습니다 (회신 없음 업체 빼기 버튼). 기본은 모두 넣음이고, 뺀 업체의 견적도 기록에는 그대로 남습니다. 선정한 업체는 뺄 수 없습니다.' },
       { id: 'q12', img: 'qtable', t: '추가 비용 · VAT · 최소주문 (선택)', d: '업체 견적서에 Freight · Hazmat · Handling 같은 별도 비용, VAT 포함 단가, 최소주문금액이 있을 때만 추가 비용 · 조건을 펼쳐 적습니다 (없으면 비워 둠). 추가 비용은 그 업체를 한 품목이라도 선정하면 구매내역서 합계에 들어가고(시트에서 선정을 바꿔도 따라감), VAT 포함 단가는 /1.1 로 비교 · 기재됩니다.' },
       { id: 'q13', img: 'qtable', t: '업체별 수량 나누기', d: '한 품목을 두 업체에 나눠 발주할 때 Need-by 칸의 업체별 수량 나누기를 누르고 첫 줄 수량을 적습니다 (나머지는 둘째 줄). 줄마다 다른 업체를 선정하면 구매내역서에도 줄이 나뉘어 들어갑니다. 수량 다시 합치기로 되돌립니다.' },
       { id: 'q14', img: 'qbest', t: '업체별 합계 · 대체품 · MFG', d: '추가 비용이나 최소주문을 적은 업체가 있으면 업체별 합계(선정한 품목 + 추가 비용, 견적 낸 품목 모두 이 업체로 했을 때)가 나오고 최소주문 미달이면 빨갛게 알립니다. 업체가 대체 P/N 을 제안했거나 MFG 가 QPL 과 다르면 업체 이름 옆에 주황 표시가 붙습니다.' },

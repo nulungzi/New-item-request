@@ -2310,7 +2310,10 @@ function apiCreateSpotPurchase_(payload) {
   var savedAt = new Date().toISOString(), prevQuote = found.rec.quote || {}, quote = {};
   Object.keys(prevQuote).forEach(function (k) { quote[k] = prevQuote[k]; });   // 회신 없음 · 제목 · 담당자는 그대로 두고
   var prevItems = prevQuote.items || [];
-  quote.vendors = vendors; quote.rates = payload.rates; quote.savedAt = savedAt;
+  // 구매내역서에서 뺀 업체도 견적 기록에는 남김 (업체 목록 · 견적 그대로, 뺀 업체는 exclude 로)
+  quote.vendors = (payload.allVendors || []).length ? uniq_(payload.allVendors.map(function (v) { return String(v).trim(); })) : vendors;
+  quote.rates = payload.rates; quote.savedAt = savedAt;
+  if (payload.exclude) quote.exclude = payload.exclude;
   if (payload.extra) quote.extra = costs;
   quote.items = (payload.items || []).map(function (it, i) {   // 나눈 줄(at · part)을 지켜야 다시 열었을 때 견적이 다른 품목으로 밀리지 않음
     var o = {}, pv = prevItems[i] || {};
