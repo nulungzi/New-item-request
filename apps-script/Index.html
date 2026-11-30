@@ -431,7 +431,7 @@ a.btn-ghost { display: inline-block; text-decoration: none; border-radius: 6px }
 .cf-prev-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 300px }
 @media (max-width: 760px) { .cf-grid { grid-template-columns: 1fr } }
 .nb-cell select { padding: 3px 4px; font-size: .78rem; max-width: 150px }
-.nb-cell input[type="date"] { display: block; margin-top: 4px; padding: 3px 4px; font: .78rem var(--font-data) }
+.nb-cell input[type="date"], .nb-cell input.dt { display: block; margin-top: 4px; padding: 3px 4px; font: .78rem var(--font-data) }
 .nb-cell input[hidden] { display: none }
 .jump { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font: 600 .7rem var(--font-data); background: var(--warn-soft); color: var(--warn) }
 .lt-dl { display: block; font-size: .72rem; color: var(--muted); white-space: nowrap }
@@ -674,9 +674,9 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: .
 .rq-dates { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2) }
 .rq-list { display: flex; flex-wrap: wrap; gap: 8px }
 .rq-item { display: flex; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line) }
-.rq-item input[type="date"] { width: 150px; padding: 5px 6px }
+.rq-item input[type="date"], .rq-item input.dt { width: 150px; padding: 5px 6px }
 .rq-item input[type="text"] { width: 190px; padding: 5px 6px; text-align: left; font-family: var(--font-body) }
-@media (max-width: 640px) { .rq-list { width: 100% } .rq-item { flex-wrap: wrap; width: 100% } .rq-item input[type="date"] { flex: 1 1 140px; width: auto; min-width: 0 } .rq-item input[type="text"] { flex: 1 1 140px; width: auto; min-width: 0 } }
+@media (max-width: 640px) { .rq-list { width: 100% } .rq-item { flex-wrap: wrap; width: 100% } .rq-item input[type="date"], .rq-item input.dt { flex: 1 1 140px; width: auto; min-width: 0 } .rq-item input[type="text"] { flex: 1 1 140px; width: auto; min-width: 0 } }
 .rq-no { font: 700 .74rem var(--font-data); color: var(--accent); width: 16px; text-align: center }
 .rq-add { padding: 5px 12px; font-size: .84rem }
 .rq-tip { font-size: .8rem }
@@ -1072,6 +1072,7 @@ a.btn-ghost { text-decoration: none }
 .rec-actions .btn-ghost:hover { background: var(--surface-2); color: var(--ink) }
 .rec-actions .vq-btn { background: var(--surface); color: var(--accent); border-color: var(--line); font-weight: 600 }
 .rec-actions .is-next, .rec-actions .is-next:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600 }
+.rec-actions .vq-btn[aria-expanded="true"], .rec-actions .vq-btn.is-next[aria-expanded="true"], .rec-actions .vq-btn.is-next[aria-expanded="true"]:hover { background: var(--surface); border-color: var(--accent); color: var(--accent) }   /* 펼친 동안은 접기 버튼 (흰 바탕에 흰 글자 안 되게) */
 .rec-actions .next-tag { display: none }
 .rec-more { position: relative }
 .rec-more > summary { list-style: none; min-height: 32px; width: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; color: var(--muted); background: var(--surface) }
@@ -1198,6 +1199,13 @@ kbd { font: 11px var(--font-data); border: 1px solid var(--line-strong); border-
   .masthead h1 { font-size: var(--fs-lg) }
   .drawer-tools { gap: 6px } #vdWipe { margin-left: 0 }
 }
+
+/* 날짜 칸 (글자 칸 + 달력 그림) */
+input.dt { font-family: var(--font-data); font-variant-numeric: tabular-nums; min-width: 9.5em; padding-right: 30px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b869c' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 15px }
+input.dt:not(:disabled) { cursor: text }
+input.dt.dt-bad { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft) }
 </style>
 </head>
 <body class="locked">
@@ -1597,7 +1605,7 @@ kbd { font: 11px var(--font-data); border: 1px solid var(--line-strong); border-
         <div class="row">
         <details class="q-menu"><summary class="btn-ghost" aria-label="다른 작업"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg> 더 보기</summary><div class="more-pop">
           <button class="danger" id="qWipe" type="button" title="테스트로 넣은 값을 정리하고 처음부터 입력할 때: 모든 업체의 단가 · 선정 · 회신 없음 · 유효기간 · 추가 비용을 지움 (업체 목록 · 환율 · 소요사업 · 직전 구매는 그대로)">입력한 견적 모두 지우기</button></div></details>
-          <button class="btn-ghost" id="qSave2" type="button">임시 저장</button><button class="btn" id="qCreate" type="button">Spot 견적 구매내역서 만들기</button></div>
+          <button class="btn-ghost" id="qSave2" type="button">임시 저장</button><button class="btn-ghost" id="qCreateNoNr" type="button" hidden title="회신 없음 업체를 구매내역서에서 빼고(견적종합 · 업체 비교 칸 · 통화) 바로 만들기. 선정한 업체는 빼지 않음">회신 없음 빼고 만들기</button><button class="btn" id="qCreate" type="button">Spot 견적 구매내역서 만들기</button></div>
       </div>
       <div class="q-sticky" id="qSticky" aria-live="polite"></div>
     </div>
@@ -2117,7 +2125,7 @@ function renderReqDates() {
   $('rqTip').hidden = state.reqDates.length < 2;
   rows().forEach(function (r) { fillReqSelect(r); });
 }
-$('rqAdd').onclick = function () { state.reqDates.push({ date: $('base').value || '', memo: '' }); renderReqDates(); var last = $('rqList').querySelector('.rq-item:last-child input[type="date"]'); if (last) last.focus(); };
+$('rqAdd').onclick = function () { state.reqDates.push({ date: $('base').value || '', memo: '' }); renderReqDates(); var last = $('rqList').querySelector('.rq-item:last-child [data-f="date"]'); if (last) last.focus(); };
 $('btnAdd').onclick = function () { addRow().querySelector('.f-item').focus(); };
 $('btnClear').onclick = function () { $('reqRows').innerHTML = ''; for (var i = 0; i < 3; i++) addRow(); };
 for (var i = 0; i < 3; i++) addRow();
@@ -2596,11 +2604,11 @@ function openDraft(recordId, title, remind, mode) {
     draft.hints = res[1] || [];
     if (remind && rec) {   // 아직 견적을 입력하지 않은 업체(회신 없음 제외)의 담당자 전부
       var c = quoteFor(rec), wait = (rec.vendors || []).filter(function (v) { var k = vendorStatus(c, v).cls; return k === '' || k === 'part'; });   // 미입력 + 일부만 입력
-      d.vendors.forEach(function (v) { if (wait.indexOf(v.name) >= 0) keep = keep.concat(v.emails); });
+      d.vendors.forEach(function (v) { if (wait.indexOf(v.name) >= 0) keep = keep.concat(keepKeys(v)); });
     } else if (draft.direct && rec) {   // 업체 고르기: 이미 고른 업체
-      d.vendors.forEach(function (v) { if ((rec.vendors || []).indexOf(v.name) >= 0) keep = keep.concat(v.emails); });
+      d.vendors.forEach(function (v) { if ((rec.vendors || []).indexOf(v.name) >= 0) keep = keep.concat(keepKeys(v)); });
     } else if (revised) {   // 수정 메일: 예전에 보낸 업체를 미리 체크
-      d.vendors.forEach(function (v) { if ((rec.vendors || []).indexOf(v.name) >= 0) keep = keep.concat(v.emails); });
+      d.vendors.forEach(function (v) { if ((rec.vendors || []).indexOf(v.name) >= 0) keep = keep.concat(keepKeys(v)); });
     }
     renderDraftVendors(d, keep);
   }).catch(function (e) { $('dmMsg').textContent = e.message || e; });
@@ -2621,6 +2629,9 @@ function showSign(sg) {
   $('dmSignBox').open = sg.source === 'none';
 }
 /* 업체마다 체크 = 그 업체 담당자 전부. '담당자 n명' 을 펼쳐 특정 담당자만 고를 수 있음 */
+/* 미리 체크: 업체 + 메일 주소로 (여러 업체가 같은 메일 주소를 써도 고른 업체만 체크) */
+function keepKey(name, email) { return vkey(name) + '|' + String(email || '').trim().toLowerCase(); }
+function keepKeys(v) { return (v.emails || []).map(function (m) { return keepKey(v.name, m); }); }
 function renderDraftVendors(d, keep) {
   var rank = applyHints(d);
   draft.vendors = d.vendors;
@@ -2632,7 +2643,7 @@ function renderDraftVendors(d, keep) {
         '<small title="' + esc(v.emails.join(', ')) + '">' + esc(v.emails[0] || '') + (v.emails.length > 1 ? ' 외 ' + (v.emails.length - 1) + '개' : '') + '</small></label>' +
         '<button type="button" class="dm-more" data-more="' + i + '" aria-expanded="false">담당자 ' + people.length + '명 ' + ic('down') + '</button></div>' +
       '<div class="dm-people" hidden>' + people.map(function (p) {
-        return '<label><input type="checkbox" data-v="' + i + '" data-e="' + esc(p.email) + '"' + (keep.indexOf(p.email) >= 0 ? ' checked' : '') + '><span>' + esc(p.email) + '</span>' + (p.contact ? '<small>' + esc(p.contact) + '</small>' : '') + '</label>';
+        return '<label><input type="checkbox" data-v="' + i + '" data-e="' + esc(p.email) + '"' + (keep.indexOf(keepKey(v.name, p.email)) >= 0 ? ' checked' : '') + '><span>' + esc(p.email) + '</span>' + (p.contact ? '<small>' + esc(p.contact) + '</small>' : '') + '</label>';
       }).join('') + '</div></div>';
   }).join('') : '<div class="pk-empty">' + (d.missing ? '자재정보 스프레드시트에 "업체정보" 탭(업체명, 이메일 열)을 만들어 주세요. 아래 "새 업체 등록"으로 만들 수도 있습니다.' : '업체정보 탭에 업체가 없습니다.') + '</div>';
   $('dmList').querySelectorAll('[data-vall]').forEach(function (c) {
@@ -2688,7 +2699,9 @@ $('dmAddOk').onclick = function () {
   if (!o.name) { $('dmAddMsg').textContent = '업체명을 적어 주세요.'; return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('dmAddMsg').textContent = '이메일 주소를 확인해 주세요.'; $('dmAddEmail').focus(); return; }
   b.disabled = true; b.textContent = '저장 중…'; $('dmAddMsg').textContent = '';
-  var keep = chosenEmails().concat([email.toLowerCase()]);
+  var keep = [];
+  $('dmList').querySelectorAll('[data-e]:checked').forEach(function (c) { keep.push(keepKey(draft.vendors[+c.dataset.v].name, c.dataset.e)); });
+  keep.push(keepKey(o.name, email));
   call('apiAddVendor', o).then(function (d) {
     renderDraftVendors(d, keep);
     var i = d.vendors.map(function (v) { return v.name.replace(/\s+/g, '').toLowerCase(); }).indexOf(o.name.replace(/\s+/g, '').toLowerCase());
@@ -3602,6 +3615,13 @@ function closeSummary() {
   if (qs) goCard(qs.rec.id);   // 연 카드로 돌아가 잠깐 테두리
 }
 $('qBack').onclick = closeSummary;
+$('qCreateNoNr').onclick = function () {   // 회신 없음 업체를 빼고 바로 만들기 (빼는 것은 '구매내역서에 넣을 업체' 체크와 같음 · 다시 넣으려면 거기서)
+  var out = noReplyToExclude();
+  out.forEach(function (v) { qs.exclude[v] = true; });
+  renderQIncl();
+  if (out.length) toast('<b>회신 없음 ' + out.length + '곳을 빼고 만듭니다</b><span class="muted">' + esc(out.join(', ')) + ' — 다시 넣으려면 구매내역서에 넣을 업체에서 체크</span>');
+  $('qCreate').click();
+};
 $('qCrumbRec').onclick = closeSummary;
 $('qToInput').onclick = closeSummary;
 $('qName').addEventListener('input', function () { if (qs) qs.name = this.value; });
@@ -3671,6 +3691,9 @@ function renderQFilter() {
 }
 function rerenderQSum() { qs.name = $('qName').value; qs.confirmer = $('qConfirmer').value; renderQSum(); }
 /* 구매내역서에 넣을 업체 (만들기 직전): 기본은 모두 · 회신 없음 업체 빼기 · 업체마다 체크 */
+function noReplyToExclude() {   // 회신 없음이면서 아직 넣기로 되어 있고, 선정한 품목도 없는 업체
+  return qs.vendors.filter(function (v) { return qs.noReply[v] && !(qs.exclude || {})[v] && !qs.items.some(function (x) { return x.quotes[v] && x.quotes[v].sel; }); });
+}
 function renderQIncl() {
   qs.exclude = qs.exclude || {};
   var inc = qs.vendors.filter(function (v) { return !qs.exclude[v]; }).length;
@@ -3683,6 +3706,9 @@ function renderQIncl() {
     '<div class="row"><button type="button" class="btn-ghost" id="qExNone"' + (qs.vendors.some(function (v) { return qs.noReply[v]; }) ? '' : ' disabled') + '>회신 없음 업체 빼기</button><button type="button" class="btn-ghost" id="qExAll">모두 넣기</button></div>';
   $('qIncl').querySelectorAll('[data-incl]').forEach(function (k) { k.onchange = function () { if (k.checked) delete qs.exclude[k.dataset.incl]; else qs.exclude[k.dataset.incl] = true; renderQIncl(); }; });
   $('qExNone').onclick = function () { qs.vendors.forEach(function (v) { if (qs.noReply[v]) qs.exclude[v] = true; }); renderQIncl(); };
+  var nrLeft = noReplyToExclude();
+  $('qCreateNoNr').hidden = !nrLeft.length;
+  $('qCreateNoNr').textContent = '회신 없음 ' + nrLeft.length + '곳 빼고 만들기';
   $('qExAll').onclick = function () { qs.exclude = {}; renderQIncl(); };
 }
 function renderQSum() {
@@ -6289,6 +6315,120 @@ $('msReload').onclick = function () {
 };
 
 checkAuth();   // 로그인 확인 → 화면 시작
+/* ---------- 날짜 칸: 년 Tab 월 Tab 일 Tab (두 자리를 쳐도 저절로 넘어가지 않음) ----------
+   브라우저 날짜 칸은 월 · 일 두 자리를 치면 저절로 다음 칸으로 넘어가 이어서 누른 Tab 이 칸 밖으로 나감.
+   모든 날짜 칸을 글자 칸(yyyy-mm-dd)으로 바꾸고: Tab · - . / = 다음 부분, 다 채운 뒤 Tab = 다음 칸.
+   오른쪽 달력 그림을 누르면 달력. 다 채운(맞는) 날짜일 때만 화면에 바뀜이 전해짐. */
+var DT_MAX = [4, 2, 2];
+function dtValid(v) {
+  var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+}
+function dtClean(v) {   // 숫자 · 구분자만, 부분마다 최대 자리 (마지막 부분이 넘치면 다음 부분으로: 20270514 도 됨)
+  v = String(v || '');
+  var trail = /[-./\s]$/.test(v), segs = v.split(/[-./\s]+/).map(function (x) { return x.replace(/\D/g, ''); });
+  if (segs.length && segs[0] === '' && segs.length > 1) segs.shift();
+  for (var i = 0; i < segs.length && i < 3; i++) {
+    if (segs[i].length > DT_MAX[i]) { if (i === segs.length - 1 && i < 2) { segs.push(segs[i].slice(DT_MAX[i])); trail = false; } segs[i] = segs[i].slice(0, DT_MAX[i]); }
+  }
+  segs = segs.slice(0, 3);
+  var out = segs.join('-');
+  if (trail && segs.length < 3 && segs[segs.length - 1] !== '') out += '-';
+  return out;
+}
+function dtFinish(v) {   // 칸을 떠날 때: 한 자리 월 · 일은 0 을 붙이고, 8자리 숫자 · 2027.5.14 도 받음
+  var t = String(v || '').trim();
+  if (!t) return '';
+  if (/^\d{8}$/.test(t)) t = t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6);
+  var n = normDate(t);
+  return n || t;
+}
+function dtUpgrade(el) {
+  if (el.dataset.dt) return;
+  el.dataset.dt = '1';
+  var v = el.value;
+  el.type = 'text'; el.classList.add('dt');
+  el.setAttribute('inputmode', 'decimal'); el.setAttribute('autocomplete', 'off'); el.setAttribute('spellcheck', 'false'); el.maxLength = 10;
+  if (!el.placeholder) el.placeholder = 'yyyy-mm-dd';
+  if (!el.title) el.title = '년 Tab 월 Tab 일 (2027-05-14) · 오른쪽 달력 그림을 눌러 고를 수도 있음';
+  el.value = v;
+}
+function dtScan(root) { (root.querySelectorAll ? root : document).querySelectorAll('input[type="date"]').forEach(dtUpgrade); }
+function dtDispatch(el) { el._dtLast = el.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+function dtPicker(el) {   // 달력: 잠깐 진짜 날짜 칸을 그 자리에 두고 열기
+  var p = document.createElement('input'), r = el.getBoundingClientRect();
+  p.type = 'date'; p.tabIndex = -1; p.setAttribute('aria-hidden', 'true');
+  p.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.bottom + 'px;width:' + r.width + 'px;height:1px;opacity:0;border:0;padding:0;z-index:200';
+  if (dtValid(el.value)) p.value = el.value;
+  document.body.appendChild(p);
+  var done = function () { if (p.value) { el.value = p.value; el.classList.remove('dt-bad'); dtDispatch(el); } p.remove(); el.focus({ preventScroll: true }); };
+  p.addEventListener('change', done); p.addEventListener('blur', function () { setTimeout(function () { if (p.isConnected) p.remove(); }, 200); });
+  try { p.showPicker(); } catch (e) { p.focus(); try { p.click(); } catch (e2) {} }
+}
+(function () {
+  dtScan(document);
+  if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType !== 1) return; if (n.matches && n.matches('input[type="date"]')) dtUpgrade(n); else if (n.querySelector && n.querySelector('input[type="date"]')) dtScan(n); }); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  var isDt = function (t) { return t && t.classList && t.classList.contains('dt'); };
+  document.addEventListener('focusin', function (e) { if (isDt(e.target)) e.target._dtLast = e.target.value; }, true);
+  document.addEventListener('input', function (e) {   // 고르는 중(덜 친 날짜)은 화면에 전하지 않음
+    var el = e.target; if (!isDt(el)) return;
+    var at = el.selectionStart, atEnd = at === el.value.length, c = dtClean(el.value);
+    if (c !== el.value) { el.value = c; if (atEnd) el.setSelectionRange(c.length, c.length); }
+    el.classList.remove('dt-bad');
+    if (el.value === '' || dtValid(el.value)) return;
+    e.stopPropagation();
+  }, true);
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!isDt(el)) return;
+    var f = dtFinish(el.value);
+    if (f !== el.value) el.value = f;
+    if (el.value !== '' && !dtValid(el.value)) { el.classList.add('dt-bad'); e.stopPropagation(); return; }
+    if (e.isTrusted && el._dtLast === el.value) { e.stopPropagation(); return; }   // 이미 전한 값
+    el._dtLast = el.value;
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var el = e.target; if (!isDt(el)) return;
+    var f = dtFinish(el.value);
+    if (f !== el.value) el.value = f;
+    if (el.value !== '' && !dtValid(el.value)) { el.classList.add('dt-bad'); return; }
+    if (el.value !== el._dtLast) dtDispatch(el);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (!isDt(el) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var v = el.value, atEnd = el.selectionStart === v.length && el.selectionEnd === v.length;
+    if ((e.key === 'Tab' && !e.shiftKey) || ((e.key === '-' || e.key === '.' || e.key === '/') && atEnd)) {
+      if (!atEnd) return;
+      var segs = v.split('-');
+      if (v === '' || segs[segs.length - 1] === '' || segs.length >= 3) {   // 빈 칸 · 다 친 날짜: Tab 은 다음 칸으로
+        if (e.key !== 'Tab') e.preventDefault();
+        if (segs.length >= 3 && segs[2].length === 1) { el.value = segs[0] + '-' + segs[1] + '-0' + segs[2]; }
+        return;
+      }
+      e.preventDefault();
+      var last = segs.length - 1;
+      if (last > 0 && segs[last].length === 1) segs[last] = '0' + segs[last];
+      el.value = segs.join('-') + '-';
+      return;
+    }
+    if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); dtPicker(el); }
+  }, true);
+  document.addEventListener('paste', function (e) {
+    var el = e.target; if (!isDt(el)) return;
+    var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\r?\n$/, '');
+    if (/[\t\n]/.test(t)) return;   // 여러 칸 붙여넣기는 표의 붙여넣기로
+    var f = dtFinish(t.trim());
+    if (!dtValid(f)) return;
+    e.preventDefault(); e.stopPropagation(); el.value = f; el.classList.remove('dt-bad'); dtDispatch(el);
+  }, true);
+  document.addEventListener('mousedown', function (e) {   // 오른쪽 달력 그림
+    var el = e.target; if (!isDt(el) || el.disabled || el.readOnly) return;
+    var r = el.getBoundingClientRect();
+    if (e.clientX > r.right - 30) { e.preventDefault(); dtPicker(el); }
+  });
+})();
 </script>
 </body>
 </html>
