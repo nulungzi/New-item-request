@@ -113,6 +113,10 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await pg.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} .gd-hot{display:none}' });
 
   // 사진 찍기: 기준 요소(sel)의 영역, top/bottom 으로 자르기, hot: {stepId: 요소}
+  async function tap(sel) {   // ⋯ 메뉴 안 버튼이면 메뉴를 열고 누름
+    await pg.evaluate(s => { const e = document.querySelector(s); const d = e && e.closest('details'); if (d && !d.open) d.open = true; }, sel);
+    await pg.click(sel);
+  }
   async function shot(id, sel, hot, opt = {}) {
     const el = await pg.$(sel); await el.scrollIntoViewIfNeeded();
     let box = await el.boundingBox();
@@ -125,7 +129,9 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
     shots[id] = { file, w: Math.round(box.width), h: Math.round(box.height) };
     for (const [step, hs] of Object.entries(hot || {})) {
       const h = await pg.$(hs); if (!h) { console.log('no hot', step, hs); continue; }
-      const hb = await h.boundingBox();
+      let hb = await h.boundingBox();
+      if (!hb) { const sm = await h.evaluateHandle(e => { const d = e.closest('details'); return d ? d.querySelector('summary') : e; }); hb = await sm.asElement().boundingBox(); }   // ⋯ 메뉴 안 버튼은 메뉴 단추를 가리킴
+      if (!hb) { console.log('hidden hot', step, hs); continue; }
       hots[step] = [+(((hb.x + hb.width / 2) - box.x) / box.width * 100).toFixed(1), +(((hb.y + hb.height / 2) - box.y) / box.height * 100).toFixed(1)];
     }
     console.log('shot', id, shots[id].w + 'x' + shots[id].h);
@@ -167,12 +173,15 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await pg.click('#rpCancel');
   // 5. 진행 중
   await pg.evaluate(() => showView('records')); await pg.waitForTimeout(300);
-  await shot('records', '#recPanel', { c1: '.rec-ghead', c2: '[data-gdone]', c3: '.rec[data-id="R1"] [data-step="revise"]', c7: '.rec[data-id="R2"] .fx-meta', c10: '[data-po="R3"]' }, { top: '.rec-group' });
+  await shot('records', '#recPanel', { c1: '.rec-ghead', c2: '[data-gdone]', c3: '.rec[data-id="R1"] [data-step="revise"]', c7: '.rec[data-id="R2"] .fx-meta', c10: '[data-po="R3"]', c11: '.rec-actions .is-next' }, { top: '.rec-group' });
+  await pg.evaluate(() => showView('home')); await pg.waitForTimeout(400);
+  await shot('todo', '#hmTodayBox', { c12: '.todo-row [data-tgo]' });
+  await pg.evaluate(() => showView('records')); await pg.waitForTimeout(300);
   await pg.evaluate(() => openRevise(recById('R1'))); await pg.waitForTimeout(200);
   await pg.fill('#rvTbl tr[data-i="0"] [data-f="qty"]', '5');
   await pg.click('#rvAdd'); await pg.fill('#rvTbl tr:last-child [data-f="item"]', 'KERN02200-001'); await pg.fill('#rvTbl tr:last-child [data-f="name"]', 'A88TB0100'); await pg.fill('#rvTbl tr:last-child [data-f="qty"]', '20');
   await shot('revise', '#rvModal .modal-box', { c4: '#rvSave' });
-  await pg.click('#rvCancel');
+  await pg.click('#rvCancel'); await pg.waitForTimeout(650); await pg.click('#rvCancel'); await pg.waitForTimeout(150);   // 고친 내용이 있으면 한 번 더 눌러 닫음
   await pg.click('#recArchive'); await pg.waitForTimeout(400);
   await pg.check('[data-arc="A3"]');
   await shot('archive', '#recPanel', { c5: '[data-arcback="A1"]', c6: '#arcDel' }, { top: '#recPanel .rec-tools', maxH: 560 });
@@ -186,13 +195,13 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('check', '#ckModal .modal-box', { c9: '#ckSum' });
   await pg.click('#ckClose');
   // 사업부 확인 메일
-  await pg.click('[data-cf="R3"]'); await pg.waitForTimeout(400);
+  await tap('[data-cf="R3"]'); await pg.waitForTimeout(400);
   await shot('confirm', '#cfModal .modal-box', { m2: '#cfPrev', m3: '#cfSend' });
   await pg.click('#cfCancel');
   await pg.click('[data-toggle="R1"]'); await pg.waitForTimeout(150);
   await shot('vlist', '.rec[data-id="R1"]', { q1: '[data-vendor="OMI"]', q2: '[data-qsheet]', q10: '.rec[data-id="R1"] .qprog' });
   // 메일 초안
-  await pg.click('[data-draft="R1"]'); await pg.waitForTimeout(300);
+  await tap('[data-draft="R1"]'); await pg.waitForTimeout(300);
   await pg.check('[data-vall="0"]'); await pg.click('[data-more="1"]'); await pg.check('[data-e="jun@cbol.example.com"]'); await pg.check('[data-vall="3"]');
   await shot('draft', '#draftModal .modal-box', { r3: '[data-more="1"]', r4: '#dmOk', r6: '#dmHintAll' });
   await pg.click('#dmCancel');
@@ -203,7 +212,7 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('drive', '#fpModal .modal-box', { q15: '#fpOk' });
   await pg.click('#fpCancel'); await pg.waitForTimeout(100);
   await pg.click('#vdExtra summary').catch(() => {}); await pg.waitForTimeout(150);
-  await shot('qtable', '#vDrawer .drawer', { q3: '#vdBody tr[data-i="0"] [data-f="price"]', q8: '#vdAttach', q9: '#vdValid', q12: '#vdExtra summary', q13: '#vdBody [data-qsplit]' });
+  await shot('qtable', '#vDrawer .drawer', { q3: '#vdBody tr[data-i="0"] [data-f="price"]', q8: '#vdAttach', q9: '#vdValid', q12: '#vdExtra summary', q13: '#vdBody [data-qsplit]', q21: '.vq-keys' });
   await pg.click('#vdDone'); await pg.waitForTimeout(300);
   // 견적 종합
   await pg.click('[data-sum="R1"]'); await pg.waitForTimeout(300);
@@ -211,6 +220,9 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('qnb', '#qItems .q-item[data-i="0"]', { q4: '#qItems .q-item[data-i="0"] tr[data-v="CBOL"] input[type="radio"]', q7: '#qItems .q-item[data-i="0"] tr[data-v="CBOL"] [data-f="nbMode"]', q16: '#qItems .q-item[data-i="0"] .q-head', q17: '#qItems .q-item[data-i="0"] tr[data-v] td.nw', q18: '#qItems .q-item[data-i="0"] input[type="radio"]' });
   await shot('qdup', '#qItems .q-item[data-i="1"]', { q11: '#qItems .q-item[data-i="1"] .dup' });
   await shot('qbest', '#qItems', { q5: '#qBest .warn-txt', q14: '#qVendorTot h3' }, { top: '#qBest', maxH: 900 });
+  await shot('qdec', '#qFilter', { q19: '[data-qdec="need"]' });
+  await pg.evaluate(() => document.querySelector('#qItems .q-item').scrollIntoView()); await pg.waitForTimeout(200);
+  await shot('qsticky', '#qSticky', { q20: '#qPickLow, #qSticky .issue, #qGoCreate' });
   await pg.click('#qBack'); await pg.waitForTimeout(200);
   await pg.click('[data-vendor="Aerovac"]'); await pg.waitForTimeout(400);
   await pg.click('[data-split="2"]'); await pg.waitForTimeout(200);

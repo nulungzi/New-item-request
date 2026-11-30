@@ -17,15 +17,19 @@
   --ink: #16203a;
   --muted: #5a6680;
   --line: #d9e0ec;
+  --line-strong: #8692a8;      /* 입력칸 테두리 (배경 대비 3:1 이상) */
+  --placeholder: #6b7791;      /* 흐린 안내 글 (투명도 없이 4.5:1) */
   --accent: #2550c4;
   --accent-ink: #ffffff;
   --accent-soft: #c9daf8;
-  --ok: #1b7a4b;
+  --ok: #176b42;
   --ok-soft: #dff3e8;
-  --spot: #b05314;
+  --spot: #9a4610;
   --spot-soft: #fbe9dc;
   --warn: #b42318;
   --warn-soft: #fde4e1;
+  --warn-tone: #8a5a00;        /* 주의 (빨강보다 약함): 곧 끝남 · 확인 필요 */
+  --warn-tone-soft: #fff1d6;
   --priced: #7a4d00;
   --fill-priced: #fbefc9;
   --bar-stock: #aeb6c4;
@@ -33,26 +37,34 @@
   --bar-plan: #f1cf6a;
   --bar-plan-edge: #c79a1d;
   --bar-plan-ink: #3a2d05;
+  --shadow: rgba(15, 23, 42, .14);
   --gc0: #2f5fd0; --gc1: #0e8a74; --gc2: #7b52c9; --gc3: #b8730f; --gc4: #c23b72; --g-tint: 7%;
   --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --r: 8px;
+  /* 숫자·코드는 고정폭, 그 안의 한글은 본문 글꼴로 (고정폭 글꼴에 한글이 없어 섞이면 들쭉날쭉) */
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+  /* 글자 크기 (가장 작은 글자 12px) · 조작 높이 · 모서리 */
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 17px; --fs-xl: 20px; --fs-2xl: 26px;
+  --ctl-sm: 30px; --ctl-md: 36px; --ctl-lg: 40px;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px; --r: 8px;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11151f; --surface: #181e2b; --surface-2: #1f2737; --ink: #e6eaf2; --muted: #9aa5bb; --line: #2c3548;
-    --accent: #7b9cff; --accent-ink: #0d1324; --accent-soft: #24345f; --ok: #5fd39a; --ok-soft: #173426;
-    --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-soft: #3d1c1a; --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
-    --bar-plan: #c9a43c; --bar-plan-edge: #f1cf6a; --bar-plan-ink: #1b1503; color-scheme: dark;
-  --gc0: #7b9cff; --gc1: #45cdb3; --gc2: #b39bff; --gc3: #f0b45a; --gc4: #ff8fb6; --g-tint: 13%; --line: #39445c; --muted: #a7b1c5;
+    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
+    --accent: #7b9cff; --accent-ink: #0d1324; --accent-soft: #263a6b; --ok: #5fd39a; --ok-soft: #173426;
+    --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-soft: #3d1c1a; --warn-tone: #ffcf7a; --warn-tone-soft: #3d2f12;
+    --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
+    --bar-plan: #c9a43c; --bar-plan-edge: #f1cf6a; --bar-plan-ink: #1b1503; --shadow: rgba(0, 0, 0, .45); color-scheme: dark;
+    --gc0: #7b9cff; --gc1: #45cdb3; --gc2: #b39bff; --gc3: #f0b45a; --gc4: #ff8fb6; --g-tint: 13%;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #11151f; --surface: #181e2b; --surface-2: #1f2737; --ink: #e6eaf2; --muted: #9aa5bb; --line: #2c3548;
-  --accent: #7b9cff; --accent-ink: #0d1324; --accent-soft: #24345f; --ok: #5fd39a; --ok-soft: #173426;
-  --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-soft: #3d1c1a; --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
-  --bar-plan: #c9a43c; --bar-plan-edge: #f1cf6a; --bar-plan-ink: #1b1503; color-scheme: dark;
-  --gc0: #7b9cff; --gc1: #45cdb3; --gc2: #b39bff; --gc3: #f0b45a; --gc4: #ff8fb6; --g-tint: 13%; --line: #39445c; --muted: #a7b1c5;
+    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
+    --accent: #7b9cff; --accent-ink: #0d1324; --accent-soft: #263a6b; --ok: #5fd39a; --ok-soft: #173426;
+    --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-soft: #3d1c1a; --warn-tone: #ffcf7a; --warn-tone-soft: #3d2f12;
+    --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
+    --bar-plan: #c9a43c; --bar-plan-edge: #f1cf6a; --bar-plan-ink: #1b1503; --shadow: rgba(0, 0, 0, .45); color-scheme: dark;
+    --gc0: #7b9cff; --gc1: #45cdb3; --gc2: #b39bff; --gc3: #f0b45a; --gc4: #ff8fb6; --g-tint: 13%;
 }
 
 * { box-sizing: border-box }
@@ -105,12 +117,11 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .modal-box.ck-box { width: min(760px, 100%); grid-template-rows: auto auto auto minmax(0, 1fr) auto }
 .ck-sum { display: flex; flex-wrap: wrap; gap: 8px }
 .ck-sum span { font: 600 .8rem var(--font-data); padding: 3px 10px; border-radius: 999px; background: var(--surface-2) }
-.ck-sum .bad { background: var(--warn-soft); color: var(--warn) } .ck-sum .ok { background: var(--ok-soft, #e3f4ea); color: var(--ok) } .ck-sum .warn { background: #fff1d6; color: #8a5a00 }
+.ck-sum .bad { background: var(--warn-soft); color: var(--warn) } .ck-sum .ok { background: var(--ok-soft, #e3f4ea); color: var(--ok) } .ck-sum .warn { background: var(--warn-tone-soft); color: var(--warn-tone) }
 .ck-list { overflow: auto; display: grid; gap: 10px; padding-right: 4px }
 .ck-group h3 { margin: 0 0 4px; font-size: .86rem }
 .ck-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 3px 0; font-size: .86rem; overflow-wrap: anywhere }
-.ck-row.ck-bad { color: var(--warn); font-weight: 600 } .ck-row.ck-info { color: var(--muted) } .ck-row.ck-warn { color: #8a5a00 }
-:root[data-theme="dark"] .ck-row.ck-warn, :root[data-theme="dark"] .ck-sum .warn { color: #ffcf7a } :root[data-theme="dark"] .ck-sum .warn { background: #3d2f12 }
+.ck-row.ck-bad { color: var(--warn); font-weight: 600 } .ck-row.ck-info { color: var(--muted) } .ck-row.ck-warn { color: var(--warn-tone) }
 .modal-box.draft-box { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto auto; width: min(1180px, 100%) }
 .dm-remind { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--spot-soft); font-size: .86rem }
 .dm-remind input { padding: 5px 8px }
@@ -348,7 +359,8 @@ a.btn-ghost { display: inline-block; text-decoration: none; border-radius: 6px }
 .today-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10, 16, 32, .08); border-color: var(--accent) }
 .today-card small { color: var(--muted); font-size: .8rem }
 .today-card b { font: 700 1.9rem/1.1 var(--font-data) }
-.today-card .tc-sub { font-size: .78rem; color: var(--muted) }
+.today-card .tc-sub { font-size: var(--fs-xs); color: var(--muted) }
+.al-chip.clickable { cursor: pointer } .al-chip.clickable:hover { text-decoration: underline; text-underline-offset: 2px }
 .today-card.late b { color: var(--warn) } .today-card.soon b { color: var(--spot) } .today-card.ok b { color: var(--ok) }
 .today-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between }
 .today-head h2 { font-size: 1.05rem }
@@ -790,10 +802,8 @@ table.list td.nw { white-space: nowrap }
 .months-box input { width: 56px; text-align: center; font-family: var(--font-data) }
 .vtag { display: inline-block; margin-left: 6px; font: 600 .68rem var(--font-data); padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; vertical-align: 1px }
 .vtag:empty { display: none }
-.vtag.soon { background: #fff1d6; color: #8a5a00 }
+.vtag.soon { background: var(--warn-tone-soft); color: var(--warn-tone) }
 .vtag.old { background: var(--warn-soft); color: var(--warn) }
-:root[data-theme="dark"] .vtag.soon { background: #3d2f12; color: #ffcf7a }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vtag.soon { background: #3d2f12; color: #ffcf7a } }
 .vclip { font-size: .8rem; text-decoration: none; margin-left: 4px }
 .vd-extra { padding: 6px 20px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: .86rem; flex: none }
 .vd-extra > summary { cursor: pointer; padding: 2px 0 }
@@ -1021,6 +1031,173 @@ td .empty { border: 0; padding: 18px 8px }
   .krw-bar i { transition: none }
 }
 
+
+/* ===== 디자인 정리 (토큰 · 위계 · 아이콘 · 상태) ===== */
+input, select, textarea { border-color: var(--line-strong) }
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1 }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: var(--ring) }
+:focus-visible { outline-color: var(--accent) }
+.ic { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; display: inline-block }
+.btn-x .ic, .qf-x .ic, .it-x .ic { width: 13px; height: 13px; vertical-align: -1px }
+.drawer-x .ic, .gd-x .ic { width: 18px; height: 18px }
+.btn, .btn-ghost { min-height: var(--ctl-md); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-md) }
+.btn { padding: 0 18px } .btn-ghost { padding: 0 14px }
+a.btn-ghost { text-decoration: none }
+/* 머리: 한 줄로 낮게 */
+.masthead { align-items: center; padding-bottom: 0 }
+.masthead h1 { font-size: var(--fs-xl) }
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: var(--fs-xs) }
+.masthead-side { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: flex-end }
+.masthead-side .legend { font-size: var(--fs-xs) }
+.user-row .btn-ghost, .db-row .btn-ghost { min-height: var(--ctl-sm); padding: 0 10px; font-size: var(--fs-sm) }
+/* 칩: 종류 = 각진 태그, 상태·기한 = 알약 · 높이 22px · 한글은 본문 글꼴 */
+.chip { height: 22px; line-height: 22px; padding: 0 8px; border-radius: var(--r-sm); font: 600 var(--fs-xs)/22px var(--font-body); letter-spacing: 0 }
+.al-chip, .po-chip, .mail-chip, .cf-sent, .rev-chip { min-height: 22px; line-height: 20px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent }
+.cf-sent { background: var(--ok-soft); color: var(--ok) }
+.mail-chip { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500 }
+.chip, .al-chip, .mail-chip, .vtag, .po-chip, .side-count, .side-alert, .dm-hint, .vq-part, .ck-sum span, .best-tag, .qprog { font-family: var(--font-body); letter-spacing: 0 }
+.vtag, .dm-hint { font-size: var(--fs-xs) }
+.fx-meta b, .rec-meta b { font-family: var(--font-body) }
+/* 회신 없음: 지운 줄이 아니라 회색 줄 */
+.q-table tr.nobid td, .vq-table tr.vq.nobid td { text-decoration: none }
+.v-st.none, .vtag.none { background: var(--surface-2); color: var(--muted); text-decoration: none }
+/* 진행 중 카드: 다음 할 일 1개만 채운 버튼 · 완료는 구분선 뒤 글자 버튼 */
+.rec-group { padding: 12px; gap: 10px; border-left-width: 4px }
+.rec { padding: 14px 16px; border-radius: var(--r-md) }
+.rec-title { font-size: var(--fs-base); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere }
+.rec-meta { font-size: var(--fs-sm); gap: 6px 14px; align-items: center }
+.rec-actions { gap: 6px; align-self: start }
+.rec-actions .btn-ghost, .rec-actions .btn { min-height: 32px; padding: 0 12px; font-size: var(--fs-sm); border-radius: var(--r-sm) }
+.rec-actions .btn-ghost { color: var(--ink); border-color: var(--line) }
+.rec-actions .btn-ghost:hover { background: var(--surface-2); color: var(--ink) }
+.rec-actions .vq-btn { background: var(--surface); color: var(--accent); border-color: var(--line); font-weight: 600 }
+.rec-actions .is-next, .rec-actions .is-next:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600 }
+.rec-actions .next-tag { display: none }
+.rec-more { position: relative }
+.rec-more > summary { list-style: none; min-height: 32px; width: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; color: var(--muted); background: var(--surface) }
+.rec-more > summary::-webkit-details-marker { display: none }
+.rec-more > summary:hover, .rec-more[open] > summary { color: var(--ink); background: var(--surface-2) }
+.rec-more > summary .ic { width: 16px; height: 16px }
+.more-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 190px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 10px 28px var(--shadow) }
+.more-pop > a, .more-pop > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--ink); cursor: pointer; white-space: nowrap }
+.more-pop > a:hover, .more-pop > button:hover, .more-pop > a:focus-visible, .more-pop > button:focus-visible { background: var(--surface-2) }
+.more-pop > hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px }
+.more-pop .danger { color: var(--warn) }
+.trk { max-width: 520px }
+.trk-s, button.trk-s { font-size: var(--fs-xs) }
+.trk-s.cur { color: var(--accent); font-weight: 700 }
+.trk-s.cur .trk-d { box-shadow: 0 0 0 3px var(--accent-soft) }
+.trk-l { word-break: keep-all }
+/* 표: 머리글은 본문 글꼴 12px · 숫자는 자리 맞춤 */
+table.list th { font: 600 var(--fs-xs)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); background: var(--surface-2) }
+table.list td.n, .q-table .krw, .q-table .rank, .data { font-variant-numeric: tabular-nums }
+.q-table tr.sel td { background: color-mix(in srgb, var(--ok) 10%, var(--surface)) }
+.q-table tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ok) }
+#qBest h3, #qVendorTot h3 { font-size: var(--fs-lg); font-weight: 700 }
+#qBest h3 .muted, #qVendorTot h3 .muted { font-size: var(--fs-sm); font-weight: 400 }
+/* 견적 입력 창: 조작 높이 하나로 · 지우기는 오른쪽 끝 */
+.drawer-head .eyebrow { text-transform: none; letter-spacing: 0; font: 500 var(--fs-xs)/1.4 var(--font-body); color: var(--muted) }
+.drawer-head h2 { font-size: var(--fs-xl) }
+.drawer-x { width: 36px; height: 36px; border-radius: var(--r-sm); display: grid; place-items: center }
+.drawer-tools .btn-ghost, .drawer-tools select, .drawer-tools input:not([type=checkbox]), .drawer-tools .toggle, .vd-files .btn-ghost { min-height: var(--ctl-md); padding-block: 0; font-size: var(--fs-md); border-radius: var(--r-sm) }
+.drawer-tools .toggle { display: inline-flex; align-items: center }
+#vdWipe { order: 99; margin-left: auto; border-color: transparent; background: transparent; font-size: var(--fs-sm) }
+#vdWipe:hover { background: var(--warn-soft) }
+.vq-wrap { box-shadow: inset -14px 0 12px -12px var(--shadow) }
+.vq-table th { font: 600 var(--fs-xs) var(--font-body); letter-spacing: 0 }
+.vq-table input, .vq-table select, .vq-table textarea { min-height: 32px; border-color: var(--line-strong) }
+.drawer-foot .btn, .drawer-foot .btn-ghost { min-height: var(--ctl-lg) }
+.vd-save { font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); white-space: nowrap }
+.vd-save.ok { background: var(--ok-soft); color: var(--ok) } .vd-save.busy { color: var(--accent) } .vd-save.bad { background: var(--warn-soft); color: var(--warn) }
+.vd-save:empty { display: none }
+.vq-hint { min-height: 20px; font-size: var(--fs-xs); color: var(--muted); padding: 0 2px }
+.vq-hint b { font-family: var(--font-data); color: var(--ink) } .vq-hint.bad, .vq-hint.bad b { color: var(--warn) }
+.vq-keys { font-size: var(--fs-xs); color: var(--muted) }
+kbd { font: 11px var(--font-data); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); color: var(--ink) }
+#vdBody.compact .c-opt, #vdBody.compact td.opt { display: none }
+.vq-cols { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden }
+.vq-cols button { border: 0; border-radius: 0; background: var(--surface); color: var(--muted); padding: 0 10px; min-height: 30px; font-size: var(--fs-sm) }
+.vq-cols button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600 }
+/* 한 번 더 눌러 확인: 같은 모양 (글자 · 3초 막대 · 저절로 풀림) */
+.arm2 { position: relative; overflow: hidden }
+.arm2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: currentColor; opacity: .55; transform-origin: left; animation: arm2 var(--arm-ms, 3000ms) linear forwards }
+@keyframes arm2 { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+@media (prefers-reduced-motion: reduce) { .arm2::after { animation: none } }
+/* 알림: 되돌리기 같은 버튼 */
+.toast .t-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.toast .t-acts button { border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 3px 10px; font-size: var(--fs-sm); color: var(--ink); background: var(--surface-2); line-height: 1.3 }
+.toast .t-acts button:hover { border-color: var(--accent); color: var(--accent) }
+/* 공통 상태: 비어 있음 · 불러오는 중 · 실패 */
+.state-err { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r-md) }
+.state-err b { color: var(--warn) }
+/* 위치 표시 (진행 중 › 견적요청서 › 견적 종합) */
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--muted) }
+.crumb button { border: 0; background: none; padding: 0; color: var(--accent); font-size: inherit }
+.crumb button:hover { text-decoration: underline }
+.crumb .ic { width: 12px; height: 12px }
+.rec.back-here { animation: back-here 1.4s ease }
+@keyframes back-here { 0%, 40% { box-shadow: 0 0 0 3px var(--accent) } 100% { box-shadow: 0 0 0 0 transparent } }
+/* 새 소요제기 단계 막대: 뒤가 비쳐 보이게 */
+.flow-bar { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2) }
+/* 판정 확인: 경고 줄만 */
+.confirm-box.auto { background: var(--ok-soft); border-color: transparent }
+#tbl tr.flagged > td:first-child { box-shadow: inset 3px 0 0 var(--warn-tone) }
+/* 홈 · 오늘 할 일 목록 */
+.todo { display: grid; gap: 6px }
+.todo-h { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between }
+.todo-h h3 { font-size: var(--fs-lg); font-weight: 700 }
+.todo-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface) }
+.todo-row .tag { justify-self: start; font: 600 var(--fs-xs)/22px var(--font-body); padding: 0 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); white-space: nowrap }
+.todo-row .tag.late { background: var(--warn-soft); color: var(--warn) } .todo-row .tag.soon { background: var(--warn-tone-soft); color: var(--warn-tone) } .todo-row .tag.go { background: var(--accent-soft); color: var(--accent) }
+.todo-row .t { min-width: 0; display: grid; gap: 1px } .todo-row .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 }
+.todo-row .t small { color: var(--muted); font-size: var(--fs-sm); word-break: keep-all }
+.todo-row .acts { display: flex; gap: 6px; align-items: center }
+.todo-row .acts .btn, .todo-row .acts .btn-ghost { min-height: 32px; font-size: var(--fs-sm); padding: 0 12px }
+.todo-empty { padding: 14px; border: 1px dashed var(--line); border-radius: var(--r-md); color: var(--muted); font-size: var(--fs-sm) }
+.todo-later { font-size: var(--fs-sm); color: var(--muted) }
+.todo-later button { border: 0; background: none; color: var(--accent); padding: 0; font-size: inherit }
+@media (max-width: 640px) { .todo-row { grid-template-columns: minmax(0, 1fr) } .todo-row .acts { flex-wrap: wrap } }
+/* 견적 종합 결정 모드 */
+.q-dec { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center }
+.q-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--r-pill); min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); display: inline-flex; gap: 6px; align-items: center }
+.q-chip b { font-family: var(--font-data) }
+.q-chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.q-chip.warn b { color: var(--warn-tone) } .q-chip.bad b { color: var(--warn) } .q-chip[aria-pressed="true"] b { color: inherit }
+.q-keys { font-size: var(--fs-xs); color: var(--muted) }
+.q-item { scroll-margin-top: 80px; scroll-margin-bottom: 90px }
+.q-item.cur { outline: 2px solid var(--accent); outline-offset: 2px }
+.q-item.fold .q-meta, .q-item.fold .scroll, .q-item.fold > .row, .q-item.fold .dup { display: none }
+.q-item.hide { display: none }
+.q-fold { border: 0; background: none; color: var(--muted); padding: 0 4px; display: inline-grid; place-items: center }
+.q-fold .ic { transition: transform .15s; width: 16px; height: 16px }
+.q-item:not(.fold) .q-fold .ic { transform: rotate(90deg) }
+.q-head { cursor: pointer }
+.q-head input, .q-head a, .q-head button:not(.q-fold) { cursor: auto }
+.q-pick { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap }
+.q-pick.none { color: var(--warn-tone) } .q-pick.ok { color: var(--ok) } .q-pick.rev { color: var(--warn) }
+.q-flag { font: 600 var(--fs-xs)/20px var(--font-body); padding: 0 7px; border-radius: var(--r-pill); background: var(--warn-tone-soft); color: var(--warn-tone); white-space: nowrap }
+.q-flag.bad { background: var(--warn-soft); color: var(--warn) }
+.w-rev.need { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft) }
+.q-sticky { position: sticky; bottom: 0; z-index: 8; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px -20px -18px; padding: 10px 20px;
+  border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 -8px 20px var(--shadow); border-radius: 0 0 var(--r) var(--r) }
+.q-sticky .sum { font-size: var(--fs-sm) } .q-sticky .sum b { font-family: var(--font-data) }
+.q-sticky .bar { width: 120px; height: 8px; border-radius: 9px; background: var(--line); overflow: hidden } .q-sticky .bar i { display: block; height: 100%; background: var(--ok); transition: width .25s }
+.q-sticky .issue { border: 1px solid transparent; background: var(--warn-tone-soft); color: var(--warn-tone); border-radius: var(--r-pill); min-height: 28px; padding: 0 10px; font-size: var(--fs-sm); font-weight: 600 }
+.q-sticky .issue.bad { background: var(--warn-soft); color: var(--warn) }
+.q-sticky .sp { flex: 1 }
+.q-sticky .btn, .q-sticky .btn-ghost { min-height: 34px; font-size: var(--fs-sm) }
+@media (max-width: 640px) { .q-sticky { margin: 4px -14px -14px; padding: 8px 14px } .q-sticky .bar { width: 70px } .q-keys { display: none } }
+.q-menu { position: relative } .q-menu > summary { list-style: none } .q-menu > summary::-webkit-details-marker { display: none }
+.q-menu .more-pop { bottom: calc(100% + 4px); top: auto }
+/* 좁은 화면: 한글은 낱말 단위로 줄바꿈 */
+@media (max-width: 640px) {
+  body { word-break: keep-all; overflow-wrap: anywhere }
+  .rec-group { padding: 8px } .rec { padding: 12px }
+  .masthead-side { justify-content: flex-start }
+  .masthead-side .legend { display: none }   /* 좁은 화면: 범례는 판정 결과 표에 있으니 머리에서 뺌 */
+  .masthead h1 { font-size: var(--fs-lg) }
+  .drawer-tools { gap: 6px } #vdWipe { margin-left: 0 }
+}
 </style>
 </head>
 <body class="locked">
@@ -1034,7 +1211,7 @@ td .empty { border: 0; padding: 18px 8px }
     <div class="err" id="loginMsg" role="alert"></div>
     <div class="login-foot muted">
       <span>처음 로그인하면 자동으로 등록됩니다 · 로그인하고 <span id="loginHours">4</span>시간이 지나면 자동 로그아웃</span>
-      <a id="loginSwitch" href="https://accounts.google.com/AccountChooser" target="_top" rel="noopener">다른 Google 계정으로 접속 ↗</a>
+      <a id="loginSwitch" href="https://accounts.google.com/AccountChooser" target="_top" rel="noopener">다른 Google 계정으로 접속 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
     </div>
   </form>
 </div>
@@ -1047,7 +1224,7 @@ td .empty { border: 0; padding: 18px 8px }
   </div>
   <div class="masthead-side">
     <div class="legend"><span class="chip chip-ok">LTA</span><span class="chip chip-ok">3PP</span> 계약 구매내역서 · <span class="chip chip-priced">SPOT 단가</span> Spot 구매내역서 · <span class="chip chip-spot">SPOT 견적</span> 견적요청서</div>
-    <div class="row user-row"><span class="muted" id="userWho"></span><button class="btn-ghost" id="btnCheck" type="button" title="설정 · 권한 · 시트 상태를 지금 계정으로 점검 (배포 직후 · 이상할 때)">점검</button><button class="btn-ghost theme-btn" id="btnTheme" type="button" title="화면 밝기: 자동(PC 설정) → 밝게 → 어둡게">◐ 자동</button><button class="btn-ghost" id="btnLogout" type="button">로그아웃</button></div>
+    <div class="row user-row"><span class="muted" id="userWho"></span><button class="btn-ghost" id="btnCheck" type="button" title="설정 · 권한 · 시트 상태를 지금 계정으로 점검 (배포 직후 · 이상할 때)">점검</button><button class="btn-ghost theme-btn" id="btnTheme" type="button" title="화면 밝기: 자동(PC 설정) → 밝게 → 어둡게">자동</button><button class="btn-ghost" id="btnLogout" type="button">로그아웃</button></div>
     <div class="row db-row"><span class="muted" id="dbStamp"></span><button class="btn-ghost" id="btnDbRefresh" type="button" title="자재정보 시트에서 고친 최신 값을 다시 불러옵니다">DB 새로고침</button></div>
   </div>
 </header>
@@ -1069,6 +1246,7 @@ td .empty { border: 0; padding: 18px 8px }
   <section class="stack" id="hmTodayBox" style="gap:10px">
     <div class="today-head"><h2>오늘 할 일</h2><span class="muted" id="hmTodayNote">진행 중 기록과 계약 만료 기준 · 카드를 누르면 그 화면으로</span></div>
     <div class="today" id="hmToday"></div>
+    <div class="todo" id="hmTodo"></div>
   </section>
   <section class="hm-hero">
     <div class="hm-hero-text">
@@ -1168,7 +1346,7 @@ td .empty { border: 0; padding: 18px 8px }
     <div class="panel-head"><h2>판정 결과</h2><div class="summary" id="counts"></div></div>
     <p class="muted lead">DB 단가가 있어도 <b>업체 / 단가</b> 칸에서 다른 계약 업체를 고르거나 <b>견적 요청</b>으로 돌릴 수 있습니다. 확인한 뒤 아래를 체크하세요.</p>
     <div class="scroll tbl-cap" id="tblWrap"><table class="list" id="tbl"></table></div>
-    <div class="tbl-more" id="tblMore" hidden><span class="muted" id="tblShown"></span><button class="link-btn" type="button" id="tblOpen">전체 펼치기 ▾</button></div>
+    <div class="tbl-more" id="tblMore" hidden><span class="muted" id="tblShown"></span><button class="link-btn" type="button" id="tblOpen">전체 펼치기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="mode-box" id="modeBox" hidden>
       <b>만드는 방식</b>
       <label class="mode-opt"><input type="radio" name="mode" value="split" checked><span><b>따로 만들기</b><span class="muted" id="modeSplitText">계약 구매내역서는 지금 만들고, 견적 품목은 견적 접수 후 따로 견적 구매내역서로</span></span></label>
@@ -1387,6 +1565,7 @@ td .empty { border: 0; padding: 18px 8px }
       <h2>견적 종합 → Spot 견적 구매내역서</h2>
       <button class="btn-ghost" id="qBack" type="button">← 진행 중으로</button>
     </div>
+    <nav class="crumb" aria-label="위치"><button type="button" id="qCrumbRec">진행 중</button><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span id="qCrumbTitle"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><b>견적 종합</b></nav>
     <div class="dm-subject" id="qTitle"></div>
     <div id="qStepSum" class="stack">
       <p class="muted lead">업체별로 입력한 견적을 품목마다 모았습니다. 원화 금액·순위는 아래 환율로 계산됩니다.
@@ -1415,9 +1594,12 @@ td .empty { border: 0; padding: 18px 8px }
       </div>
       <div class="row spread">
         <button class="btn-ghost" id="qToInput" type="button">← 업체별 입력으로</button>
-        <div class="row"><button class="btn-ghost danger" id="qWipe" type="button" title="테스트로 넣은 값을 정리하고 처음부터 입력할 때: 모든 업체의 단가 · 선정 · 회신 없음 · 유효기간 · 추가 비용을 지움 (업체 목록 · 환율 · 소요사업 · 직전 구매는 그대로)">입력한 견적 모두 지우기</button>
+        <div class="row">
+        <details class="q-menu"><summary class="btn-ghost" aria-label="다른 작업"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg> 더 보기</summary><div class="more-pop">
+          <button class="danger" id="qWipe" type="button" title="테스트로 넣은 값을 정리하고 처음부터 입력할 때: 모든 업체의 단가 · 선정 · 회신 없음 · 유효기간 · 추가 비용을 지움 (업체 목록 · 환율 · 소요사업 · 직전 구매는 그대로)">입력한 견적 모두 지우기</button></div></details>
           <button class="btn-ghost" id="qSave2" type="button">임시 저장</button><button class="btn" id="qCreate" type="button">Spot 견적 구매내역서 만들기</button></div>
       </div>
+      <div class="q-sticky" id="qSticky" aria-live="polite"></div>
     </div>
     <div id="qMsg"></div>
   </div>
@@ -1430,8 +1612,8 @@ td .empty { border: 0; padding: 18px 8px }
   <div class="drawer-backdrop" id="vdBackdrop"></div>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="vdTitle">
     <header class="drawer-head">
-      <div><div class="eyebrow" id="vdRfq"></div><div id="vdWho"><h2 id="vdTitle"></h2><div class="muted" id="vdMeta"></div></div></div>
-      <button class="btn-x drawer-x" id="vdClose" type="button" aria-label="닫기">✕</button>
+      <div><div class="eyebrow" id="vdRfq"></div><div id="vdWho"><h2 id="vdTitle"></h2><div class="muted" id="vdMeta"></div></div><span class="vd-save" id="vdSaveState" aria-live="polite"></span></div>
+      <button class="btn-x drawer-x" id="vdClose" type="button" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="vd-progress" aria-hidden="true"><i id="vdBar"></i></div>
     </header>
     <nav class="vd-steps" id="vdSteps" aria-label="업체"></nav>
@@ -1439,6 +1621,7 @@ td .empty { border: 0; padding: 18px 8px }
       <label class="toggle" for="vdNoReply"><input type="checkbox" id="vdNoReply"><span>회신 없음</span></label>
       <label class="inline" for="vdCur">통화 일괄<select id="vdCur"><option value="">선택</option></select></label>
       <button class="btn-ghost" id="vdNoBid" type="button">모든 품목 NO BID</button>
+      <span class="vq-cols" role="group" aria-label="보이는 칸"><button type="button" data-cols="basic" title="NO BID · 단가 · CUR · 수량 · UOM · L/T · Remarks">기본 칸</button><button type="button" data-cols="all" title="MFG · MOQ · Shelf Life · 대체 P/N 까지">모든 칸</button></span>
       <button class="btn-ghost danger" id="vdWipe" type="button" title="이 업체의 단가 · 유효기간 · 추가 비용을 지움 (붙인 견적서 파일은 그대로)">이 업체 견적 지우기</button>
       <label class="inline" for="vdValid" title="업체 견적서에 적힌 유효기간 (Valid until). 지나면 견적 종합·구매내역서 만들 때 알려 줍니다">견적 유효기간<input type="date" id="vdValid"></label><span class="vtag" id="vdValidTag"></span>
     </div>
@@ -1535,7 +1718,7 @@ td .empty { border: 0; padding: 18px 8px }
   <div class="gd-box">
     <header class="gd-head">
       <div class="gd-head-text"><span class="gd-icon" id="gdIcon" aria-hidden="true"></span><div><div class="eyebrow">사용법</div><h2 id="gdTitle"></h2></div></div>
-      <button class="btn-x gd-x" id="gdClose" type="button" aria-label="닫기">✕</button>
+      <button class="btn-x gd-x" id="gdClose" type="button" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="gd-main">
       <ol class="gd-steps" id="gdSteps"></ol>
@@ -1684,6 +1867,22 @@ td .empty { border: 0; padding: 18px 8px }
 
 <script>
 var state = { results: [], rates: {}, sched: null, schedExample: null, tasks: [], fields: [] };
+var IC = {
+  clip: '<path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.3 3.3 0 0 1 4.7 4.7L10.2 18.7a1.7 1.7 0 0 1-2.4-2.4L15.5 8.6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  more: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>'
+};
+function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || '') + '</svg>'; }
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function fmt(n) { return n == null ? '' : Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 4 }); }
@@ -1819,7 +2018,7 @@ function addRow(v) {
     '<input class="f-shelf" id="shelf-' + id + '" placeholder="선택" aria-label="Shelf Life">' +
     '<select class="f-ship" id="ship-' + id + '" aria-label="Ship"><option value="">기본</option><option>Air</option><option>Ocean</option></select>' +
     '<input class="f-tax data" id="tax-' + id + '" placeholder="Tax" inputmode="numeric" aria-label="Tax Code">' +
-    '<button class="btn-x" type="button" title="행 삭제" aria-label="행 삭제">✕</button>' +
+    '<button class="btn-x" type="button" title="행 삭제" aria-label="행 삭제">' + ic('x') + '</button>' +
     '<div class="req-desc"></div>' +
     '<label class="req-src" hidden><span>소요제기</span><select class="f-req" aria-label="소요제기"></select></label>';
   $('reqRows').appendChild(row);
@@ -1902,7 +2101,7 @@ function renderReqDates() {
   $('rqList').innerHTML = state.reqDates.map(function (d, i) {
     return '<div class="rq-item"><span class="rq-no">' + (i + 1) + '</span><input type="date" class="data" data-rq="' + i + '" data-f="date" value="' + esc(d.date) + '" aria-label="소요제기 ' + (i + 1) + ' 일자">' +
       '<input type="text" data-rq="' + i + '" data-f="memo" value="' + esc(d.memo) + '" maxlength="40" placeholder="메모 (선택, 사업부·요청 번호)" aria-label="소요제기 ' + (i + 1) + ' 메모">' +
-      (state.reqDates.length > 1 ? '<button type="button" class="btn-x" data-rqdel="' + i + '" aria-label="소요제기 ' + (i + 1) + ' 빼기">✕</button>' : '') + '</div>';
+      (state.reqDates.length > 1 ? '<button type="button" class="btn-x" data-rqdel="' + i + '" aria-label="소요제기 ' + (i + 1) + ' 빼기">' + ic('x') + '</button>' : '') + '</div>';
   }).join('');
   $('rqList').querySelectorAll('[data-rq]').forEach(function (el) {
     el.oninput = el.onchange = function () { state.reqDates[+el.dataset.rq][el.dataset.f] = el.value; rows().forEach(function (r) { fillReqSelect(r); }); };
@@ -1992,7 +2191,7 @@ $('btnInputSheet').onclick = function () {
     if (!folder) return;
     b.disabled = true; b.textContent = '만드는 중…';
     return call('apiCreateInputSheet', folder.id, '').then(function (d) {
-      $('msg1').innerHTML = '<span class="ok-msg">입력용 시트를 ' + esc(d.folder) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ↗</a> — "사용 방법" 탭을 참고하세요.</span>';
+      $('msg1').innerHTML = '<span class="ok-msg">입력용 시트를 ' + esc(d.folder) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a> — "사용 방법" 탭을 참고하세요.</span>';
     });
   }).catch(function (e) { $('msg1').textContent = e.message || e; })
     .finally(function () { b.disabled = false; b.textContent = '입력용 시트 만들기'; });
@@ -2089,6 +2288,21 @@ function prepResults(rs) {
   state.group = 'G' + Date.now().toString(36);   // 이 소요제기에서 만드는 파일 묶음
   state.docs = {};
 }
+/* 판정 확인: 경고 · 같은 자재 진행 중 · 바꾼 업체가 있는 줄만 확인하면 됨 (없으면 체크 없이 진행) */
+function judgeFlag(r) { return !!((r.warnings && r.warnings.length) || (r.dups && r.dups.length) || r.route !== r.route0 || (r.pick !== 'rfq' && r.pick !== 0 && r.pick != null)); }
+function renderJudgeConfirm(rs) {
+  var n = rs.filter(judgeFlag).length, box = $('confirmBox'), txt = box.querySelector('span');
+  box.classList.toggle('auto', !n);
+  if (!n) {
+    $('pickOk').checked = true;
+    txt.innerHTML = '경고가 있는 줄이 없습니다 <span class="muted">(확인 체크 없이 구매내역서 · 견적요청서를 만들 수 있습니다)</span>';
+  } else {
+    if (state.judgeAuto) $('pickOk').checked = false;
+    txt.innerHTML = '경고 · 바꾼 줄 <b>' + n + '줄</b>(표 왼쪽 주황 줄)을 확인했습니다 <span class="muted">(체크해야 구매내역서 · 견적요청서를 만들 수 있습니다)</span>';
+  }
+  state.judgeAuto = !n;
+  updateFlow();
+}
 function needPickOk(msgEl) {
   if ($('pickOk').checked) return true;
   msgEl.innerHTML = '<span class="err">2단계 판정 결과 아래 "확인했습니다"를 먼저 체크해 주세요.</span>';
@@ -2111,7 +2325,7 @@ function render() {
 
   var fresh = state.fresh; state.fresh = false;
   if (fresh) countUp($('counts'));
-  $('tbl').innerHTML = '<tr><th>판정</th><th>ITEM</th><th class="n">수량</th><th>NEED-BY</th><th>업체 / 단가</th><th>계약기간</th><th>메모</th></tr>' +
+  $('tbl').innerHTML = '<tr><th>판정</th><th>Item</th><th class="n">수량</th><th>Need-by</th><th>업체 / 단가</th><th>계약기간</th><th>메모</th></tr>' +
     view.map(function (r, ri) {
       var c = r.alts || r.candidates, c0 = r.route === 'rfq' ? {} : chosen(r);
       var sup = !c.length ? '<span class="muted">—</span>'
@@ -2122,7 +2336,8 @@ function render() {
           (c0.uom ? '<div class="data muted">/ ' + esc(c0.uom) + '</div>' : '');
       var chip = r.route === 'contract' ? '<span class="chip chip-ok">' + esc(c0.priceMode || '계약') + '</span>'
         : r.route === 'spotPriced' ? '<span class="chip chip-priced">SPOT 단가</span>' : '<span class="chip chip-spot">SPOT 견적</span>';
-      return '<tr data-line="' + esc(r.line) + '"' + (fresh ? ' class="row-in" style="--i:' + Math.min(ri, 20) + '"' : r.line === state.flashLine ? ' class="flash"' : '') + '><td>' + chip + '</td>' +
+      var cls = (fresh ? 'row-in' : r.line === state.flashLine ? 'flash' : '') + (judgeFlag(r) ? ' flagged' : '');
+      return '<tr data-line="' + esc(r.line) + '"' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + (fresh ? ' style="--i:' + Math.min(ri, 20) + '"' : '') + '><td>' + chip + '</td>' +
         '<td><div class="data">' + esc(r.item) + ' <button type="button" class="link-btn ih-link" data-ih="' + esc(r.item) + '">이력</button></div><div class="desc">' + esc(c0.desc || r.desc || '') + '</div>' +
           (r.program ? '<div class="muted">' + esc(r.program) + '</div>' : '') + '</td>' +
         '<td class="n data">' + fmt(r.qty) + '</td><td class="data nw">' + esc(r.needBy) + '</td><td class="nw">' + sup + '</td>' +
@@ -2132,11 +2347,12 @@ function render() {
           (state.reqDates.length > 1 && r.reqDate ? '<div class="muted rq-of">소요제기 ' + esc(r.reqDate) + (r.reqMemo ? ' ' + esc(r.reqMemo) : '') + '</div>' : '') + '</td></tr>';
     }).join('');
   state.flashLine = null;
+  renderJudgeConfirm(rs);
   var many = rs.length > 8;
   $('tblMore').hidden = !many && tf === 'all';
   $('tblShown').textContent = (tf === 'all' ? '품목 ' + rs.length + '줄' : view.length + '줄만 보는 중 · 판정 숫자를 다시 누르면 전체') + (many ? ' · 머리글은 위에 고정' : '');
   $('tblOpen').hidden = !many;
-  $('tblOpen').textContent = $('tblWrap').classList.contains('open') ? '줄여 보기 ▴' : '전체 펼치기 ▾';
+  $('tblOpen').innerHTML = $('tblWrap').classList.contains('open') ? '줄여 보기 ' + ic('up') : '전체 펼치기 ' + ic('down');
   if (fresh) setTimeout(function () { document.querySelectorAll('#tbl .dday.late').forEach(function (x) { x.classList.add('pop'); }); }, 30);
   updateFlow();
   document.querySelectorAll('#tbl [data-ih]').forEach(function (b) { b.onclick = function () { openItemHistory(b.dataset.ih); }; });
@@ -2156,7 +2372,7 @@ function render() {
   $('pricedBox').hidden = !priced.length;
   $('rfqBox').hidden = !rfq.length;
   $('rfqBox').classList.toggle('first', !priced.length);
-  $('pricedTbl').innerHTML = '<tr><th>ITEM</th><th class="n">수량</th><th>NEED-BY</th><th>업체 / 단가</th><th>단가 기간</th></tr>' + priced.map(function (r) {
+  $('pricedTbl').innerHTML = '<tr><th>Item</th><th class="n">수량</th><th>Need-by</th><th>업체 / 단가</th><th>단가 기간</th></tr>' + priced.map(function (r) {
     var c0 = chosen(r);
     return '<tr><td><div class="data">' + esc(r.item) + '</div><div class="desc">' + esc(c0.desc || '') + '</div></td><td class="n data">' + fmt(r.qty) + '</td><td class="data nw">' + esc(r.needBy) +
       '</td><td class="nw">' + esc(c0.supplier) + '<div class="data">' + fmt(c0.price) + ' ' + esc(c0.cur) + ' / ' + esc(c0.uom) + '</div></td><td class="data muted nw">' + (c0.start ? esc(c0.start) + '<br>~ ' + esc(c0.end) : '') + '</td></tr>';
@@ -2203,8 +2419,8 @@ function renderRfq(list) {
   state.rfqList = list;
   var cols = [['name', 'Item name *', 'w-name'], ['desc', 'Description', 'w-desc'], ['qpl', 'QPL (Mfg)', ''], ['uom', 'UOM', 'w-s'], ['remark', 'Remark', 'w-r']];
   var groups = state.rfqGroups = rfqGroups(list);
-  $('spotTbl').innerHTML = '<tr><th>ITEM</th>' + cols.map(function (c) { return '<th>' + c[1].toUpperCase() + '</th>'; }).join('') +
-    '<th class="n">수량</th><th>NEED-BY</th><th>사유</th></tr>' + groups.map(function (g) {
+  $('spotTbl').innerHTML = '<tr><th>Item</th>' + cols.map(function (c) { return '<th>' + c[1].toUpperCase() + '</th>'; }).join('') +
+    '<th class="n">수량</th><th>Need-by</th><th>사유</th></tr>' + groups.map(function (g) {
       var r = g.first, k = g.key, e = state.rfqEdit[k] = state.rfqEdit[k] || { name: '', desc: r.desc || '', qpl: r.qpl || '', uom: r.uom || '', remark: RFQ_REMARK };
       var multi = g.rows.length > 1;
       var needs = g.rows.map(function (x) {
@@ -2343,7 +2559,7 @@ function createRfq(tpl, title) {
       return { item: r.item, qty: r.qty, needBy: r.needBy, program: r.program, shelfLife: r.shelfLife, shipFrom: r.shipFrom, taxCode: r.taxCode, contractRow: chosen(r).row, reqDate: r.reqDate || '' };
     }) : [];
     return call('apiCreateRfq', { template: tpl, baseDate: $('base').value, title: title, due: $('rfqDue').value, folder: folder.id, items: items, group: state.group, fixed: fixed, reqDates: reqDateList() }).then(function (d) {
-      $('rfqMsg').innerHTML = '<span class="rfq-done ok-msg">견적요청서(' + (tpl === 'list' ? '양식 2' : '양식 1') + ')를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">열어서 검토 ↗</a>' +
+      $('rfqMsg').innerHTML = '<span class="rfq-done ok-msg">견적요청서(' + (tpl === 'list' ? '양식 2' : '양식 1') + ')를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">열어서 검토 ' + ic('ext') + '</a>' +
         '<button class="btn" type="button" id="btnRfqDraft">검토했으면 메일 초안 만들기</button></span>';
       $('btnRfqDraft').onclick = function () { openDraft(d.recordId, d.name); };
       loadRecords();
@@ -2359,7 +2575,7 @@ function openDraft(recordId, title, remind, mode) {
   var rec = state.records && recById(recordId), revised = !remind && rfqRevisedPending(rec);
   draft.pick = mode === 'pick';   // 메일 보낸 뒤 견적 입력 업체 더하기 · 빼기 (메일 없음)
   draft.direct = mode === 'direct' || draft.pick || !!(rec && rec.direct);
-  delete $('dmOk').dataset.ok;
+  twoStepReset($('dmOk'));
   $('draftModal').classList.toggle('direct', draft.direct);
   $('dmHeadNote').textContent = draft.direct ? '메일은 만들지 않습니다 · 고른 업체마다 견적을 입력합니다' : '바로 보내지 않고 Gmail 임시보관함에 저장합니다';
   $('dmListLabel').textContent = draft.pick ? '견적을 입력할 업체 (체크 = 더하기 · 체크 풀기 = 빼기)' : draft.direct ? '견적을 보내 온 업체' : '받을 업체 (숨은 참조)';
@@ -2404,7 +2620,7 @@ function showSign(sg) {
   $('dmSign').value = sg.source === 'saved' ? sg.html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '';
   $('dmSignBox').open = sg.source === 'none';
 }
-/* 업체마다 체크 = 그 업체 담당자 전부. '담당자 n명 ▾' 를 펼쳐 특정 담당자만 고를 수 있음 */
+/* 업체마다 체크 = 그 업체 담당자 전부. '담당자 n명' 을 펼쳐 특정 담당자만 고를 수 있음 */
 function renderDraftVendors(d, keep) {
   var rank = applyHints(d);
   draft.vendors = d.vendors;
@@ -2414,7 +2630,7 @@ function renderDraftVendors(d, keep) {
     return '<div class="dm-v" data-v="' + i + '"><div class="dm-vhead"><label><input type="checkbox" data-vall="' + i + '"><span><b>' + esc(v.name) + '</b>' +
         (h ? '<span class="dm-hint' + (h.lowest || h.bought ? '' : ' q') + '" title="' + esc(hintTitle(h)) + '">' + esc(hintText(h)) + '</span>' : '') + '</span>' +
         '<small title="' + esc(v.emails.join(', ')) + '">' + esc(v.emails[0] || '') + (v.emails.length > 1 ? ' 외 ' + (v.emails.length - 1) + '개' : '') + '</small></label>' +
-        '<button type="button" class="dm-more" data-more="' + i + '" aria-expanded="false">담당자 ' + people.length + '명 ▾</button></div>' +
+        '<button type="button" class="dm-more" data-more="' + i + '" aria-expanded="false">담당자 ' + people.length + '명 ' + ic('down') + '</button></div>' +
       '<div class="dm-people" hidden>' + people.map(function (p) {
         return '<label><input type="checkbox" data-v="' + i + '" data-e="' + esc(p.email) + '"' + (keep.indexOf(p.email) >= 0 ? ' checked' : '') + '><span>' + esc(p.email) + '</span>' + (p.contact ? '<small>' + esc(p.contact) + '</small>' : '') + '</label>';
       }).join('') + '</div></div>';
@@ -2427,7 +2643,7 @@ function renderDraftVendors(d, keep) {
     b.onclick = function () {
       var box = b.closest('.dm-v').querySelector('.dm-people'), open = box.hidden;
       box.hidden = !open; b.setAttribute('aria-expanded', open);
-      b.textContent = b.textContent.replace(/[▾▴]$/, open ? '▴' : '▾');
+      b.innerHTML = '담당자 ' + box.querySelectorAll('input').length + '명 ' + ic(open ? 'up' : 'down');
     };
   });
   $('dmAddVendor').innerHTML = d.vendors.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('');
@@ -2496,11 +2712,11 @@ $('dmOk').onclick = function () {
     var c0 = state.qcache[draft.recordId] || (rec0.id ? quoteFor(rec0) : null);
     var losing = (rec0.vendors || []).filter(function (v) { return names0.indexOf(v) < 0 && c0 && c0.items.some(function (x) { return qFilled(x.quotes[v]); }); });
     if (losing.length && !bd.dataset.ok) {   // 견적을 입력한 업체를 빼면 한 번 더 확인
-      bd.dataset.ok = '1'; bd.textContent = '한 번 더 누르면 바꿉니다';
+      twoStep(bd, '업체 바꾸기', 6000);
       $('dmMsg').textContent = '견적을 입력한 업체를 뺍니다: ' + losing.join(', ') + ' — 그 업체의 견적도 빠집니다.';
       return;
     }
-    delete bd.dataset.ok;
+    twoStepReset(bd);
     bd.disabled = true;
     call('apiSetQuoteVendors', draft.recordId, names0).then(function (d) {
       $('draftModal').hidden = true;
@@ -2526,7 +2742,7 @@ $('dmOk').onclick = function () {
   var names = chosenVendors();
   call('apiCreateRfqDraft', { recordId: draft.recordId, bcc: bcc, vendors: names, remind: draft.remind, due: draft.remind ? $('dmDue').value : '' }).then(function (d) {
     $('draftModal').hidden = true;
-    var msg = '<span class="ok-msg">Gmail 임시보관함에 ' + (draft.remind ? '재요청 ' : '') + '초안을 만들었습니다 (숨은 참조 ' + d.bccCount + '명) · <a href="' + esc(d.link) + '" target="_blank" rel="noopener">임시보관함 열기 ↗</a> — 확인 후 직접 보내세요.</span>';
+    var msg = '<span class="ok-msg">Gmail 임시보관함에 ' + (draft.remind ? '재요청 ' : '') + '초안을 만들었습니다 (숨은 참조 ' + d.bccCount + '명) · <a href="' + esc(d.link) + '" target="_blank" rel="noopener">임시보관함 열기 ' + ic('ext') + '</a> — 확인 후 직접 보내세요.</span>';
     if ($('btnRfqDraft')) $('rfqMsg').innerHTML = msg;
     $('recMsg').innerHTML = msg;
     loadRecords();
@@ -2787,25 +3003,25 @@ function saveQuoteSilently(c) {
 function vendorListHtml(rec) {
   if (rec.direct && !(rec.vendors || []).length) {
     return '<div class="noreply-note">아직 업체를 고르지 않았습니다. <b>견적 받은 업체 고르기</b>에서 견적을 보내 온 업체를 고르면 여기에 나와 견적을 입력할 수 있습니다.</div>' +
-      '<div class="rec-vfoot"><button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ▴</button></div>';
+      '<div class="rec-vfoot"><button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ' + ic('up') + '</button></div>';
   }
   if (!rec.direct && (!rec.draft || !(rec.vendors || []).length)) {
     return '<div class="noreply-note">아직 메일 초안을 만들지 않았습니다. <b>메일 초안 만들기</b>에서 업체를 고르면, 그 업체들이 여기에 나와 견적을 입력할 수 있습니다.</div>' +
-      '<div class="rec-vfoot"><button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ▴</button></div>';
+      '<div class="rec-vfoot"><button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ' + ic('up') + '</button></div>';
   }
   var c = quoteFor(rec);
   return c.vendors.map(function (v) {
     var st = vendorStatus(c, v);
     var nf = qfilesOf(rec, v).length;
-    return '<button type="button" class="v-row" data-rec="' + esc(rec.id) + '" data-vendor="' + esc(v) + '"><span><b>' + esc(v) + '</b>' + (nf ? ' <span class="vclip" title="붙인 견적서 ' + nf + '개">📎' + nf + '</span>' : '') + validTag(c, v) +
+    return '<button type="button" class="v-row" data-rec="' + esc(rec.id) + '" data-vendor="' + esc(v) + '"><span><b>' + esc(v) + '</b>' + (nf ? ' <span class="vclip" title="붙인 견적서 ' + nf + '개">' + ic('clip') + nf + '</span>' : '') + validTag(c, v) +
       '<small>자재 ' + c.items.length + '개 · 누르면 견적 입력</small></span>' +
       '<span class="v-st ' + st.cls + '">' + esc(st.text) + '</span><span class="go">›</span></button>';
   }).join('') +
   '<div class="rec-vfoot"><span class="muted">업체별로 모두 입력했으면 종합하세요. 회신이 없는 업체는 입력 창에서 <b>회신 없음</b>을 체크합니다.</span>' +
-  '<button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ▴</button>' +
+  '<button class="btn-ghost rec-fold" type="button" data-fold="' + esc(rec.id) + '">접기 ' + ic('up') + '</button>' +
   '<button class="btn-ghost" type="button" data-nrbulk="' + esc(rec.id) + '" title="여러 업체를 한 번에 회신 없음으로">회신 없음 한 번에</button>' +
   (!spotMade(rec) ? '<button class="btn-ghost" type="button" data-vedit="' + esc(rec.id) + '" title="메일 없이 견적을 입력할 업체를 더하거나 뺍니다">업체 추가 · 빼기</button>' : '') +
-  '<span class="row">' + (rec.quoteSheet ? '<a class="btn-ghost" href="' + esc(rec.quoteSheet) + '" target="_blank" rel="noopener">견적 입력용 시트 열기 ↗</a>'
+  '<span class="row">' + (rec.quoteSheet ? '<a class="btn-ghost" href="' + esc(rec.quoteSheet) + '" target="_blank" rel="noopener">견적 입력용 시트 열기 ' + ic('ext') + '</a>'
     : '<button class="btn-ghost" type="button" data-qsheet="' + esc(rec.id) + '" title="업체별 탭에 Item code·이름·요청 수량·Need-by 를 채운 구글 시트">견적 입력용 시트 만들기</button>') +
   '<button class="btn" type="button" data-sum="' + esc(rec.id) + '">견적 종합 →</button></span></div>';
 }
@@ -2837,7 +3053,7 @@ function bindVendorList(box) {
         return call('apiCreateQuoteSheet', rec.id, folder.id).then(function (d) {
           rec.quoteSheet = d.url;
           refreshVendorList(rec);
-          $('recMsg').innerHTML = '<span class="ok-msg">견적 입력용 시트를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ↗</a></span>';
+          $('recMsg').innerHTML = '<span class="ok-msg">견적 입력용 시트를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a></span>';
         });
       }).catch(function (e) { $('recMsg').innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; b.disabled = false; b.textContent = '견적 입력용 시트 만들기'; });
     };
@@ -2861,7 +3077,7 @@ function openDrawer(rec, v) {
   clearTimeout(dr.closing);
   w.hidden = false;
   requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('open'); }); });
-  setTimeout(function () { var f = $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); }, 230);
+  setTimeout(function () { var f = $('vdBody').querySelector('[data-f="price"]:not([disabled])') || $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); }, 230);
   void c;
 }
 function closeDrawer() {
@@ -2869,6 +3085,7 @@ function closeDrawer() {
   if (w.hidden) return;
   w.classList.remove('open');
   dr.closing = setTimeout(function () { w.hidden = true; }, 230);
+  clearTimeout(dr.autoT);
   var c = quoteFor(dr.rec);
   refreshVendorList(dr.rec);
   refreshProgress(dr.rec);   // 카드의 '견적 n/m 입력'도 바로
@@ -2903,10 +3120,12 @@ function renderDrawer() {
   // 시트(견적 입력용 구글 시트)와 같은 열 순서: No · Item code · Item name · 요청 수량 · Need-by · 입력 칸들
   $('vdBody').innerHTML = (none ? '<div class="noreply-note">회신 없음으로 표시했습니다. 견적종합에는 NO BID(회색 줄)로 들어가고 Supplier Remarks에 "회신 없음"이 적힙니다.</div>' : '') +
     '<div class="vq-tip"><span>업체 견적서나 <b>견적 입력용 시트</b>에서 복사해 붙여넣을 수 있습니다 (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</span>' +
-    '<span>시트의 <b>줄 전체</b>를 복사하면 Item code로 맞춰 들어가고, 입력 칸만 복사하면 커서가 있는 칸부터 채웁니다.</span><span class="vq-pasted" id="vqPasted"></span></div>' +
+    '<span>시트의 <b>줄 전체</b>를 복사하면 Item code로 맞춰 들어가고, 입력 칸만 복사하면 커서가 있는 칸부터 채웁니다.</span><span class="vq-pasted" id="vqPasted"></span>' +
+      '<span class="vq-keys"><kbd>Enter</kbd>/<kbd>↓</kbd> 아래 줄 같은 칸 · <kbd>Ctrl</kbd>+<kbd>D</kbd> 위 줄 값 · 단가에 <kbd>n</kbd> = NO BID · <kbd>Alt</kbd>+<kbd>N</kbd> 그 줄 NO BID · <kbd>Alt</kbd>+<kbd>→</kbd> 다음 업체</span></div>' +
+    '<div class="vq-hint" id="vqHint" aria-live="polite"></div>' +
     '<div class="vq-wrap"><table class="vq-table"><thead><tr><th class="sticky">No</th><th>Item code</th><th>Item name</th><th>요청 수량</th><th>Need-by</th>' +
       '<th class="in c-nb" title="이 품목은 견적 불가 (NO BID) — 체크하면 단가 칸에 NO BID">NO BID</th>' +
-      Q_COLS.map(function (k) { return '<th class="in c-' + k[0] + '">' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      Q_COLS.map(function (k) { return '<th class="in c-' + k[0] + (Q_OPT.indexOf(k[0]) >= 0 ? ' c-opt' : '') + '">' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     c.items.map(function (x, i) {
       var q = qOf(x, v), it = x.src, nb = /^no\s*bid$/i.test(String(q.price || '').trim());
       return '<tr class="vq' + (nb ? ' nobid' : '') + (qFilled(q) ? ' filled' : '') + '" data-i="' + i + '">' +
@@ -2923,7 +3142,7 @@ function renderDrawer() {
           var el = key === 'cur' ? '<select data-f="cur" data-c="' + ci + '"' + dis + '><option value=""></option>' + Q_CURS.map(function (x2) { return '<option' + (q.cur === x2 ? ' selected' : '') + '>' + x2 + '</option>'; }).join('') + '</select>'
             : key === 'remark' ? '<textarea data-f="remark" data-c="' + ci + '" rows="' + Math.min(4, String(q.remark || '').split('\n').length) + '" placeholder="추가 비용 등"' + dis + '>' + esc(q.remark || '') + '</textarea>'
             : '<input data-f="' + key + '" data-c="' + ci + '" value="' + esc(q[key] || '') + '"' + (key === 'price' ? ' placeholder="단가 / NO BID"' : '') + dis + ' aria-label="' + esc((it.item || '') + ' ' + k[1]) + '">';
-          return '<td class="in-' + key + '">' + el + '</td>';
+          return '<td class="in-' + key + (Q_OPT.indexOf(key) >= 0 ? ' opt' : '') + '">' + el + '</td>';
         }).join('') + '</tr>';
     }).join('') + '</tbody></table></div>';
   $('vdBody').querySelectorAll('[data-nbc]').forEach(function (k) {   // 품목 NO BID 체크 (단가 칸에 NO BID · 풀면 비움)
@@ -2933,6 +3152,7 @@ function renderDrawer() {
       var tr = k.closest('tr'), pr = tr.querySelector('[data-f="price"]');
       if (pr) pr.value = q.price || '';
       tr.classList.toggle('nobid', k.checked); tr.classList.toggle('filled', qFilled(q));
+      vdDirty();
     };
   });
   $('vdBody').querySelectorAll('[data-split]').forEach(function (b) { b.onclick = function () { splitLine(c, +b.dataset.split); renderDrawer(); }; });
@@ -2950,8 +3170,11 @@ function renderDrawer() {
   $('vdBody').querySelectorAll('.vq').forEach(function (box) {
     var x = c.items[+box.dataset.i], q = qOf(x, v);
     box.querySelectorAll('[data-f]').forEach(function (el) {
-      var h = function () {
+      var h = function (ev) {
+        if (el.dataset.f === 'price' && ev && ev.type === 'change' && /^n$/i.test(el.value.trim())) el.value = 'NO BID';   // 단가에 n 만 치고 나가면 NO BID
         q[el.dataset.f] = el.value;
+        vdDirty();
+        if (el.dataset.f === 'price') priceHint(el);
         if (el.dataset.f === 'cur') renderVdRates();
         if (el.dataset.f === 'price') { var isNb = /^no\s*bid$/i.test(el.value.trim()); box.classList.toggle('nobid', isNb); box.classList.toggle('filled', qFilled(q)); var nbk = box.querySelector('[data-nbc]'); if (nbk) nbk.checked = isNb; }
       };
@@ -2959,7 +3182,73 @@ function renderDrawer() {
     });
   });
   renderVdRates();
+  $('vdBody').classList.toggle('compact', vqCols() === 'basic');
+  document.querySelectorAll('[data-cols]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cols === vqCols()); });
+  vdSaveState(c.vdState || '');
 }
+var Q_OPT = ['mfg', 'moq', 'shelf', 'alt'];   // 기본 칸 보기에서 숨기는 칸
+function vqCols() { try { return localStorage.getItem('vqCols') || 'all'; } catch (e) { return 'all'; } }
+document.querySelectorAll('[data-cols]').forEach(function (b) {
+  b.onclick = function () { try { localStorage.setItem('vqCols', b.dataset.cols); } catch (e) {} $('vdBody').classList.toggle('compact', b.dataset.cols === 'basic'); document.querySelectorAll('[data-cols]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); };
+});
+/* 저장 상태 (창 머리): 바뀜 → 3초 뒤 저절로 저장 · 저장 중 · 저장됨 시각 · 실패 */
+function vdSaveState(st, t) {
+  var c = dr.rec && quoteFor(dr.rec); if (c) c.vdState = st;
+  var el = $('vdSaveState'), m = { dirty: ['', '저장 안 된 변경'], busy: ['busy', '저장 중…'], ok: ['ok', '저장됨' + (t ? ' · ' + t : '')], bad: ['bad', '저장 실패 · 닫을 때 다시 시도'] }[st] || ['', ''];
+  el.className = 'vd-save ' + m[0]; el.textContent = m[1];
+  if (st === 'ok') { el.dataset.t = t || ''; }
+}
+function vdDirty() {
+  vdSaveState('dirty');
+  clearTimeout(dr.autoT);
+  dr.autoT = setTimeout(vdAutoSave, 3000);
+}
+function vdAutoSave() {
+  clearTimeout(dr.autoT);
+  if ($('vDrawer').hidden || !dr.rec) return Promise.resolve();
+  var c = quoteFor(dr.rec), rec = dr.rec;
+  vdSaveState('busy');
+  return saveQuoteSilently(c).then(function () {
+    if (dr.rec !== rec) return;
+    var d = new Date(); vdSaveState('ok', ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2));
+    refreshProgress(rec);
+  }, function () { if (dr.rec === rec) vdSaveState('bad'); });
+}
+/* 단가 칸 해석 안내: 무엇으로 읽었는지 바로 보임 (천 단위 쉼표 · 통화 기호는 빼고 읽음) */
+function priceHint(el) {
+  var h = $('vqHint'); if (!h || !el) return;
+  var v = String(el.value || '').trim(), tr = el.closest('tr.vq'), cur = tr && tr.querySelector('[data-f="cur"]');
+  if (!v) { h.className = 'vq-hint'; h.innerHTML = '단가를 적으세요 · 견적 불가는 <kbd>n</kbd> 또는 NO BID'; return; }
+  if (/^no\s*bid$/i.test(v) || /^n$/i.test(v)) { h.className = 'vq-hint'; h.innerHTML = '<b>NO BID</b> 로 들어갑니다 (이 품목 견적 불가)'; return; }
+  var n = qNum(v);
+  if (n === null) { h.className = 'vq-hint bad'; h.innerHTML = '<b>' + esc(v) + '</b> 은(는) 숫자로 읽을 수 없습니다 — 단가 숫자 또는 NO BID (소수점은 . · 천 단위 , 는 빼고 읽음)'; return; }
+  h.className = 'vq-hint'; h.innerHTML = '읽은 값 <b>' + esc(n.toLocaleString('en-US', { maximumFractionDigits: 6 })) + ' ' + esc((cur && cur.value) || '') + '</b>' + (String(n) !== v ? ' <span>(적은 값 ' + esc(v) + ')</span>' : '');
+}
+$('vdBody').addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('[data-f="price"]')) priceHint(e.target); else if ($('vqHint')) $('vqHint').textContent = ''; });
+/* 표 안 키보드: Enter/↓ 아래 줄 같은 칸 · Shift+Enter/↑ 위 줄 · Ctrl+D 위 줄 값 복사 · Alt+N 그 줄 NO BID */
+$('vdBody').addEventListener('keydown', function (e) {
+  var el = e.target.closest && e.target.closest('[data-c]'), tr = e.target.closest && e.target.closest('tr.vq');
+  if (!tr) return;
+  var rowsV = [].slice.call($('vdBody').querySelectorAll('tr.vq')), at = rowsV.indexOf(tr), ci = el ? el.dataset.c : null;
+  var cell = function (row, c) { return row && row.querySelector('[data-c="' + c + '"]'); };
+  var tag = e.target.tagName;
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); var k = tr.querySelector('[data-nbc]'); if (k && !k.disabled) { k.checked = !k.checked; k.dispatchEvent(new Event('change')); } return; }
+  if (!el) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
+    e.preventDefault();
+    var up = cell(rowsV[at - 1], ci);
+    if (up) { el.value = up.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+    return;
+  }
+  var dir = 0;
+  if (e.key === 'Enter' && tag !== 'TEXTAREA') dir = e.shiftKey ? -1 : 1;
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && tag === 'INPUT') dir = e.key === 'ArrowDown' ? 1 : -1;
+  if (!dir) return;
+  var nx = cell(rowsV[at + dir], ci);
+  e.preventDefault();
+  if (e.key === 'Enter' && tag === 'INPUT') el.dispatchEvent(new Event('change', { bubbles: true }));
+  if (nx) { nx.focus(); if (nx.select) nx.select(); }
+});
 /* 업체 추가 비용 · 조건 (선택): Freight · Hazmat 등 금액, 단가가 VAT 포함인지, 최소주문금액. 없으면 비워 두면 됨 */
 var EXTRA_NAMES = ['Freight', 'Hazmat', 'Handling', 'Packing', '통관 · 검사', '기타'];
 function extraOf(c, v) { return (c.extra || (c.extra = {}))[v] || null; }
@@ -2980,7 +3269,7 @@ function renderVdExtra() {
       return '<div class="vx-row"><input list="vxNames" data-x="name" data-i="' + i + '" value="' + esc(k.name || '') + '" placeholder="Freight" aria-label="비용 이름"' + (none ? ' disabled' : '') + '>' +
         '<input data-x="amount" data-i="' + i + '" value="' + esc(k.amount == null ? '' : k.amount) + '" inputmode="decimal" placeholder="금액" aria-label="금액"' + (none ? ' disabled' : '') + '>' +
         curSel(k.cur, 'data-x="cur" data-i="' + i + '" aria-label="통화"' + (none ? ' disabled' : '')) +
-        '<button type="button" class="qf-x" data-xdel="' + i + '" aria-label="이 비용 빼기"' + (none ? ' disabled' : '') + '>✕</button></div>';
+        '<button type="button" class="qf-x" data-xdel="' + i + '" aria-label="이 비용 빼기"' + (none ? ' disabled' : '') + '>' + ic('x') + '</button></div>';
     }).join('') + '</div>' +
     '<datalist id="vxNames">' + EXTRA_NAMES.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
     '<div class="row vx-tools"><button type="button" class="btn-ghost" id="vxAdd"' + (none ? ' disabled' : '') + '>+ 비용 추가</button>' +
@@ -3054,7 +3343,7 @@ function renderValidTag() { var st = validState(quoteFor(dr.rec), dr.v); $('vdVa
 $('vdValid').onchange = function () {
   var c = quoteFor(dr.rec);
   if (this.value) c.valid[dr.v] = this.value; else delete c.valid[dr.v];
-  renderValidTag();
+  renderValidTag(); vdDirty();
 };
 /* 드라이브에서 견적서 가져오기: 최근 파일 · 폴더 · 이름 찾기 · 링크, 여러 개 골라 복사(기본) 또는 링크만 */
 var fp = { mode: 'recent', folder: '', sel: {}, rec: null, v: null };
@@ -3087,18 +3376,18 @@ function fpLoad(p) {
         fp.info = fp.info || {}; fp.info[f.id] = f;
         return '<label class="fp-file" role="listitem"><input type="checkbox" data-fid="' + esc(f.id) + '"' + (fp.sel[f.id] ? ' checked' : '') + '>' +
           '<span class="fp-ic">' + FP_ICON(f.mime, f.name) + '</span><span class="fp-name">' + esc(f.name) + '</span><span class="muted fp-up">' + esc(f.updated || '') + '</span>' +
-          '<a href="' + esc(f.url) + '" target="_blank" rel="noopener" class="fp-open" title="새 탭에서 열어 확인">열기 ↗</a></label>';
+          '<a href="' + esc(f.url) + '" target="_blank" rel="noopener" class="fp-open" title="새 탭에서 열어 확인">열기 ' + ic('ext') + '</a></label>';
       }).join('');
     $('fpList').innerHTML = html || '<div class="pk-empty">' + (d.mode === 'search' ? '이름에 그 글자가 들어간 파일이 없습니다.' : d.mode === 'recent' ? '최근 30일 동안 바뀐 파일이 없습니다. 내 드라이브나 이름 찾기를 써 보세요.' : '이 폴더에 파일이 없습니다.') + '</div>';
     if (d.more) $('fpList').insertAdjacentHTML('beforeend', '<div class="pk-empty">결과가 많아 일부만 보입니다. 이름으로 찾아 보세요.</div>');
     $('fpList').querySelectorAll('[data-fold]').forEach(function (b) { b.onclick = function () { fpLoad({ folderId: b.dataset.fold }); }; });
     $('fpList').querySelectorAll('[data-fid]').forEach(function (c) { c.onchange = function () { if (c.checked) fp.sel[c.dataset.fid] = fp.info[c.dataset.fid]; else delete fp.sel[c.dataset.fid]; renderFpPicked(); }; });
-  }).catch(function (e) { $('fpList').innerHTML = '<div class="pk-empty err">' + esc(e.message || e) + '</div>'; });
+  }).catch(function (e) { $('fpList').innerHTML = errorState('드라이브 파일 목록을 불러오지 못했습니다', e, function () { fpLoad(p); }); });
 }
 function renderFpPicked() {
   var ids = Object.keys(fp.sel);
   $('fpPicked').innerHTML = ids.length ? '<b>고른 파일 ' + ids.length + '개</b> ' + ids.map(function (id) {
-    return '<span class="qf"><span class="fp-ic">' + FP_ICON(fp.sel[id].mime, fp.sel[id].name) + '</span>' + esc(fp.sel[id].name) + '<button type="button" class="qf-x" data-fpx="' + esc(id) + '" aria-label="' + esc(fp.sel[id].name) + ' 빼기">✕</button></span>';
+    return '<span class="qf"><span class="fp-ic">' + FP_ICON(fp.sel[id].mime, fp.sel[id].name) + '</span>' + esc(fp.sel[id].name) + '<button type="button" class="qf-x" data-fpx="' + esc(id) + '" aria-label="' + esc(fp.sel[id].name) + ' 빼기">' + ic('x') + '</button></span>';
   }).join('') : '<span class="muted">파일을 체크하세요 (여러 개 가능 · 20개까지)</span>';
   $('fpPicked').querySelectorAll('[data-fpx]').forEach(function (b) {
     b.onclick = function () { delete fp.sel[b.dataset.fpx]; var c = $('fpList').querySelector('[data-fid="' + b.dataset.fpx + '"]'); if (c) c.checked = false; renderFpPicked(); };
@@ -3143,8 +3432,8 @@ $('fpOk').onclick = function () {
 function renderVdFiles(busy) {
   var list = qfilesOf(dr.rec, dr.v);
   $('vdFiles').innerHTML = '<b>견적서 파일</b>' + list.map(function (f) {
-    return '<span class="qf' + (f.linked ? ' linked' : '') + '"><a href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.at || '') + (f.linked ? ' 링크만 붙임 (원본)' : f.from ? ' 드라이브에서 복사' : ' 붙임') + '">' + (f.linked ? '🔗 ' : '📎 ') + esc(f.name) + '</a>' +
-      '<button type="button" class="qf-x" data-qfrm="' + esc(f.id) + '" aria-label="' + esc(f.name) + ' 빼기" title="' + (f.linked ? '링크만 지움 (원본 파일은 그대로)' : '링크를 지우고 파일은 드라이브 휴지통으로') + '">✕</button></span>';
+    return '<span class="qf' + (f.linked ? ' linked' : '') + '"><a href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.at || '') + (f.linked ? ' 링크만 붙임 (원본)' : f.from ? ' 드라이브에서 복사' : ' 붙임') + '">' + (f.linked ? '🔗 ' : '' + ic('clip') + ' ') + esc(f.name) + '</a>' +
+      '<button type="button" class="qf-x" data-qfrm="' + esc(f.id) + '" aria-label="' + esc(f.name) + ' 빼기" title="' + (f.linked ? '링크만 지움 (원본 파일은 그대로)' : '링크를 지우고 파일은 드라이브 휴지통으로') + '">' + ic('x') + '</button></span>';
   }).join('') + (busy ? '<span class="muted">' + esc(busy) + '</span>' : '') +
     '<button type="button" class="btn-ghost" id="vdAttach">+ 내 PC 파일</button><button type="button" class="btn-ghost" id="vdDrive" title="내 드라이브 · 공유받은 파일 · 드라이브 링크에서 골라 견적요청서 폴더에 복사 (또는 링크만)">+ 드라이브에서</button>' +
     '<span class="muted qf-hint">PDF · 엑셀을 여기로 끌어 놓아도 됩니다 (20MB까지)</span>';
@@ -3152,7 +3441,7 @@ function renderVdFiles(busy) {
   $('vdDrive').onclick = openDrivePicker;
   $('vdFiles').querySelectorAll('[data-qfrm]').forEach(function (b) {
     b.onclick = function () {
-      if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = '빼기?'; b.classList.add('arm'); return; }
+      if (!b.dataset.ok) { twoStep(b, '빼기'); return; }
       var rec = dr.rec, v = dr.v;
       call('apiRemoveQuoteFile', rec.id, v, b.dataset.qfrm).then(function (d) { rec.qfiles = d.qfiles; if (dr.rec === rec && dr.v === v) renderVdFiles(); })
         .catch(function (e) { renderVdFiles(); $('vdSaved').textContent = '빼지 못했습니다: ' + (e.message || e); });
@@ -3217,10 +3506,11 @@ function goVendor(nv, dir) {   // 이전/다음 업체로: 저장하고 밀어�
   if (dr.busy || !nv || nv === dr.v) return;
   var from = dr.v;
   var saving = saveQuoteSilently(c);
-  var note = function () { saving.then(function () { if (dr.v === nv) $('vdSaved').textContent = '✓ ' + from + ' 저장됨'; }, function (e) { $('vdSaved').textContent = '저장 실패: ' + (e.message || e); }); };
+  clearTimeout(dr.autoT);
+  var note = function () { saving.then(function () { if (dr.v === nv) { $('vdSaved').textContent = '✓ ' + from + ' 저장됨'; var d = new Date(); vdSaveState('ok', ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2)); } }, function (e) { $('vdSaved').textContent = '저장 실패: ' + (e.message || e); vdSaveState('bad'); }); };
   var parts = [$('vdWho'), $('vdBody')], dx = dir > 0 ? -48 : 48;
   var swap = function () { dr.v = nv; renderDrawer(); $('vdBody').scrollTop = 0; note(); };
-  var focus = function () { var f = $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); };
+  var focus = function () { var f = $('vdBody').querySelector('[data-f="price"]:not([disabled])') || $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); };
   if (!parts[1].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); focus(); return; }
   dr.busy = true;
   var outs = parts.map(function (el) { return el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + dx + 'px)', opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' }); });
@@ -3237,34 +3527,46 @@ $('vdBody').addEventListener('paste', function (e) {
   if (!el || !tr || !/[\t\n]/.test(String(text).replace(/\n$/, ''))) return;   // 한 칸짜리는 그냥 붙여넣기
   if (el.tagName === 'TEXTAREA' && !/\t/.test(text)) return;                      // 비고 칸에 여러 줄 글: 그 칸에 그대로
   e.preventDefault();
-  var c = quoteFor(dr.rec), n = pasteQuotes(c, dr.v, parseTsv(text), +tr.dataset.i, +el.dataset.c);
-  renderDrawer();
+  var c = quoteFor(dr.rec), v0 = dr.v, before = c.items.map(function (x) { return x.quotes[v0] ? JSON.parse(JSON.stringify(x.quotes[v0])) : null; });
+  var n = pasteQuotes(c, dr.v, parseTsv(text), +tr.dataset.i, +el.dataset.c);
+  renderDrawer(); vdDirty();
   $('vqPasted').textContent = '✓ ' + n + '칸 붙여넣음';
+  toast('<b>' + esc(v0) + ' · ' + n + '칸 붙여넣었습니다</b><span class="muted">칸이 어긋났으면 되돌린 뒤 커서를 옮겨 다시 붙여넣으세요</span>', '', false, [{ label: '되돌리기', icon: 'undo', fn: function () {
+    c.items.forEach(function (x, i) { if (before[i]) x.quotes[v0] = before[i]; else delete x.quotes[v0]; });
+    if (dr.v === v0 && !$('vDrawer').hidden) renderDrawer();
+    vdDirty();
+  } }]);
 });
 $('vdWipe').onclick = function () {
   var b = this;
-  if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = '한 번 더 누르면 지웁니다'; clearTimeout(b._t); b._t = setTimeout(function () { delete b.dataset.ok; b.textContent = '이 업체 견적 지우기'; }, 4000); return; }
-  delete b.dataset.ok; b.textContent = '이 업체 견적 지우기';
+  if (!b.dataset.ok) { twoStep(b, '이 업체 견적 지우기'); return; }
+  twoStepReset(b);
   var c = quoteFor(dr.rec);
   wipeQuotes(c, dr.v);
   renderDrawer();
   $('vdSaved').textContent = dr.v + ' 견적을 지웠습니다 (닫거나 다음 업체로 가면 저장)';
 };
-$('vdNoReply').onchange = function () { var c = quoteFor(dr.rec); if (this.checked) c.noReply[dr.v] = true; else delete c.noReply[dr.v]; renderDrawer(); };
-$('vdCur').onchange = function () { var c = quoteFor(dr.rec), cur = this.value; if (!cur) return; c.items.forEach(function (x) { qOf(x, dr.v).cur = cur; }); renderDrawer(); };
-$('vdNoBid').onclick = function () { var c = quoteFor(dr.rec); c.items.forEach(function (x) { qOf(x, dr.v).price = 'NO BID'; }); renderDrawer(); };
+$('vdNoReply').onchange = function () { var c = quoteFor(dr.rec); if (this.checked) c.noReply[dr.v] = true; else delete c.noReply[dr.v]; renderDrawer(); vdDirty(); };
+$('vdCur').onchange = function () { var c = quoteFor(dr.rec), cur = this.value; if (!cur) return; c.items.forEach(function (x) { qOf(x, dr.v).cur = cur; }); renderDrawer(); vdDirty(); };
+$('vdNoBid').onclick = function () { var c = quoteFor(dr.rec); c.items.forEach(function (x) { qOf(x, dr.v).price = 'NO BID'; }); renderDrawer(); vdDirty(); };
 $('vdPrev').onclick = function () { var c = quoteFor(dr.rec); goVendor(c.vendors[c.vendors.indexOf(dr.v) - 1], -1); };
 $('vdNext').onclick = function () { var c = quoteFor(dr.rec); goVendor(c.vendors[c.vendors.indexOf(dr.v) + 1], 1); };
 $('vdDone').onclick = closeDrawer;
 $('vdClose').onclick = closeDrawer;
 $('vdBackdrop').onclick = closeDrawer;
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('vDrawer').hidden) closeDrawer(); });
+document.addEventListener('keydown', function (e) {
+  if ($('vDrawer').hidden) return;
+  if (e.key === 'Escape') return closeDrawer();
+  if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); (e.key === 'ArrowRight' ? $('vdNext') : $('vdPrev')).click(); }
+});
 
 /* 견적 종합 화면 */
 function openSummary(rec) {
   var c = quoteFor(rec), empty = c.vendors.filter(function (v) { return !c.noReply[v] && !c.items.some(function (x) { return qFilled(x.quotes[v]); }); });
-  qs = c;
-  var qb = $('qCreate'); delete qb.dataset.again; delete qb.dataset.ok; qb.textContent = 'Spot 견적 구매내역서 만들기';   // 앞에 연 견적요청서의 확인 상태가 남지 않게
+  qs = c; c.fold = null; state.qDec = 'all'; state.qCur = null;
+  routePush('records/sum/' + rec.id);
+  $('qCrumbTitle').textContent = rec.title;
+  var qb = $('qCreate'); delete qb.dataset.again; twoStepReset(qb, 'Spot 견적 구매내역서 만들기');   // 앞에 연 견적요청서의 확인 상태가 남지 않게
   $('recPanel').hidden = true; $('quoteView').hidden = false;
   $('qTitle').textContent = rec.title;
   $('qName').value = c.name; $('qConfirmer').value = c.confirmer;
@@ -3296,8 +3598,11 @@ function closeSummary() {
     state.schedBack = null; if (state.sched) renderGantt();
   }
   if (qs) refreshVendorList(qs.rec);
+  routePush('records');
+  if (qs) goCard(qs.rec.id);   // 연 카드로 돌아가 잠깐 테두리
 }
 $('qBack').onclick = closeSummary;
+$('qCrumbRec').onclick = closeSummary;
 $('qToInput').onclick = closeSummary;
 $('qName').addEventListener('input', function () { if (qs) qs.name = this.value; });
 $('qConfirmer').addEventListener('input', function () { if (qs) qs.confirmer = this.value; });
@@ -3354,7 +3659,7 @@ function renderQFilter() {
   $('qFilter').innerHTML = '<div class="q-filter-bar"><span>' + (none.length ? '회신 없음 <b>' + none.length + '곳</b> ' + (state.qShowNone ? '보이는 중' : '숨김') + ' <span class="muted">(' + esc(none.join(', ')) + ')</span>' : '<span class="muted">회신 없음으로 표시한 업체 없음</span>') + '</span>' +
     '<label class="inline"><input type="checkbox" id="qShowNone"' + (state.qShowNone ? ' checked' : '') + (none.length ? '' : ' disabled') + '> 회신 없음 업체도 보기</label>' +
     '<label class="inline"><input type="checkbox" id="qHideEmpty"' + (state.qHideEmpty ? ' checked' : '') + '> 그 품목에 견적이 없는 업체 숨기기</label>' +
-    '<button type="button" class="btn-ghost" id="qNrBulk">회신 없음 한 번에 체크</button></div><div id="qNrBox"></div>';
+    '<button type="button" class="btn-ghost" id="qNrBulk">회신 없음 한 번에 체크</button></div><div id="qNrBox"></div><div class="q-dec" id="qDecBar" role="toolbar" aria-label="품목 보기"></div>';
   $('qShowNone').onchange = function () { state.qShowNone = this.checked; rerenderQSum(); };
   $('qHideEmpty').onchange = function () { state.qHideEmpty = this.checked; rerenderQSum(); };
   $('qNrBulk').onclick = function () {
@@ -3394,26 +3699,31 @@ function renderQSum() {
   // 하나로 만들기로 붙여 둔 계약 품목: 단가가 정해져 있어 같은 구매내역서 앞쪽에 들어감
   var fx = qs.rec.fixed || [];
   $('qFixed').innerHTML = !fx.length ? '' : '<h3>계약 품목 · 같이 들어감 (' + fx.length + ')</h3><p class="muted">견적종합에 계약 업체로 미리 선정된 줄로 들어가고, 업체선정사유는 LTA·3PP (Spot 단가는 Sole source) 입니다.</p>' +
-    '<div class="scroll"><table class="list"><tr><th>ITEM</th><th>업체</th><th class="n">수량</th><th>Need-by</th><th class="n">단가</th><th>구분</th></tr>' + fx.map(function (l) {
+    '<div class="scroll"><table class="list"><tr><th>Item</th><th>업체</th><th class="n">수량</th><th>Need-by</th><th class="n">단가</th><th>구분</th></tr>' + fx.map(function (l) {
       var nb = (l.needs && l.needs.length > 1) ? l.needs.map(function (x) { return esc(x.needBy) + '(' + fmt(x.qty) + ')'; }).join('<br>') : esc(l.needBy || '');
       return '<tr><td><div class="data">' + esc(l.item) + '</div><div class="desc">' + esc(l.desc || '') + '</div></td><td>' + esc(l.supplier) + '</td><td class="n data">' + fmt(l.qty) + ' ' + esc(l.uom || '') +
         '</td><td class="data nw">' + nb + '</td><td class="n data">' + fmt(l.price) + ' ' + esc(l.cur) + '</td><td>' + esc(isSpotMode(l.priceMode) ? 'Sole source' : l.priceMode) + '</td></tr>';
     }).join('') + '</table></div>';
+  if (!qs.fold) {   // 결정 모드: 품목이 4개 이상이면 이미 선정한 품목은 한 줄로 접고, 정할 품목만 펼침
+    qs.fold = {};
+    qs.items.forEach(function (x, i) { qs.fold[i] = qs.items.length > 3 && qs.vendors.some(function (v) { return x.quotes[v] && x.quotes[v].sel; }); });
+  }
   $('qItems').innerHTML = qs.items.map(function (x, i) {
     var it = x.src;
-    return '<div class="q-item" data-i="' + i + '">' +
-      '<div class="q-head"><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span>' + esc(it.name || '') + '</span>' +
+    return '<div class="q-item' + (qs.fold[i] ? ' fold' : '') + '" data-i="' + i + '">' +
+      '<div class="q-head"><button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span>' + esc(it.name || '') + '</span>' +
+        '<span data-pick></span><span class="q-flags" data-flags></span>' +
         (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(qs, x)) + '</span>' : '') +
         '<span class="muted">' + esc(it.desc || '') + '</span><span class="muted data">수량 ' + fmt(it.qty) + ' ' + esc(it.uom || '') + ' · Need-by ' + esc(needText(it)) + '</span></div>' +
       dupHtml(qs, it.item) +
       '<div class="q-meta">' +
-        '<label class="field">소요사업 (Program)<input data-m="program" value="' + esc(x.program) + '" placeholder="비우면 노란 칸"></label>' +
+        '<label class="field">소요사업 (Program)<input data-m="program" value="' + esc(x.program) + '" placeholder="비우면 시트에서 입력" title="비워 두면 구매내역서의 소요사업 칸이 노란색으로 남아, 시트에서 나중에 채울 수 있습니다"></label>' +
         '<label class="field">직전 구매 년도<input data-p="year" value="' + esc(x.prev.year) + '" inputmode="numeric" placeholder="선택"></label>' +
         '<label class="field">직전 구매량<input data-p="qty" value="' + esc(x.prev.qty) + '" inputmode="decimal" placeholder="선택"></label>' +
         '<label class="field">직전 CUR<input data-p="cur" value="' + esc(x.prev.cur) + '" placeholder="선택"></label>' +
         '<label class="field">직전 단가<input data-p="price" value="' + esc(x.prev.price) + '" inputmode="decimal" placeholder="선택"></label>' +
       '</div>' +
-      '<div class="scroll"><table class="list q-table"><tr><th>선정</th><th>업체</th><th class="n">U/P</th><th>CUR</th><th class="n">수량</th><th class="n">원화</th><th>순위</th><th>MOQ</th><th>L/T</th><th title="L/T 때문에 소요제기 Need-by 를 못 맞추면 조정 · 구매내역서 Need-by 에 들어감">Need-by</th><th>SUPPLIER REMARKS</th><th>검토 문구</th></tr>' +
+      '<div class="scroll"><table class="list q-table"><tr><th>선정</th><th>업체</th><th class="n">U/P</th><th>CUR</th><th class="n">수량</th><th class="n">원화</th><th>순위</th><th>MOQ</th><th>L/T</th><th title="L/T 때문에 소요제기 Need-by 를 못 맞추면 조정 · 구매내역서 Need-by 에 들어감">Need-by</th><th>Supplier remarks</th><th>검토 문구</th></tr>' +
         qs.vendors.filter(function (v) {   // 회신 없음 업체는 숨김 (보기를 켜면 보임) · 견적 없는 업체 숨기기를 켜면 그 품목에 견적이 없는 업체도
           var q0 = x.quotes[v] || {};
           if (q0.sel) return true;
@@ -3422,7 +3732,7 @@ function renderQSum() {
         }).map(function (v) {
           var none = !!qs.noReply[v], q = x.quotes[v] || {};
           var price = none ? 'NO BID' : (q.price || '—');
-          return '<tr data-v="' + esc(v) + '"' + (none ? ' class="nobid"' : '') + '><td><input type="radio" name="sel-' + i + '"' + (q.sel ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc(v) + ' 선정"></td><td class="nw">' + esc(v) + validTag(qs, v) + altTags(it, q, none) + (qfilesOf(qs.rec, v).length ? ' <a class="vclip" href="' + esc(qfilesOf(qs.rec, v)[0].url) + '" target="_blank" rel="noopener" title="붙인 견적서 열기">📎</a>' : '') + '</td>' +
+          return '<tr data-v="' + esc(v) + '"' + (none ? ' class="nobid"' : '') + '><td><input type="radio" name="sel-' + i + '"' + (q.sel ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc(v) + ' 선정"></td><td class="nw">' + esc(v) + validTag(qs, v) + altTags(it, q, none) + (qfilesOf(qs.rec, v).length ? ' <a class="vclip" href="' + esc(qfilesOf(qs.rec, v)[0].url) + '" target="_blank" rel="noopener" title="붙인 견적서 열기">' + ic('clip') + '</a>' : '') + '</td>' +
             '<td class="n data">' + esc(price) + '<span class="jump-slot"></span></td><td class="data">' + esc(none ? '' : q.cur || '') + '</td><td class="n data">' + esc(q.qty || '') + '</td>' +
             '<td class="krw"></td><td class="rank"></td><td class="data">' + esc(none ? '' : q.moq || '') + '</td><td class="data">' + esc(none ? '' : q.lt || '') + (none ? '' : ltDeadline(it, q.lt)) + '</td>' +
             '<td class="nb-cell">' + (none ? '' : '<select data-f="nbMode" aria-label="' + esc(v) + ' Need-by"><option value="">소요제기와 동일</option><option value="adj"' + (q.nbMode === 'adj' ? ' selected' : '') + '>L/T 고려하여 조정</option></select>' +
@@ -3451,8 +3761,14 @@ function renderQSum() {
       tr.querySelector('input[type=radio]').onchange = function () {
         Object.keys(x.quotes).forEach(function (k) { x.quotes[k].sel = false; });
         q.sel = true; updateRanks();
+        var rv = tr.querySelector('[data-f="review"]');   // 최저가가 아닌 업체를 고르면 검토 문구 칸으로
+        if (x.best && x.best.v !== tr.dataset.v && !String(q.review || '').trim() && rv) { rv.placeholder = '최저가가 아닌 이유 (예: 납기 · 품질 · 승인 업체)'; rv.focus(); }
       };
     });
+    box.querySelector('.q-head').onclick = function (e) {
+      if (e.target.closest('a, input, select, textarea, button:not(.q-fold)')) return;
+      qFold(+box.dataset.i);
+    };
     box.querySelector('[data-clear]').onclick = function () {
       Object.keys(x.quotes).forEach(function (k) { x.quotes[k].sel = false; });
       box.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = false; });
@@ -3521,11 +3837,122 @@ function updateRanks() {
   });
   renderQBest();
   renderVendorTotals();
+  renderQDecision();
 }
+/* ----- 견적 종합 결정 모드: 품목마다 선정 · 검토 문구 · 경고를 한 줄로, 정할 것만 보기 ----- */
+function cssq(v) { return window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'); }
+function qItemState(x, box) {
+  var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0] || null, flags = [];
+  var q = sel ? x.quotes[sel] : null, look = sel || (x.best && x.best.v);
+  if (((qs.dups || {})[x.src.item] || []).length) flags.push({ t: '다른 건에도 있음', bad: false });
+  var j = look && !qs.noReply[look] ? priceJump((x.quotes[look] || {}).price, (x.quotes[look] || {}).cur, x.prev) : null;
+  if (j) flags.push({ t: '직전 대비 ' + (j.pct > 0 ? '+' : '') + j.pct + '%', bad: j.pct > 0 });
+  if (sel && box) { var tr = box.querySelector('tr[data-v="' + cssq(sel) + '"]'); if (tr && tr.querySelector('.lt-dl.late')) flags.push({ t: '납기 불가', bad: true }); }
+  if (sel && validState(qs, sel).cls === 'old') flags.push({ t: '유효기간 지남', bad: true });
+  var needRev = !!(sel && x.best && x.best.v !== sel && !String(q.review || '').trim());
+  return { sel: sel, flags: flags, needRev: needRev, krw: q ? vendorKrw(qs, sel, x, q) : null };
+}
+var Q_DEC = [['all', '전체'], ['need', '결정 필요'], ['rev', '검토 문구 필요'], ['warn', '경고'], ['done', '결정 끝']];
+function qDecOf(st) { return { all: true, need: !st.sel, rev: st.needRev, warn: st.flags.length > 0, done: !!st.sel && !st.needRev }; }
+function renderQDecision() {
+  if (!qs || !$('qDecBar')) return;
+  var cnt = { all: 0, need: 0, rev: 0, warn: 0, done: 0 }, total = 0, nSel = 0, miss = 0, first = {};
+  var f = state.qDec || 'all';
+  $('qItems').querySelectorAll('.q-item').forEach(function (box) {
+    var i = +box.dataset.i, x = qs.items[i], st = qItemState(x, box), d = qDecOf(st);
+    x._st = st;
+    Object.keys(cnt).forEach(function (k) { if (d[k]) { cnt[k]++; if (first[k] === undefined) first[k] = i; } });
+    if (st.sel) { nSel++; if (st.krw === null) miss++; else total += st.krw; }
+    box.querySelector('[data-pick]').innerHTML = st.sel ? '<span class="q-pick ' + (st.needRev ? 'rev' : 'ok') + '">선정 ' + esc(st.sel) + (st.needRev ? ' · 검토 문구 필요' : '') + '</span>' : '<span class="q-pick none">미선정</span>';
+    box.querySelector('[data-flags]').innerHTML = st.flags.map(function (g) { return '<span class="q-flag' + (g.bad ? ' bad' : '') + '">' + esc(g.t) + '</span>'; }).join(' ');
+    box.classList.toggle('hide', !d[f]);
+    box.querySelector('[data-qfold]').setAttribute('aria-expanded', !box.classList.contains('fold'));
+    var rv = box.querySelector('tr.sel [data-f="review"]');
+    box.querySelectorAll('.w-rev.need').forEach(function (el) { if (el !== rv) el.classList.remove('need'); });
+    if (rv) rv.classList.toggle('need', st.needRev);
+  });
+  state.qFirst = first;
+  var n = qs.items.length, und = qs.items.filter(function (x) { return x._st && !x._st.sel && x.best; }).length;
+  $('qDecBar').innerHTML = Q_DEC.map(function (k) {
+    return '<button type="button" class="q-chip' + (k[0] === 'rev' && cnt.rev ? ' warn' : k[0] === 'warn' && cnt.warn ? ' bad' : '') + '" data-qdec="' + k[0] + '" aria-pressed="' + (f === k[0]) + '">' + k[1] + ' <b>' + cnt[k[0]] + '</b></button>';
+  }).join('') + '<span class="q-keys"><kbd>J</kbd>/<kbd>K</kbd> 품목 이동 · <kbd>1</kbd>–<kbd>9</kbd> 업체 선정 · <kbd>L</kbd> 최저가 · <kbd>Enter</kbd> 펼치기</span>';
+  $('qDecBar').querySelectorAll('[data-qdec]').forEach(function (b) { b.onclick = function () { state.qDec = state.qDec === b.dataset.qdec ? 'all' : b.dataset.qdec; if (state.qDec !== 'all') unfoldMatching(); renderQDecision(); }; });
+  var won = function (v) { return '₩' + Math.round(v).toLocaleString('ko-KR'); };
+  $('qSticky').innerHTML = '<span class="sum">선정 <b>' + nSel + '/' + n + '</b></span><span class="bar" aria-hidden="true"><i style="width:' + (n ? Math.round(nSel / n * 100) : 0) + '%"></i></span>' +
+    '<span class="sum">선정 합계 <b>' + won(total) + '</b>' + (miss ? ' <span class="warn-txt">환율 없음 ' + miss + '</span>' : '') + ' <span class="muted">VAT 제외</span></span>' +
+    (cnt.need ? '<button type="button" class="issue" data-qjump="need">결정 필요 ' + cnt.need + '</button>' : '') +
+    (cnt.rev ? '<button type="button" class="issue" data-qjump="rev">검토 문구 ' + cnt.rev + '</button>' : '') +
+    (cnt.warn ? '<button type="button" class="issue bad" data-qjump="warn">경고 ' + cnt.warn + '</button>' : '') +
+    '<span class="sp"></span>' +
+    (und ? '<button type="button" class="btn-ghost" id="qPickLow" title="아직 선정하지 않은 품목만 원화 기준 최저가 업체로 · 되돌릴 수 있음">미선정 ' + und + '품목 최저가로 선정</button>' : '') +
+    '<button type="button" class="btn" id="qGoCreate">만들기로 ' + ic('down') + '</button>';
+  $('qSticky').querySelectorAll('[data-qjump]').forEach(function (b) { b.onclick = function () { qGo(state.qFirst[b.dataset.qjump], true); }; });
+  if ($('qPickLow')) $('qPickLow').onclick = pickLowest;
+  $('qGoCreate').onclick = function () { $('qCreate').scrollIntoView({ block: 'center', behavior: REDUCE ? 'auto' : 'smooth' }); $('qCreate').focus({ preventScroll: true }); };
+}
+function unfoldMatching() {
+  var f = state.qDec;
+  if (f === 'done') return;
+  $('qItems').querySelectorAll('.q-item').forEach(function (box) { var x = qs.items[+box.dataset.i]; if (x._st && qDecOf(x._st)[f]) qFold(+box.dataset.i, true); });
+}
+function qFold(i, open) {
+  var box = $('qItems').querySelector('.q-item[data-i="' + i + '"]');
+  if (!box) return;
+  var willOpen = open === undefined ? box.classList.contains('fold') : open;
+  box.classList.toggle('fold', !willOpen); qs.fold[i] = !willOpen;
+  box.querySelector('[data-qfold]').setAttribute('aria-expanded', willOpen);
+}
+function qGo(i, open) {   // 품목으로 가서 표시 (필터에 가려져 있으면 전체로)
+  if (i === undefined || i === null) return;
+  var box = $('qItems').querySelector('.q-item[data-i="' + i + '"]');
+  if (!box) return;
+  if (box.classList.contains('hide')) { state.qDec = 'all'; renderQDecision(); }
+  if (open) qFold(i, true);
+  $('qItems').querySelectorAll('.q-item.cur').forEach(function (b) { b.classList.remove('cur'); });
+  box.classList.add('cur'); state.qCur = i;
+  box.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' });
+}
+function pickLowest() {
+  var before = qs.items.map(function (x) { var o = {}; Object.keys(x.quotes).forEach(function (v) { o[v] = !!x.quotes[v].sel; }); return o; });
+  var n = 0;
+  qs.items.forEach(function (x) {
+    if (!x.best || qs.vendors.some(function (v) { return x.quotes[v] && x.quotes[v].sel; })) return;
+    qOf(x, x.best.v).sel = true; n++;
+  });
+  syncRadios(); updateRanks();
+  toast('<b>' + n + '품목을 최저가 업체로 선정했습니다</b><span class="muted">원화 환산 기준 · 저장은 만들기 · 임시 저장 때</span>', '', false, [{ label: '되돌리기', icon: 'undo', fn: function () {
+    qs.items.forEach(function (x, i) { Object.keys(x.quotes).forEach(function (v) { x.quotes[v].sel = !!(before[i] || {})[v]; }); });
+    syncRadios(); updateRanks();
+  } }]);
+}
+function syncRadios() {
+  $('qItems').querySelectorAll('.q-item').forEach(function (box) {
+    var x = qs.items[+box.dataset.i];
+    box.querySelectorAll('tr[data-v]').forEach(function (tr) { var r = tr.querySelector('input[type=radio]'); if (r) r.checked = !!(x.quotes[tr.dataset.v] && x.quotes[tr.dataset.v].sel); });
+  });
+}
+/* 단축키 (입력 칸 밖에서): J/K 이동 · Enter 펼치기 · 1–9 그 순서 업체 선정 · L 최저가 */
+document.addEventListener('keydown', function (e) {
+  if ($('quoteView').hidden || !qs || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('vDrawer').hidden || document.querySelector('.modal:not([hidden])')) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+  var vis = [].slice.call($('qItems').querySelectorAll('.q-item:not(.hide)')).map(function (b) { return +b.dataset.i; });
+  if (!vis.length) return;
+  var at = vis.indexOf(state.qCur), k = e.key.toLowerCase();
+  if (k === 'j' || k === 'k') { e.preventDefault(); qGo(vis[at < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, at + (k === 'j' ? 1 : -1)))]); return; }
+  if (at < 0) return;
+  var box = $('qItems').querySelector('.q-item[data-i="' + state.qCur + '"]'), x = qs.items[state.qCur];
+  if (k === 'enter' && (!t || t === document.body || tag !== 'BUTTON' && tag !== 'A')) { e.preventDefault(); qFold(state.qCur); return; }
+  var pick = function (tr) { if (!tr) return; var r = tr.querySelector('input[type=radio]'); if (!r || r.disabled) return; qFold(state.qCur, true); r.checked = true; r.dispatchEvent(new Event('change')); };
+  if (/^[1-9]$/.test(k)) { e.preventDefault(); pick(box.querySelectorAll('tr[data-v]')[+k - 1]); return; }
+  if (k === 'l' && x.best) { e.preventDefault(); pick(box.querySelector('tr[data-v="' + cssq(x.best.v) + '"]')); }
+});
+
 /** 자재별 최저가 한눈에 (원화 기준) · 선정한 업체가 최저가가 아니면 표시 */
 function renderQBest() {
   var rows = qs.items.filter(function (x) { return x.best; });
-  $('qBest').innerHTML = !rows.length ? '' : '<h3>자재별 최저가 <span class="muted">(원화 환산 기준)</span></h3><div class="scroll"><table class="list qb-tbl"><tr><th>ITEM</th><th>최저가 업체</th><th class="n">원화 금액</th><th class="n">2위와 차이</th><th>선정</th></tr>' +
+  $('qBest').innerHTML = !rows.length ? '' : '<h3>자재별 최저가 <span class="muted">(원화 환산 기준)</span></h3><div class="scroll"><table class="list qb-tbl"><tr><th>Item</th><th>최저가 업체</th><th class="n">원화 금액</th><th class="n">2위와 차이</th><th>선정</th></tr>' +
     rows.map(function (x) {
       var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
       return '<tr><td><div class="data">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.name || x.src.desc || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
@@ -3544,12 +3971,11 @@ function wipeQuotes(c, vendor) {
 $('qWipe').onclick = function () {
   var b = this;
   if (!b.dataset.ok) {
-    b.dataset.ok = '1'; b.textContent = '한 번 더 누르면 모두 지웁니다';
+    twoStep(b, '모두 지우기', 5000);
     $('qMsg').innerHTML = '<span class="err">모든 업체의 단가 · 선정 · 검토 문구 · 회신 없음 · 유효기간 · 추가 비용을 지웁니다. 업체 목록 · 환율 · 소요사업 · 직전 구매는 그대로입니다. 이미 만든 구매내역서 파일은 바뀌지 않습니다.</span>';
-    clearTimeout(b._t); b._t = setTimeout(function () { delete b.dataset.ok; b.textContent = '입력한 견적 모두 지우기'; }, 5000);
     return;
   }
-  delete b.dataset.ok; b.textContent = '입력한 견적 모두 지우기';
+  twoStepReset(b);
   qs.name = $('qName').value; qs.confirmer = $('qConfirmer').value;
   wipeQuotes(qs);
   renderQSum();
@@ -3586,11 +4012,11 @@ $('qCreate').onclick = function () {
   if (empty.length) warns.push('견적을 입력하지 않은 업체: ' + esc(empty.join(', ')) + ' — 회신이 없으면 회신 없음을 체크하세요.');
   if (expired.length) warns.push('선정한 업체의 견적 유효기간이 지났습니다: ' + expired.map(function (v) { return esc(v) + ' (' + esc(qs.valid[v]) + ')'; }).join(', ') + ' — 업체에 유효기간 연장·재견적을 확인하세요.');
   if (warns.length && !b.dataset.ok && !b.dataset.again) {   // '하나 더 만들기' 는 이미 확인한 뒤라 다시 묻지 않음
-    b.dataset.ok = '1';
+    twoStep(b, '이대로 만들기', 10000);
     $('qMsg').innerHTML = '<span class="err">' + warns.join('<br>') + '<br>이대로 만들려면 한 번 더 누르세요.</span>';
     return;
   }
-  delete b.dataset.ok;
+  twoStepReset(b);
   var items = qs.items.map(function (x, i) {
     var it = x.src;
     return { item: it.item, name: it.name, desc: it.desc, material: it.material || '', qpl: it.qpl, uom: it.uom, remark: it.remark, qty: it.qty, needBy: it.needBy, parts: it.parts, taxCode: it.taxCode || '',
@@ -3606,14 +4032,14 @@ $('qCreate').onclick = function () {
         schedule: schedPayload(), vendors: inV, allVendors: p.vendors, exclude: ex, items: items, base: qs.savedAt || '', again: again, extra: p.extra });
     }).then(function (d) {
       qs.rec.quote = p; qs.savedAt = d.savedAt || qs.savedAt;
-      $('qMsg').innerHTML = '<span class="ok-msg">Spot 견적 구매내역서를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ↗</a></span>';
+      $('qMsg').innerHTML = '<span class="ok-msg">Spot 견적 구매내역서를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a></span>';
       loadRecords();
     });
   }).catch(function (e) {
     var m = String(e.message || e), sx = /SPOT_EXISTS\|([^|]*)\|([\s\S]*)$/.exec(m);
     if (sx) {   // 이미 만든 파일이 있음: 한 번 더 누르면 하나 더
       b.dataset.again = '1';
-      $('qMsg').innerHTML = '<span class="err">' + esc(sx[2]) + (sx[1] ? ' · <a href="' + esc(sx[1]) + '" target="_blank" rel="noopener">만든 파일 열기 ↗</a>' : '') + '</span>';
+      $('qMsg').innerHTML = '<span class="err">' + esc(sx[2]) + (sx[1] ? ' · <a href="' + esc(sx[1]) + '" target="_blank" rel="noopener">만든 파일 열기 ' + ic('ext') + '</a>' : '') + '</span>';
       return;
     }
     $('qMsg').innerHTML = '<span class="err">' + esc(m) + '</span>';
@@ -3622,6 +4048,8 @@ $('qCreate').onclick = function () {
 
 /* ---------- 진행 중 (내 기록) ---------- */
 function showView(v) {
+  if (!state.routing && v !== state.view) routePush(v === 'records' && qs && !$('quoteView').hidden ? 'records/sum/' + qs.rec.id : v);
+  state.view = v;
   document.querySelectorAll('.side-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
   $('viewHome').hidden = v !== 'home';
   $('viewNew').hidden = v !== 'new';
@@ -3659,7 +4087,7 @@ function renderItemTable(errs) {
           : '<input data-k="' + key + '" data-c="' + c + '" value="' + esc(v) + '"' + (x.key === 'start' || x.key === 'end' ? ' placeholder="2027-12-31"' : '') + ' aria-label="' + (i + 1) + '행 ' + esc(x.header) + '">';
         var na = /^spot$/i.test(String(r.priceMode || '').trim()) && !spotUses(x.key);
         return '<td class="k-' + key.replace(/[^a-z]/gi, '') + (na ? ' na' : '') + '"' + (na ? ' title="SPOT 은 적지 않아도 됩니다"' : '') + '>' + ctl + '</td>';
-      }).join('') + '<td><button type="button" class="it-x" data-del="' + i + '" aria-label="' + (i + 1) + '행 지우기">✕</button></td></tr>' +
+      }).join('') + '<td><button type="button" class="it-x" data-del="' + i + '" aria-label="' + (i + 1) + '행 지우기">' + ic('x') + '</button></td></tr>' +
         (em[i] ? '<tr class="bad"><td></td><td colspan="' + (f.length + 1) + '" class="row-err">⚠ ' + esc(em[i].join(' · ')) + '</td></tr>' : '');
     }).join('') + '</tbody>';
   $('itTbl').querySelectorAll('[data-k]').forEach(function (el) {
@@ -3707,7 +4135,7 @@ $('itSheet').onclick = function () {
     if (!folder) return;
     b.disabled = true; b.textContent = '만드는 중…';
     return call('apiCreateItemSheet', folder.id).then(function (d) {
-      $('itMsg').innerHTML = '<span class="ok-msg">자재 입력용 시트를 ' + esc(d.folder) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ↗</a> — "사용 방법" 탭을 참고하세요.</span>';
+      $('itMsg').innerHTML = '<span class="ok-msg">자재 입력용 시트를 ' + esc(d.folder) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a> — "사용 방법" 탭을 참고하세요.</span>';
     });
   }).catch(function (e) { $('itMsg').innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; })
     .finally(function () { b.disabled = false; b.textContent = '입력용 시트 만들기'; });
@@ -3754,7 +4182,7 @@ function renderVendorView(d) {
     var x = sv(a), y = sv(b), k = sort === 'best' ? 'lowest' : sort === 'reply' ? 'replyRate' : 'requested';
     return ((y[k] == null ? -1 : y[k]) - (x[k] == null ? -1 : x[k])) || ((y.requested || 0) - (x.requested || 0)) || a.name.localeCompare(b.name);
   });
-  $('vnTbl').innerHTML = '<tr><th>업체명</th><th>견적 성적</th><th>담당자 이메일</th><th>SUPPLIER</th><th>SITE</th><th></th></tr>' + (list.length ? list.map(function (v) {
+  $('vnTbl').innerHTML = '<tr><th>업체명</th><th>견적 성적</th><th>담당자 이메일</th><th>Supplier</th><th>Site</th><th></th></tr>' + (list.length ? list.map(function (v) {
     var people = v.people || v.emails.map(function (m) { return { email: m, contact: '' }; });
     return '<tr><td><b>' + esc(v.name) + '</b></td><td>' + (vs ? vendorScore(vs[vkey(v.name)]) : '<span class="muted">계산 중…</span>') + '</td><td><div class="mails">' + people.map(function (p) { return '<span>' + esc(p.email) + (p.contact ? ' <small>' + esc(p.contact) + '</small>' : '') + '</span>'; }).join('') + '</div></td>' +
       '<td>' + esc(v.supplier || '') + '</td><td>' + esc(v.site || '') + '</td><td><button type="button" class="link-btn" data-addto="' + esc(v.name) + '">+ 연락처</button></td></tr>';
@@ -3825,7 +4253,7 @@ function mailLine(r) {
   var md = function (t) { var m = String(t || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[2]) + '/' + (+m[3]) : ''; };
   return '<div class="mail-line">' + ms.map(function (m) {
     var n = (m.vendors || []).length;
-    return '<span class="mail-chip' + (m.kind === '재요청' ? ' re' : '') + '">✉ <b>메일 ' + m.no + '</b> ' + esc(m.kind) + ' · ' + esc(md(m.at)) + (n ? ' · ' + n + '곳' : '') + '</span>';
+    return '<span class="mail-chip' + (m.kind === '재요청' ? ' re' : '') + '">' + ic('mail') + ' <b>메일 ' + m.no + '</b> ' + esc(m.kind) + ' · ' + esc(md(m.at)) + (n ? ' · ' + n + '곳' : '') + '</span>';
   }).join('<span class="mail-arrow">→</span>') + '</div>';
 }
 /* 확정 환율: 파일을 만들 때 쓴 값 · 출처 · 시각 */
@@ -3843,10 +4271,46 @@ function progMeta(r) {
   var full = p.done + p.none >= p.all;
   return '<span class="qprog' + (full ? ' full' : '') + '" title="견적을 입력한 업체 ' + p.done + '곳' + (p.none ? ' · 회신 없음 ' + p.none + '곳' : '') + ' / 업체 ' + p.all + '곳">' +
     '<i style="--p:' + Math.round((p.done + p.none) / p.all * 100) + '%"></i>견적 ' + p.done + '/' + p.all + ' 입력' + (p.none ? ' · 회신 없음 ' + p.none : '') + '</span>' +
-    (nf ? '<span title="붙인 업체 견적서">📎 ' + nf + '</span>' : '');
+    (nf ? '<span title="붙인 업체 견적서">' + ic('clip') + ' ' + nf + '</span>' : '');
 }
 function progWrap(r) { return '<span class="qprog-wrap" data-prog="' + esc(r.id) + '">' + progMeta(r) + '</span>'; }
 function refreshProgress(r) { var el = document.querySelector('[data-prog="' + r.id + '"]'); if (el) el.innerHTML = progMeta(r); }
+/* 카드 버튼: 다음 할 일 1개만 채운 버튼으로 앞에, 나머지는 ⋯ 메뉴 (완료는 맨 아래 구분선 뒤) */
+function nextAct(r) {
+  if (r.replacedBy) return null;
+  var st = stageInfo(r), act = st.acts[st.cur];
+  if (r.kind === '견적요청서') {
+    if (spotMade(r)) return null;
+    var p = quoteProgress(r);
+    if ((act === 'sum' || act === 'vendors') && p) return p.done + p.none >= p.all ? 'sum' : 'vendors';
+    return act === 'file' ? 'draft' : act || null;
+  }
+  if (st.cur >= st.names.length) return 'done';
+  return act === 'file' ? 'cf' : act;
+}
+function recActions(r, rfq, open) {
+  var id = esc(r.id), nx = nextAct(r), p = rfq ? quoteProgress(r) : null, left = p ? p.all - p.done - p.none : 0, st = stageInfo(r);
+  var B = {
+    draft: rfq && !r.direct ? '<button type="button" data-draft="' + id + '">' + (rfqRevisedPending(r) ? '수정 메일 초안 만들기' : r.draft ? '메일 초안 다시 만들기' : '메일 초안 만들기') + '</button>' : '',
+    remind: rfq && r.draft && !r.direct ? '<button type="button" data-remind="' + id + '" title="아직 견적을 안 보낸 업체에 다시 요청">재요청 메일</button>' : '',
+    dvend: rfq && r.direct ? '<button type="button" data-dvend="' + id + '">' + ((r.vendors || []).length ? '업체 다시 고르기' : '견적 받은 업체 고르기') + '</button>' : '',
+    sum: rfq && (r.vendors || []).length ? '<button type="button" data-nx="sum" data-rid="' + id + '">' + (spotMade(r) ? '견적 종합 다시 보기' : '견적 종합') + '</button>' : '',
+    revise: rfq && !spotMade(r) ? '<button type="button" data-nx="revise" data-rid="' + id + '">' + (r.direct ? '소요제기 수정' : '견적요청서 수정') + '</button>' : '',
+    cf: !rfq ? '<button type="button" data-cf="' + id + '" title="검토가 끝난 구매내역서를 사업부에 날인 요청">사업부 확인 메일' + (r.confirmMail ? ' 다시' : '') + '</button>' : '',
+    po: !rfq ? '<button type="button" data-po="' + id + '" title="품의·PR·PO 번호와 단계 기록">' + (nx === 'po' ? ['', '', ((r.po && r.po.stage) || r.status) === '품의 중' ? '품의 완료 기록' : '품의 번호 넣기', 'PR 번호 넣기', 'PO 번호 넣기'][st.cur] || '상태 기록' : '상태 기록') + '</button>' : ''
+  };
+  var main = nx && nx !== 'vendors' && nx !== 'done' && B[nx] ? B[nx].replace('<button type="button"', '<button type="button" class="btn-ghost is-next"') : '';
+  if (nx === 'sum' && left === 0 && p) main = main.replace('>견적 종합<', '>견적 종합 (' + p.done + '곳 입력)<');
+  var menu = ['draft', 'remind', 'dvend', 'sum', 'revise', 'cf', 'po'].filter(function (k) { return B[k] && k !== nx; }).map(function (k) { return B[k]; }).join('');
+  var done = '<button type="button" data-done="' + id + '">완료 처리…</button>';
+  return '<div class="rec-actions">' +
+    (nx === 'done' ? '<button type="button" class="btn-ghost is-next" data-done="' + id + '">완료 처리</button>' : '') +
+    (rfq ? '<button class="btn-ghost vq-btn' + (nx === 'vendors' ? ' is-next' : '') + '" type="button" data-vq="' + id + '" aria-expanded="' + !!open + '">' + (open ? '견적 입력 접기 ' + ic('up') : '업체별 견적 입력' + (nx === 'vendors' && left > 0 && p.done ? ' (' + left + '곳 남음)' : '') + ' ' + ic('down')) + '</button>' : '') +
+    main +
+    (r.url ? '<a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 열기 ' + ic('ext') + '</a>' : '') +
+    '<details class="rec-more"><summary aria-label="다른 작업" title="다른 작업">' + ic('more') + '</summary><div class="more-pop" role="menu">' + menu + (menu ? '<hr>' : '') + (nx === 'done' ? '' : done) + (nx === 'done' ? '<span class="muted" style="padding:4px 10px;font-size:12px">PO 발행까지 끝났습니다</span>' : '') + '</div></details>' +
+  '</div>';
+}
 function recCard(r, child) {
   var rfq = r.kind === '견적요청서', open = rfq && state.recOpen[r.id];
   var chipCls = rfq ? 'chip-spot' : r.kind === '견적 구매내역서' ? 'chip-priced' : 'chip-ok';
@@ -3854,20 +4318,12 @@ function recCard(r, child) {
     '<div class="rec-meta"><span>' + esc(r.created) + '</span><span>상태: <b>' + esc(r.status) + '</b></span><span>품목 ' + (r.items || []).length + '개</span>' +
       (rfq && (r.fixed || []).length ? '<span>+ 계약 ' + r.fixed.length + '개 같이</span>' : '') +
       (rfq && (r.vendors || []).length ? progWrap(r) : '') + poMeta(r) + fxMeta(r) +
-      (r.replacedBy ? '<span class="po-chip replaced" title="같은 견적요청서로 다시 만든 파일로 대체됨 · 발주 마감 알림 · 구매 이력에서 빠짐">대체됨' + (r.replacedUrl ? ' · <a href="' + esc(r.replacedUrl) + '" target="_blank" rel="noopener">새 파일 ↗</a>' : '') + '</span>' : '') + alertChips(r) + cfMeta(r) + revMeta(r) + '</div>' +
+      (r.replacedBy ? '<span class="po-chip replaced" title="같은 견적요청서로 다시 만든 파일로 대체됨 · 발주 마감 알림 · 구매 이력에서 빠짐">대체됨' + (r.replacedUrl ? ' · <a href="' + esc(r.replacedUrl) + '" target="_blank" rel="noopener">새 파일 ' + ic('ext') + '</a>' : '') + '</span>' : '') + alertChips(r) + cfMeta(r) + revMeta(r) + '</div>' +
     (rfq ? mailLine(r) : '');
   return '<div class="rec' + (rfq ? ' rfq' : '') + (open ? ' open' : '') + (child ? ' child' : '') + '" data-id="' + esc(r.id) + '">' +
     (rfq ? '<button type="button" class="rec-toggle" data-toggle="' + esc(r.id) + '" aria-expanded="' + !!open + '">' + head + '</button>' : '<div>' + head + '</div>') +
     stageTrack(r) +
-    '<div class="rec-actions">' + (r.url ? '<a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 열기 ↗</a>' : '') +
-      (rfq ? '<button class="btn-ghost vq-btn" type="button" data-vq="' + esc(r.id) + '" aria-expanded="' + !!open + '">' + (open ? '견적 입력 접기 ▴' : '업체별 견적 입력 ▾') + '</button>' : '') +
-      (rfq && r.direct ? '<button class="' + ((r.vendors || []).length ? 'btn-ghost' : 'btn') + '" type="button" data-dvend="' + esc(r.id) + '">' + ((r.vendors || []).length ? '업체 다시 고르기' : '견적 받은 업체 고르기') + '</button>' : '') +
-      (rfq && !r.direct ? '<button class="' + (!r.draft || rfqRevisedPending(r) ? 'btn' : 'btn-ghost') + '" type="button" data-draft="' + esc(r.id) + '">' +
-        (rfqRevisedPending(r) ? '수정 메일 초안 만들기' : r.draft ? '메일 초안 다시 만들기' : '메일 초안 만들기') + '</button>' : '') +
-      (rfq && r.draft && !r.direct ? '<button class="btn-ghost" type="button" data-remind="' + esc(r.id) + '" title="아직 견적을 안 보낸 업체에 다시 요청">재요청 메일</button>' : '') +
-      (!rfq ? '<button class="btn-ghost" type="button" data-cf="' + esc(r.id) + '" title="검토가 끝난 구매내역서를 사업부에 날인 요청">사업부 확인 메일</button>' : '') +
-      (!rfq ? '<button class="btn-ghost" type="button" data-po="' + esc(r.id) + '" title="품의·PR·PO 번호와 단계 기록">상태</button>' : '') +
-      '<button class="btn-ghost" type="button" data-done="' + esc(r.id) + '">완료</button></div>' +
+    recActions(r, rfq, open) +
     (rfq ? '<div class="rec-vendors" data-rec="' + esc(r.id) + '"' + (open ? '' : ' hidden') + '>' + (open ? vendorListHtml(r) : '') + '</div>' : '') +
   '</div>';
 }
@@ -3888,9 +4344,10 @@ function loadRecords() {
     if ($('recMsg').querySelector('.load-err')) $('recMsg').innerHTML = '';
     if (!d.archiveReady) $('recMsg').innerHTML = '<span class="err">완료 보관 파일이 설정되지 않았습니다 (스크립트 속성 ARCHIVE_SHEET_ID).</span>';
     renderRecords();
+    if (state.pendingSum) { var pr = recById(state.pendingSum); state.pendingSum = null; if (pr && pr.kind === '견적요청서') { state.routing = true; try { openSummary(pr); } finally { state.routing = false; } } else routePush('records', true); }
   }).catch(function (e) {
     $('recMsg').innerHTML = '<span class="err load-err">기록을 불러오지 못했습니다: ' + esc(e.message || e) + '</span>';
-    if (!state.records && !state.recArchive) $('recList').innerHTML = '<div class="rec-empty err">기록을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>';
+    if (!state.records && !state.recArchive) $('recList').innerHTML = errorState('기록을 불러오지 못했습니다', e, loadRecords);
   });
 }
 /* 검색·종류 필터: 묶음 안에 맞는 파일이 하나라도 있으면 묶음째 보임 */
@@ -3942,7 +4399,7 @@ function renderRecords() {
         card.classList.toggle('open', state.recOpen[id]);
         b.setAttribute('aria-expanded', state.recOpen[id]);
         var vq = card.querySelector('[data-vq]');
-        if (vq) { vq.setAttribute('aria-expanded', state.recOpen[id]); vq.textContent = state.recOpen[id] ? '견적 입력 접기 ▴' : '업체별 견적 입력 ▾'; }
+        if (vq) { vq.setAttribute('aria-expanded', state.recOpen[id]); vq.innerHTML = state.recOpen[id] ? '견적 입력 접기 ' + ic('up') : '업체별 견적 입력 ' + ic('down'); }
         slide(box, state.recOpen[id], function () { box.innerHTML = vendorListHtml(recById(id)); bindVendorList(box); });
       };
     });
@@ -3953,7 +4410,23 @@ function renderRecords() {
     $('recList').querySelectorAll('[data-dvend]').forEach(function (b) { b.onclick = function () { var r = recById(b.dataset.dvend); openDraft(r.id, r.title, false, 'direct'); }; });
     $('recList').querySelectorAll('[data-vq]').forEach(function (b) { b.onclick = function () { var t = document.querySelector('[data-toggle="' + b.dataset.vq + '"]'); if (t) t.click(); }; });
     $('recList').querySelectorAll('[data-step]').forEach(function (b) { b.onclick = function () { stepAction(b.dataset.rid, b.dataset.step); }; });
+    $('recList').querySelectorAll('[data-nx]').forEach(function (b) { b.onclick = function () { stepAction(b.dataset.rid, b.dataset.nx); }; });
+    $('recList').querySelectorAll('[data-remchip]').forEach(function (b) {
+      var go = function (e) { e.stopPropagation(); e.preventDefault(); var r = recById(b.dataset.remchip); openDraft(r.id, r.title, true); };
+      b.onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); };
+    });
 }
+/* ⋯ 메뉴: 하나만 열림 · 바깥을 누르거나 Esc · 항목을 누르면 닫힘 */
+document.addEventListener('click', function (e) {
+  var mine = e.target.closest && e.target.closest('details.rec-more, details.q-menu');
+  document.querySelectorAll('details.rec-more[open], details.q-menu[open]').forEach(function (d) { if (d !== mine) d.open = false; });
+  if (mine && e.target.closest('.more-pop button, .more-pop a') && !e.target.closest('[data-ok]')) setTimeout(function () { if (!mine.querySelector('.arm2')) mine.open = false; }, 0);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  var d = document.querySelector('details.rec-more[open], details.q-menu[open]');
+  if (d) { d.open = false; var sm = d.querySelector('summary'); if (sm) sm.focus(); e.stopImmediatePropagation(); }
+}, true);
 /* 완료 기록 (보관 파일, 읽기만) */
 function renderArchive() {
   var q = ($('recFind').value || '').trim().toLowerCase();
@@ -3969,10 +4442,10 @@ function renderArchive() {
     return '<div class="rec done-rec' + (state.arcSel[r.id] ? ' picked' : '') + '" data-id="' + esc(r.id) + '"><div><div><label class="arc-chk"><input type="checkbox" data-arc="' + esc(r.id) + '"' + (state.arcSel[r.id] ? ' checked' : '') + ' aria-label="' + esc(r.title) + ' 선택"></label>' +
       '<span class="chip chip-done">' + esc(r.kind) + '</span> <span class="rec-title">' + esc(r.title) + '</span></div>' +
       '<div class="rec-meta"><span>' + esc(r.created) + ' 작성</span><span>완료 <b>' + esc(r.done || '') + '</b></span><span>품목 ' + (r.items || []).length + '개</span>' + poMeta(r) + fxMeta(r) + '</div></div>' +
-      '<div class="rec-actions"><a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 열기 ↗</a><button class="btn-ghost" type="button" data-arcback="' + esc(r.id) + '" title="완료 취소: 진행 중으로 되돌림">되돌리기</button><button class="btn-ghost danger" type="button" data-arcdel="' + esc(r.id) + '">삭제</button></div></div>';
+      '<div class="rec-actions"><a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 열기 ' + ic('ext') + '</a><button class="btn-ghost" type="button" data-arcback="' + esc(r.id) + '" title="완료 취소: 진행 중으로 되돌림">되돌리기</button><button class="btn-ghost danger" type="button" data-arcdel="' + esc(r.id) + '">삭제</button></div></div>';
   }).join('') : (state.archived.length ? emptyHtml('search', '찾는 기록이 없습니다.') : emptyHtml('archive', '완료한 기록이 없습니다.'));
   $('recList').insertAdjacentHTML('beforeend', '<div class="trash-box"><button class="btn-ghost" type="button" id="trashOpen" aria-expanded="' + !!state.trashOpen + '">' +
-    (state.trashOpen ? '지운 기록 접기 ▴' : '지운 기록 보기 ▾') + '</button><span class="muted">삭제한 완료 기록은 보관 파일의 삭제기록 탭에 남아 있어 되돌릴 수 있습니다.</span><div id="trashList"></div></div>');
+    (state.trashOpen ? '지운 기록 접기 ' + ic('up') : '지운 기록 보기 ' + ic('down')) + '</button><span class="muted">삭제한 완료 기록은 보관 파일의 삭제기록 탭에 남아 있어 되돌릴 수 있습니다.</span><div id="trashList"></div></div>');
   $('trashOpen').onclick = function () { state.trashOpen = !state.trashOpen; if (state.trashOpen) state.trash = null; renderArchive(); };
   if (state.trashOpen) renderTrash();
   if (!list.length) return;
@@ -3980,7 +4453,7 @@ function renderArchive() {
   var sync = function () {
     var n = shownIds.filter(function (id) { return state.arcSel[id]; }).length;
     $('arcN').textContent = n ? n + '건 선택' : '';
-    var del = $('arcDel'); del.disabled = !n; delete del.dataset.ok; del.textContent = n ? '선택 ' + n + '건 삭제' : '선택 삭제';
+    var del = $('arcDel'); del.disabled = !n; clearTimeout(del._t); del.classList.remove('arm2'); del._orig = undefined; delete del.dataset.ok; del.textContent = n ? '선택 ' + n + '건 삭제' : '선택 삭제';
     $('arcBack').disabled = !n; $('arcBack').textContent = n ? '선택 ' + n + '건 되돌리기' : '선택 되돌리기';
     $('arcAll').checked = n === shownIds.length; $('arcAll').indeterminate = n > 0 && n < shownIds.length;
   };
@@ -4015,7 +4488,7 @@ function renderTrash() {
   box.innerHTML = state.trash.length ? state.trash.map(function (r) {
     return '<div class="trash-row" data-id="' + esc(r.id) + '"><span class="chip chip-done">' + esc(r.kind) + '</span><span class="rec-title">' + esc(r.title) + '</span>' +
       '<span class="muted">완료 ' + esc(r.done) + ' · 삭제 ' + esc(r.deleted) + (r.history ? ' · 구매 이력 ' + r.history + '줄 보관' : '') + '</span>' +
-      (r.url ? '<a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 ↗</a>' : '') +
+      (r.url ? '<a class="btn-ghost" href="' + esc(r.url) + '" target="_blank" rel="noopener">파일 ' + ic('ext') + '</a>' : '') +
       '<button class="btn-ghost" type="button" data-untrash="' + esc(r.id) + '">되돌리기</button></div>';
   }).join('') : '<div class="muted">지운 기록이 없습니다.</div>';
   box.querySelectorAll('[data-untrash]').forEach(function (b) {
@@ -4026,7 +4499,7 @@ function renderTrash() {
         state.trash = state.trash.filter(function (r) { return r.id !== id; });
         state.archived = null; renderArchive();
         call('apiArchivedRecords').then(function (x) { state.archived = x.records || []; if (state.recArchive) renderArchive(); })
-          .catch(function (e) { $('recList').innerHTML = '<div class="rec-empty err">완료 기록을 다시 불러오지 못했습니다: ' + esc(e.message || e) + ' — 완료 기록 보기를 다시 눌러 주세요.</div>'; });
+          .catch(function (e) { $('recList').innerHTML = errorState('완료 기록을 다시 불러오지 못했습니다', e, loadArchived); });
         toast('<b>완료 기록으로 되돌렸습니다</b><span class="muted">' + (d.history ? '구매 이력 ' + d.history + '줄도 다시 올림' : '구매 이력 줄은 없었음') + '</span>');
       }).catch(function (e) { b.disabled = false; b.textContent = '되돌리기'; toast('<b>되돌리지 못했습니다</b><span class="muted">' + esc(e.message || e) + '</span>', 'err'); });
     };
@@ -4036,10 +4509,10 @@ function renderTrash() {
 function deleteArchived(ids, btn) {
   if (!ids.length) return;
   if (!btn.dataset.ok) {
-    btn.dataset.ok = '1'; btn.textContent = '한 번 더 누르면 ' + ids.length + '건 삭제';
-    clearTimeout(btn._t); btn._t = setTimeout(function () { if (btn.isConnected) { delete btn.dataset.ok; btn.textContent = btn.id === 'arcDel' ? '선택 ' + ids.length + '건 삭제' : '삭제'; } }, 4000);
+    twoStep(btn, ids.length + '건 삭제', 4000);
     return;
   }
+  clearTimeout(btn._t); btn.classList.remove('arm2'); btn._orig = undefined;
   btn.disabled = true; btn.textContent = '지우는 중…';
   var hist = state.arcHist !== false;
   call('apiDeleteArchived', ids, hist).then(function (d) {
@@ -4113,11 +4586,14 @@ $('recArchive').onclick = function () {
   this.setAttribute('aria-pressed', state.recArchive);
   this.textContent = state.recArchive ? '← 진행 중으로' : '완료 기록 보기';
   if (state.recArchive) {
-    state.archived = null; renderArchive();
-    call('apiArchivedRecords').then(function (d) { state.archived = d.records || []; if (state.recArchive) renderArchive(); })
-      .catch(function (e) { $('recList').innerHTML = '<div class="rec-empty err">' + esc(e.message || e) + '</div>'; });
+    loadArchived();
   } else renderRecords();
 };
+function loadArchived() {
+  state.archived = null; renderArchive();
+  call('apiArchivedRecords').then(function (d) { state.archived = d.records || []; if (state.recArchive) renderArchive(); })
+    .catch(function (e) { if (state.recArchive) $('recList').innerHTML = errorState('완료 기록을 불러오지 못했습니다', e, loadArchived); });
+}
 
 /* ---------- 1-1. 신규 자재 등록 ---------- */
 var REG_TYPES = {
@@ -4478,11 +4954,11 @@ $('btnCreate').onclick = function () {
   var b = this; $('msg2').innerHTML = '';
   if (!needPickOk($('msg2'))) return;
   if (state.sched && !state.sched.some(function (x) { return x.len > 0; }) && !b.dataset.ok) {
-    b.dataset.ok = '1';
+    twoStep(b, '일정 없이 만들기', 10000);
     $('msg2').innerHTML = '<span class="err">구매일정이 비어 있습니다. 이대로 만들려면 한 번 더 누르세요.</span>';
     return;
   }
-  delete b.dataset.ok;
+  twoStepReset(b);
   pickFolder('구매내역서').then(function (folder) { if (folder) createPurchase(b, folder); });
 };
 function createPurchase(b, folder) {
@@ -4502,7 +4978,7 @@ function createPurchase(b, folder) {
     var left = keys.filter(function (k) { return !state.docs[k].done; });
     $('purchaseCard').classList.toggle('done', !left.length);
     $('doneNote').innerHTML = keys.filter(function (k) { return state.docs[k].done; }).map(function (k) {
-      return state.docs[k].done.map(function (f) { return esc(DOC_KINDS[k].title) + ' · ' + esc(f.folder) + ' · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + ' 열기 ↗</a>'; }).join('<br>');
+      return state.docs[k].done.map(function (f) { return esc(DOC_KINDS[k].title) + ' · ' + esc(f.folder) + ' · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + ' 열기 ' + ic('ext') + '</a>'; }).join('<br>');
     }).join('<br>') + (left.length ? '<br><b>' + esc(DOC_KINDS[left[0]].title) + '</b> 탭에서도 만들어 주세요.' : '');
     renderPurchase();
     if (left.length) $('msg2').innerHTML = '<span class="ok-msg">' + esc(K.title) + '를 만들었습니다 · 다음: <button type="button" class="link-btn" id="goNextDoc">' + esc(DOC_KINDS[left[0]].title) + ' 탭으로 →</button></span>';
@@ -4557,7 +5033,7 @@ var GUIDES = [
       { id: 'n2', img: 'req', t: '입력용 시트로 받기', d: '입력용 시트 만들기를 누르면 같은 열 순서의 구글 시트가 내 드라이브에 생깁니다. 사업부에서 받은 소요제기를 거기 정리해 두고 복사해 붙여넣습니다.' },
       { id: 'n3', img: 'result', t: '판정 결과 · 업체 바꾸기', d: 'Need-by 시점의 계약 기간으로 계약 · Spot 단가 · Spot 견적이 나뉩니다. 업체 / 단가 칸에서 다른 계약 업체를 고르거나, 다른 업체 자재가 필요하면 견적 요청으로 돌립니다.' },
       { id: 'n4', img: 'result', t: '따로 만들기 / 하나로 만들기', d: '계약 품목과 견적 품목이 섞여 있으면 고릅니다. 따로: 계약 구매내역서를 먼저 만들고 견적은 나중에. 하나로: 견적을 받은 뒤 계약 품목까지 한 파일로.' },
-      { id: 'n5', img: 'result', t: '확인 체크', d: '품목별 판정 · 업체 · 단가를 확인하고 체크해야 구매내역서와 견적요청서를 만들 수 있습니다.' }] },
+      { id: 'n5', img: 'result', t: '확인 체크', d: '경고(⚠) · 같은 자재 진행 중 · 업체를 바꾼 줄이 있을 때만 확인 체크가 필요합니다. 그런 줄은 표 왼쪽에 주황 줄이 붙고, 없으면 체크 없이 바로 만들 수 있습니다.' }] },
   { id: 'purchase', view: 'new', title: '구매내역서 작성', desc: '계약 품목과 DB 단가 Spot 품목으로 사업부 확인용 구매내역서를 만듭니다.',
     points: ['계약 · Spot 단가는 탭으로 따로', '구매일정 끌어서 그리기, 12~36개월', 'Need-by · 수량 칸 따로, MOQ 미달은 주황'],
     steps: [
@@ -4598,6 +5074,9 @@ var GUIDES = [
       { id: 'q12', img: 'qtable', t: '추가 비용 · VAT · 최소주문 (선택)', d: '업체 견적서에 Freight · Hazmat · Handling 같은 별도 비용, VAT 포함 단가, 최소주문금액이 있을 때만 추가 비용 · 조건을 펼쳐 적습니다 (없으면 비워 둠). 추가 비용은 그 업체를 한 품목이라도 선정하면 구매내역서 합계에 들어가고(시트에서 선정을 바꿔도 따라감), VAT 포함 단가는 /1.1 로 비교 · 기재됩니다.' },
       { id: 'q13', img: 'qtable', t: '업체별 수량 나누기', d: '한 품목을 두 업체에 나눠 발주할 때 Need-by 칸의 업체별 수량 나누기를 누르고 첫 줄 수량을 적습니다 (나머지는 둘째 줄). 줄마다 다른 업체를 선정하면 구매내역서에도 줄이 나뉘어 들어갑니다. 수량 다시 합치기로 되돌립니다.' },
       { id: 'q14', img: 'qbest', t: '업체별 합계 · 대체품 · MFG', d: '추가 비용이나 최소주문을 적은 업체가 있으면 업체별 합계(선정한 품목 + 추가 비용, 견적 낸 품목 모두 이 업체로 했을 때)가 나오고 최소주문 미달이면 빨갛게 알립니다. 업체가 대체 P/N 을 제안했거나 MFG 가 QPL 과 다르면 업체 이름 옆에 주황 표시가 붙습니다.' },
+      { id: 'q19', img: 'qdec', t: '결정 모드: 정할 품목만 보기', d: '품목이 4개 이상이면 이미 선정한 품목은 한 줄로 접힙니다 (머리를 누르면 펼침). 결정 필요 · 검토 문구 필요 · 경고 · 결정 끝 칩을 누르면 그 품목만 보입니다. 최저가가 아닌 업체를 고르면 검토 문구 칸으로 바로 갑니다.' },
+      { id: 'q20', img: 'qsticky', t: '아래 막대 · 최저가로 한 번에', d: '화면 아래에 선정 n/전체 · 선정 합계(원화, VAT 제외)와 남은 일이 붙어 있습니다. 결정 필요 · 검토 문구 · 경고를 누르면 그 품목으로 가고, 미선정 품목 최저가로 선정은 아직 안 고른 품목만 최저가 업체로 고릅니다 (알림의 되돌리기로 취소).' },
+      { id: 'q21', img: 'qtable', t: '키보드로 빠르게', d: '견적 입력 창: Enter · ↓ 아래 줄 같은 칸, Ctrl+D 위 줄 값, 단가에 n = NO BID, Alt+N 그 줄 NO BID, Alt+→ 다음 업체. 단가 칸 아래에 읽은 값이 바로 보이고, 붙여넣은 뒤에는 되돌리기가 뜹니다. 고치면 3초 뒤 저절로 저장 (창 위 저장됨 · 시각). 견적 종합: J/K 품목 이동 · 1–9 업체 선정 · L 최저가 · Enter 펼치기.' },
       { id: 'q5', img: 'qbest', t: '자재별 최저가 · 단가 경고', d: '맨 위 표에 자재마다 최저가 업체와 2위와의 차이가 나오고, 최저가가 아닌 업체를 선정하면 빨간 글씨로 알려 줍니다. 직전 구매(같은 통화)보다 30% 넘게 다른 단가 옆에는 +n% 가 붙고, L/T 아래에는 그 업체로 맞출 수 있는 발주 마감일이 나옵니다.' }] },
   { id: 'records', view: 'records', title: '진행 중', desc: '내가 만든 구매내역서 · 견적요청서를 소요제기 단위로 묶어 보여 줍니다.',
     points: ['소요제기 묶음 · 진행 단계를 눌러 고치기', '메일을 보낸 뒤에도 견적요청서 수정', '완료 · 완료 취소 · 완료 기록 삭제'],
@@ -4605,7 +5084,9 @@ var GUIDES = [
       { id: 'c1', img: 'records', t: '소요제기 묶음 · 진행 단계', d: '같은 소요제기에서 만든 파일이 한 묶음입니다. 견적요청서 바로 아래에 그 견적으로 만든 견적 구매내역서가 이어집니다. 카드마다 진행 단계(견적요청서 → 메일 → 견적 입력 → 구매내역서 / 작성 → 사업부 확인 → 품의 → PR → PO)가 점으로 표시됩니다.' },
       { id: 'c3', img: 'records', t: '단계를 눌러 고치기', d: '진행 단계의 점을 누르면 그 단계를 고치는 곳으로 갑니다. 소요제기 → 품목 수정, 견적요청서 → 파일, 메일 → 메일 초안, 견적 입력 → 업체별 견적 입력, 구매내역서 → 견적 종합 / 사업부 확인 → 확인 메일, 품의 · PR · PO → 상태. 업체별 견적 입력은 파일 열기 옆 파란 버튼입니다.' },
       { id: 'c4', img: 'revise', t: '견적요청서 수정 · [Revised] 메일', d: '메일을 보낸 뒤에도 품목을 더하거나 빼고 수량 · Need-by 를 고칩니다 (초록 = 새 품목, 노랑 = 바뀐 줄). 저장하면 같은 폴더에 새 견적요청서를 만들고 예전 파일은 (수정 전 …) 으로 남깁니다. 입력한 견적은 같은 Item 끼리 이어지고, 다음 메일은 제목 앞에 [Revised] 가 붙습니다.' },
-      { id: 'c2', img: 'records', t: '완료 · 구매 이력', d: '소요제기가 끝나면 모두 완료를 누릅니다. 구매 줄 목록이 나오고, 구매 이력(DB)에 올릴지 고릅니다. 긴급 고가 구매처럼 튀는 줄은 체크를 풀고 올립니다. 기록은 보관 파일로 옮겨집니다.' },
+      { id: 'c11', img: 'records', t: '다음 할 일 버튼 · ⋯ 메뉴', d: '카드마다 지금 할 일 하나만 파란 버튼으로 나옵니다 (메일 초안 · 업체별 견적 입력 · 견적 종합 · 사업부 확인 메일 · 품의 번호 넣기 …). 나머지 작업과 완료 처리는 ⋯ 메뉴에 있습니다. 회신 기한 배지를 누르면 재요청 메일이 열립니다.' },
+      { id: 'c12', img: 'todo', t: '홈 · 바로 할 일', d: '홈의 바로 할 일은 기한이 급한 순으로 재요청 메일 · 견적 종합 · 상태 기록 · 계약 만료 보기를 바로 누를 수 있는 목록입니다. 카드로를 누르면 진행 중의 그 카드로 가고, 내일 다시는 내일까지 목록에서 숨깁니다 (이 브라우저에만).' },
+      { id: 'c2', img: 'records', t: '완료 · 구매 이력', d: '소요제기가 끝나면 묶음의 모두 완료(또는 카드 ⋯ 메뉴의 완료 처리)를 누릅니다. 구매 줄 목록이 나오고, 구매 이력(DB)에 올릴지 고릅니다. 긴급 고가 구매처럼 튀는 줄은 체크를 풀고 올립니다. 기록은 보관 파일로 옮겨집니다.' },
       { id: 'c5', img: 'archive', t: '완료 취소 (되돌리기)', d: '완료 기록 보기에서 되돌리기를 누르면 진행 중으로 돌아옵니다. 그 기록으로 올린 구매 이력 줄은 지워지고, 다시 완료할 때 다시 올립니다.' },
       { id: 'c6', img: 'archive', t: '완료 기록 삭제', d: '테스트로 만든 기록은 체크하고 선택 삭제 (한 번 더 눌러 확인). 기록만 지우고 드라이브 파일은 그대로 남습니다. 구매 이력에 올린 줄도 같이 뺄 수 있습니다. 지운 기록은 아래 지운 기록 보기에서 되돌릴 수 있습니다 (구매 이력 줄도 다시 올라감).' },
       { id: 'c8', img: 'trash', t: '지운 기록 되돌리기', d: '완료 기록 보기 맨 아래 지운 기록 보기를 누르면 지운 기록이 나옵니다. 되돌리기를 누르면 완료 기록으로 돌아오고, 같이 뺀 구매 이력 줄도 다시 올라갑니다. 지운 기록은 보관 파일의 삭제기록 탭에 남아 있습니다.' },
@@ -4621,7 +5102,7 @@ var GUIDES = [
   { id: 'confirm', view: 'records', title: '사업부 확인 메일', desc: '검토가 끝난 구매내역서를 사업부에 날인 요청하는 메일을 사이트에서 만듭니다.',
     points: ['구매내역서 제목에 파일 링크', 'Gmail 서명 · 미리 보기', '임시보관함 또는 바로 보내기'],
     steps: [
-      { id: 'm1', img: 'alerts', t: '사업부 확인 메일 버튼', d: '진행 중 구매내역서 카드에서 사업부 확인 메일을 누릅니다. 보낸 뒤에는 카드에 사업부 확인 보냄 날짜가 남고 진행 단계가 넘어갑니다.' },
+      { id: 'm1', img: 'alerts', t: '사업부 확인 메일 버튼', d: '진행 중 구매내역서 카드에서 사업부 확인 메일(다음 할 일 버튼 또는 ⋯ 메뉴)을 누릅니다. 보낸 뒤에는 카드에 사업부 확인 보냄 날짜가 남고 진행 단계가 넘어갑니다.' },
       { id: 'm2', img: 'confirm', t: '받는 사람 · 본문 · 미리 보기', d: '받는 사람 · 참조 · 이름 · 제목 · 본문을 적으면 오른쪽에 실제 메일 모양이 나옵니다. 가운데 구매내역서 제목에 파일 링크가 걸리고 끝에 Gmail 서명이 붙습니다. 받는 사람과 이름은 다음에도 기억합니다.' },
       { id: 'm3', img: 'confirm', t: '임시보관함 / 보내기', d: 'Gmail 임시보관함에 만들기를 누르면 초안만 만들고, 보내기는 한 번 더 눌러야 실제로 보냅니다.' }] },
   { id: 'items', view: 'items', title: '자재 등록', desc: '자재정보(DB)에 새 자재를 여러 줄 한 번에 추가합니다.',
@@ -4654,7 +5135,48 @@ function renderHome() {
   try { $('hmSkip').checked = localStorage.getItem('skipHome') === '1'; } catch (e) { /* 저장 안 되는 브라우저 */ }
 }
 $('hmSkip').onchange = function () { try { localStorage.setItem('skipHome', this.checked ? '1' : ''); } catch (e) { /* 무시 */ } };
-function startView() { var skip = false; try { skip = localStorage.getItem('skipHome') === '1'; } catch (e) { /* 무시 */ } showView(skip ? 'new' : 'home'); }
+function startView() {
+  var skip = false; try { skip = localStorage.getItem('skipHome') === '1'; } catch (e) { /* 무시 */ }
+  routeStart(function (h) { if (!routeGo(h, true)) { showView(skip ? 'new' : 'home'); } });
+}
+/* ---------- 화면 주소: #/records · #/records/sum/<기록> — 새로고침 · 뒤로 가기에도 같은 화면 ---------- */
+var VIEWS = ['home', 'new', 'records', 'items', 'vendors', 'history', 'expiring', 'master'];
+var GH = window.google && google.script && google.script.history && google.script.url ? google.script : null;   // 웹 앱 안: 바깥 주소(#)에 기록
+function routePush(path, replace) {
+  if (state.routing) return;
+  var h = '/' + path;
+  if (state.route === h) return;
+  state.route = h;
+  try {
+    if (GH) GH.history[replace ? 'replace' : 'push']({ p: h }, state.urlParams || {}, h);
+    else if (replace) history.replaceState(null, '', '#' + h); else location.hash = h;
+  } catch (e) { /* 주소를 못 바꿔도 화면은 그대로 */ }
+}
+function routeGo(h, first) {
+  var m = String(h || '').replace(/^#?\/?/, '').split('/');
+  if (VIEWS.indexOf(m[0]) < 0) return false;
+  state.routing = true;
+  try {
+    state.route = '/' + m.join('/');
+    if (m[0] === 'records' && m[1] === 'sum' && m[2]) {
+      var r = state.records && recById(m[2]);
+      if (!$('quoteView').hidden && qs && qs.rec.id === m[2]) return true;
+      if (state.view !== 'records') showView('records');
+      if (r) openSummary(r); else state.pendingSum = m[2];
+    } else {
+      if (!$('quoteView').hidden) closeSummary();
+      if (state.view !== m[0] || first) showView(m[0]);
+    }
+  } finally { state.routing = false; }
+  return true;
+}
+function routeStart(cb) {
+  if (GH) {
+    try { GH.history.setChangeHandler(function (e) { routeGo((e.location && e.location.hash) || ''); }); } catch (e) {}
+    try { GH.url.getLocation(function (loc) { state.urlParams = (loc && loc.parameter) || {}; cb((loc && loc.hash) || ''); }); return; } catch (e) {}
+  } else window.addEventListener('hashchange', function () { if ('#' + state.route !== location.hash) routeGo(location.hash); });
+  cb(location.hash);
+}
 
 var gd = { g: null, i: 0, timer: null, raf: null, play: true, data: null, loading: null, front: 'A', closing: null };
 var GD_MS = 6500;
@@ -4826,7 +5348,7 @@ function loadItemHistory(item) {
     var ht = h.length ? '<div class="scroll"><table class="list"><tr><th>등록일</th><th>소요제기</th><th>업체</th><th class="n">단가</th><th class="n">수량</th><th>MFG</th><th>L/T</th><th>구분 · 사유</th><th>Program</th><th>담당자</th><th></th></tr>' + h.map(function (x) {
       return '<tr><td class="data nw">' + esc(x['등록일']) + '</td><td class="data nw">' + esc(x['소요제기 일자'] || '') + '</td><td>' + esc(x['업체']) + '</td><td class="n data nw">' + fmt(x['단가']) + ' ' + esc(x.CUR) + '</td>' +
         '<td class="n data nw">' + fmt(x['수량']) + ' ' + esc(x.UOM || '') + '</td><td>' + esc(x.MFG || '') + '</td><td>' + esc(x['L/T'] || '') + '</td><td>' + esc([x['구분'], x['선정 사유']].filter(Boolean).join(' · ')) + '</td>' +
-        '<td>' + esc(x.Program || '') + '</td><td class="muted">' + esc(String(x['담당자'] || '').split('@')[0]) + '</td><td>' + (x['파일'] ? '<a href="' + esc(x['파일']) + '" target="_blank" rel="noopener">파일 ↗</a>' : '') + '</td></tr>';
+        '<td>' + esc(x.Program || '') + '</td><td class="muted">' + esc(String(x['담당자'] || '').split('@')[0]) + '</td><td>' + (x['파일'] ? '<a href="' + esc(x['파일']) + '" target="_blank" rel="noopener">파일 ' + ic('ext') + '</a>' : '') + '</td></tr>';
     }).join('') + '</table></div>' : (d.historyReady ? emptyHtml('history', '아직 구매 이력이 없습니다.') : '<p class="muted">' + '구매 이력 탭이 아직 없습니다. 소요제기를 완료할 때 "이력에 올리고 완료"를 누르면 DB 에 구매이력 탭이 생깁니다.</p>');
     $('ihOut').innerHTML = '<h3 class="data">' + esc(d.item) + '</h3>' + stats + '<div class="sub first"><h3>자재정보 단가</h3>' + ct + '</div><div class="sub"><h3>구매 이력</h3>' + ht + '</div>';
   }).catch(function (e) { $('ihMsg').innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; });
@@ -4854,7 +5376,7 @@ function loadExpiring(force) {
   if (state.expiring && !force) return renderExpiring();
   $('hmExpTbl').innerHTML = skelRows(6, 5);
   return call('apiExpiring', state.expDays).then(function (d) { state.expiring = d.list || []; renderExpiring(); renderToday(); })
-    .catch(function (e) { $('hmExpTbl').innerHTML = '<tr><td class="err">' + esc(e.message || e) + '</td></tr>'; });
+    .catch(function (e) { $('hmExpTbl').innerHTML = '<tr><td>' + errorState('만료 예정 계약을 불러오지 못했습니다', e, function () { loadExpiring(true); }) + '</td></tr>'; });
 }
 function renderExpiring() {
   var all = state.expiring || [], q = ($('expFind').value || '').trim().toLowerCase();
@@ -4883,7 +5405,8 @@ function alertChips(r) {
   var a = r.alert || {}, out = '';
   if (a.due) {
     var part = a.due.partial || [];
-    out += '<span class="al-chip ' + a.due.level + '" title="' + esc((a.due.pending.length ? '견적이 하나도 안 들어온 업체: ' + a.due.pending.join(', ') : '') + (part.length ? (a.due.pending.length ? '\n' : '') + '일부 품목만 견적: ' + part.join(', ') : '')) + '">회신 기한 ' + esc(a.due.date.slice(5).replace('-', '/')) +
+    var rem = r.draft && !r.direct && (a.due.pending.length || part.length);
+    out += '<span class="al-chip ' + a.due.level + (rem ? ' clickable" role="button" tabindex="0" data-remchip="' + esc(r.id) : '') + '" title="' + (rem ? '눌러서 재요청 메일 · ' : '') + esc((a.due.pending.length ? '견적이 하나도 안 들어온 업체: ' + a.due.pending.join(', ') : '') + (part.length ? (a.due.pending.length ? '\n' : '') + '일부 품목만 견적: ' + part.join(', ') : '')) + '">회신 기한 ' + esc(a.due.date.slice(5).replace('-', '/')) +
       ' · ' + ddayText(a.due.days) + (a.due.pending.length ? ' · 미회신 ' + a.due.pending.length + '곳' : '') + (part.length ? ' · 일부 회신 ' + part.length + '곳' : '') + '</span>';
   }
   if (a.po) out += '<span class="al-chip ' + a.po.level + '" title="Need-by − L/T − 운송·통관 · PO 발행 전까지 보임">발주 마감 ' + esc(a.po.date) + ' · ' + ddayText(a.po.days) +
@@ -4893,7 +5416,7 @@ function alertChips(r) {
 function cfMeta(r) {
   var m = r.confirmMail;
   if (!m) return '';
-  return '<span class="' + (m.mode === 'send' ? 'cf-sent' : 'muted') + '" title="' + esc((m.to || []).join(', ')) + '">✉ 사업부 확인 ' + (m.mode === 'send' ? '보냄' : '초안') + ' ' + esc(String(m.at || '').slice(5, 10).replace('-', '/')) + '</span>';
+  return '<span class="' + (m.mode === 'send' ? 'cf-sent' : 'muted') + '" title="' + esc((m.to || []).join(', ')) + '">' + ic('mail') + ' 사업부 확인 ' + (m.mode === 'send' ? '보냄' : '초안') + ' ' + esc(String(m.at || '').slice(5, 10).replace('-', '/')) + '</span>';
 }
 
 /* ---------- 아침 요약 메일 ---------- */
@@ -4937,7 +5460,7 @@ function cfHtml() {
 }
 function cfRender() {
   $('cfPrev').srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:14px;background:#fff;color:#111">' + cfHtml() + '</body>';
-  var s = $('cfSend'); delete s.dataset.ok; s.textContent = '보내기';
+  var s = $('cfSend'); twoStepReset(s, '보내기');
 }
 function openConfirm(rec) {
   cf.rec = rec;
@@ -4959,7 +5482,7 @@ function cfSubmit(mode) {
   if (!to) { $('cfMsg').textContent = '받는 사람 이메일을 적어 주세요.'; $('cfTo').focus(); return; }
   var s = $('cfSend');
   if (mode === 'send' && !s.dataset.ok) {   // 바로 보내기는 한 번 더 확인
-    s.dataset.ok = '1'; s.textContent = '한 번 더 누르면 보냅니다';
+    twoStep(s, '보내기', 6000);
     $('cfMsg').innerHTML = '<span class="err">받는 사람 ' + esc(to) + ($('cfCc').value.trim() ? ' · 참조 ' + esc($('cfCc').value.trim()) : '') + ' 에게 바로 보냅니다. 미리 보기를 확인했으면 한 번 더 누르세요.</span>';
     return;
   }
@@ -4968,10 +5491,10 @@ function cfSubmit(mode) {
   call('apiConfirmMail', { recordId: cf.rec.id, to: to, cc: $('cfCc').value, name: $('cfName').value, subject: $('cfSubject').value, body: $('cfBody').value, mode: mode }).then(function (d) {
     $('cfModal').hidden = true;
     $('recMsg').innerHTML = '<span class="ok-msg">' + (d.sent ? '사업부 확인 요청 메일을 보냈습니다 (' + esc(d.to.join(', ')) + ').' : 'Gmail 임시보관함에 초안을 만들었습니다.') +
-      ' <a href="' + esc(d.link) + '" target="_blank" rel="noopener">Gmail 열기 ↗</a></span>';
+      ' <a href="' + esc(d.link) + '" target="_blank" rel="noopener">Gmail 열기 ' + ic('ext') + '</a></span>';
     loadRecords();
   }).catch(function (e) { $('cfMsg').textContent = e.message || e; })
-    .finally(function () { ['cfDraft', 'cfSend'].forEach(function (id) { $(id).disabled = false; }); delete s.dataset.ok; s.textContent = '보내기'; });
+    .finally(function () { ['cfDraft', 'cfSend'].forEach(function (id) { $(id).disabled = false; }); twoStepReset(s, '보내기'); });
 }
 $('cfDraft').onclick = function () { cfSubmit('draft'); };
 $('cfSend').onclick = function () { cfSubmit('send'); };
@@ -4986,7 +5509,7 @@ var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
 /* 진행 단계 트랙: 견적요청서 = 작성 → 메일 → 견적 입력 → 구매내역서, 구매내역서 = 작성 → 사업부 확인 → 품의 → PR → PO */
 var STEP_TIPS = { dvend: '눌러서 견적을 받은 업체 고르기', revise: '눌러서 품목 추가 · 제거 · 수량 · Need-by 수정', file: '눌러서 파일 열기', draft: '눌러서 메일 초안 만들기', vendors: '눌러서 업체별 견적 입력',
   sum: '눌러서 견적 종합', cf: '눌러서 사업부 확인 메일', po: '눌러서 품의 · PR · PO 상태 기록' };
-function stageTrack(r) {
+function stageInfo(r) {
   var names, reached, cur, acts;
   if (r.kind === '견적요청서' && r.direct) {   // 견적요청서 없이 직접 입력
     names = ['소요제기', '업체 선택', '견적 입력', '구매내역서'];
@@ -5007,6 +5530,10 @@ function stageTrack(r) {
     if (st === '품의 중') { reached = 1; cur = 2; }
   }
   if (cur === undefined) cur = reached + 1;
+  return { names: names, acts: acts, reached: reached, cur: cur };
+}
+function stageTrack(r) {
+  var si = stageInfo(r), names = si.names, acts = si.acts, reached = si.reached, cur = si.cur;
   return '<div class="trk" aria-label="진행 단계: ' + esc(names[Math.min(reached, names.length - 1)]) + '까지 · 지난 단계를 누르면 고칠 수 있음">' + names.map(function (n, i) {
     var act = acts[i], live = act && i <= Math.max(reached, cur);
     var tip = act ? STEP_TIPS[act] : r.kind === '견적요청서' && i === 0 ? '견적 구매내역서를 만든 뒤에는 고칠 수 없습니다' : '';
@@ -5065,7 +5592,7 @@ function renderRevise() {
     return '<tr data-i="' + i + '" class="' + rvClass(l) + '"><td class="muted">' + (i + 1) + '</td>' + RV_COLS.map(function (c) {
       var v = l[c[0]] == null ? '' : l[c[0]];
       return '<td><input data-f="' + c[0] + '" value="' + esc(v) + '"' + (c[0] === 'needBy' ? ' type="date"' : c[0] === 'qty' ? ' inputmode="decimal"' : '') + ' aria-label="' + (i + 1) + '줄 ' + c[1] + '"></td>';
-    }).join('') + '<td><button type="button" class="it-x" data-rvdel="' + i + '" aria-label="' + (i + 1) + '줄 빼기">✕</button></td></tr>';
+    }).join('') + '<td><button type="button" class="it-x" data-rvdel="' + i + '" aria-label="' + (i + 1) + '줄 빼기">' + ic('x') + '</button></td></tr>';
   }).join('');
   $('rvTbl').querySelectorAll('input[data-f]').forEach(function (el) {
     el.oninput = function () {
@@ -5093,6 +5620,7 @@ function openRevise(r) {
   rv.rec = r; rv.orig = rfqLinesOf(r.items); rv.lines = rfqLinesOf(r.items);
   $('rvSave').textContent = r.direct ? '저장 (품목만 고침)' : '저장하고 견적요청서 다시 만들기';
   $('rvFile').textContent = r.title; $('rvMsg').textContent = '';
+  twoStepReset($('rvCancel'));
   $('rvModal').hidden = false;
   renderRevise();
 }
@@ -5101,9 +5629,19 @@ $('rvAdd').onclick = function () {
   renderRevise();
   var last = $('rvTbl').querySelector('tr:last-child [data-f="item"]'); if (last) { last.focus(); last.scrollIntoView({ block: 'nearest' }); }
 };
-$('rvCancel').onclick = function () { $('rvModal').hidden = true; };
-$('rvModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rvModal').hidden) $('rvModal').hidden = true; });
+function rvDirty() { return JSON.stringify(rv.lines.map(rvSig)) !== JSON.stringify(rv.orig.map(rvSig)) || JSON.stringify(rv.lines) !== JSON.stringify(rv.orig); }
+function rvClose(force) {   // 고친 것이 있으면 한 번 더 확인 (Esc · 바깥 누름으로 실수로 잃지 않게)
+  if (!force && rvDirty() && !$('rvCancel').dataset.ok) {
+    twoStep($('rvCancel'), '고친 내용 버리고 닫기', 4000);
+    $('rvMsg').innerHTML = '<span class="err">고친 내용이 있습니다. 저장하지 않고 닫으려면 취소를 한 번 더 누르세요 (Esc 도 한 번 더).</span>';
+    return;
+  }
+  twoStepReset($('rvCancel'));
+  $('rvModal').hidden = true;
+}
+$('rvCancel').onclick = function () { rvClose(!!this.dataset.ok); };
+$('rvModal').addEventListener('click', function (e) { if (e.target === this) rvClose(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rvModal').hidden) rvClose(!!$('rvCancel').dataset.ok); });
 $('rvSave').onclick = function () {
   var lines = rv.lines.filter(function (l) { return rvKey(l) || String(l.qty || '').trim(); });
   var miss = lines.filter(function (l) { return !String(l.name || '').trim() || !(parseFloat(String(l.qty).replace(/,/g, '')) > 0); });
@@ -5116,7 +5654,7 @@ $('rvSave').onclick = function () {
     delete state.qcache[r.id];   // 견적 입력은 새 품목 순서로 다시
     if (r.direct) { toast('<b>품목을 고쳤습니다</b><span class="muted">입력한 견적은 같은 Item 끼리 이어집니다</span>'); loadRecords(); return; }
     var t = toast('<b>견적요청서를 고쳤습니다 (수정 ' + d.rev.no + '회)</b><span class="muted">' + (d.rev.added.length ? '추가 ' + esc(d.rev.added.join(', ')) + ' · ' : '') + (d.rev.removed.length ? '빠짐 ' + esc(d.rev.removed.join(', ')) + ' · ' : '') + '예전 파일은 "(수정 전 …)" 으로 남김</span>' +
-      '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">새 견적요청서 열기 ↗</a><button type="button" class="btn" data-rvmail>수정 메일 초안 만들기 ([Revised])</button>');
+      '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">새 견적요청서 열기 ' + ic('ext') + '</a><button type="button" class="btn" data-rvmail>수정 메일 초안 만들기 ([Revised])</button>');
     loadRecords().then(function () {
       var mb = t && t.querySelector('[data-rvmail]');
       if (mb) mb.onclick = function () { openDraft(r.id, r.title); };
@@ -5159,6 +5697,18 @@ var EMPTY_SVG = {
   history: '<circle cx="48" cy="36" r="22"/><path d="M48 24v13l9 6"/><path class="ac fl" d="M20 14l-6 8 9 3"/>',
   items: '<rect x="22" y="10" width="52" height="54" rx="4"/><path d="M32 24h32M32 34h32M32 44h20"/><path class="ac fl" d="M60 50l6 6 10-12"/>'
 };
+/* 실패 상태: 무엇이 안 됐는지 + 이유 + 다시 시도 (모든 목록 같은 모양) */
+var RETRY = {}, retrySeq = 0;
+function errorState(what, e, retry) {
+  var k = 'r' + (++retrySeq); if (retry) RETRY[k] = retry;
+  return '<div class="state-err" role="alert"><b>' + ic('warn') + ' ' + esc(what) + '</b><span>' + esc((e && e.message) || e || '') + '</span>' +
+    (retry ? '<button type="button" class="btn-ghost" data-retry="' + k + '">다시 시도</button>' : '<span>잠시 뒤 새로고침해 주세요.</span>') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-retry]');
+  if (!b || !RETRY[b.dataset.retry]) return;
+  var f = RETRY[b.dataset.retry]; delete RETRY[b.dataset.retry]; b.disabled = true; b.textContent = '다시 불러오는 중…'; f();
+});
 function emptyHtml(kind, text) {
   return '<div class="empty"><svg viewBox="0 0 96 72" aria-hidden="true">' + (EMPTY_SVG[kind] || EMPTY_SVG.inbox) + '</svg><div>' + text + '</div></div>';
 }
@@ -5242,10 +5792,11 @@ $('pickOk').addEventListener('change', updateFlow);
 updateFlow();
 
 /* 화면 밝기: 자동 → 밝게 → 어둡게 */
-var THEMES = [['', '◐ 자동'], ['light', '☀ 밝게'], ['dark', '☾ 어둡게']];
+var THEMES = [['', 'auto', '자동'], ['light', 'sun', '밝게'], ['dark', 'moon', '어둡게']];
 function applyTheme(t) {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
-  $('btnTheme').textContent = (THEMES.filter(function (x) { return x[0] === t; })[0] || THEMES[0])[1];
+  var th = THEMES.filter(function (x) { return x[0] === t; })[0] || THEMES[0];
+  $('btnTheme').innerHTML = ic(th[1]) + ' ' + th[2];
 }
 var savedTheme = '';
 try { savedTheme = localStorage.getItem('theme') || ''; } catch (e) {}
@@ -5308,7 +5859,7 @@ function makingDone(m, d) {
   setTimeout(function () {
     makingEnd(m);
     if (m.cfg.quiet || (d && d.repeated)) return;
-    toast('<b>' + esc(m.cfg.t) + '를 만들었습니다</b>' + files.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name || '파일') + ' 열기 ↗</a>'; }).join(''));
+    toast('<b>' + esc(m.cfg.t) + '를 만들었습니다</b>' + files.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name || '파일') + ' 열기 ' + ic('ext') + '</a>'; }).join(''));
     updateFlow();
   }, REDUCE ? 0 : 450);
 }
@@ -5338,7 +5889,7 @@ function runCheck() {
         return '<div class="ck-row ck-' + x.level + '"><span>' + CK_MARK[x.level] + '</span><span>' + esc(x.msg) + '</span></div>';
       }).join('') + '</section>';
     }).join('');
-  }).catch(function (e) { $('ckList').innerHTML = '<div class="err">점검하지 못했습니다: ' + esc(e.message || e) + '</div>'; })
+  }).catch(function (e) { $('ckList').innerHTML = errorState('점검하지 못했습니다', e, runCheck); })
     .finally(function () { $('ckAgain').disabled = false; });
 }
 $('btnCheck').onclick = runCheck;
@@ -5361,16 +5912,85 @@ document.addEventListener('click', function (e) {
 }, true);
 
 /* 오른쪽 아래 알림: 8초 뒤 사라짐 (마우스를 올리면 멈춤) */
-function toast(html, kind, sticky) {   // sticky: 닫기를 누를 때까지 (중요한 안내)
+/* 한 번 더 눌러 확인: 모든 버튼 같은 모양 — '한 번 더: ○○' + 줄어드는 막대 + 시간이 지나면 저절로 처음으로 */
+function twoStep(b, what, ms) {
+  if (!b) return;
+  if (b._orig === undefined) b._orig = b.innerHTML;
+  ms = ms || 3000;
+  b.dataset.ok = '1'; b.textContent = '한 번 더: ' + what;
+  b.classList.remove('arm2'); void b.offsetWidth; b.classList.add('arm2'); b.style.setProperty('--arm-ms', ms + 'ms');
+  clearTimeout(b._t); b._t = setTimeout(function () { if (b.isConnected) twoStepReset(b); }, ms);
+}
+function twoStepReset(b, label) {
+  if (!b) return;
+  clearTimeout(b._t); delete b.dataset.ok; b.classList.remove('arm2');
+  if (label !== undefined) { b.textContent = label; b._orig = undefined; }
+  else if (b._orig !== undefined) { b.innerHTML = b._orig; b._orig = undefined; }
+  if (b._onReset) b._onReset();
+}
+/* 창 공통: 열면 첫 칸에 포커스 · Tab 은 창 안에서만 · 닫으면 연 버튼으로 포커스 */
+var MODALS = [];
+function modalFocusables(box) {
+  return [].slice.call(box.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'))
+    .filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+}
+function modalOpened(el) {
+  if (MODALS.some(function (m) { return m.el === el; })) return;
+  var back = document.activeElement, hint = null;
+  if (back && back.attributes) {
+    var ds = [].slice.call(back.attributes).filter(function (at) { return /^data-/.test(at.name); });
+    if (ds.length) hint = back.tagName.toLowerCase() + ds.map(function (at) { return '[' + at.name + '="' + String(at.value).replace(/["\\]/g, '\\$&') + '"]'; }).join('');
+  }
+  if (back && back.id) hint = '#' + back.id;
+  MODALS.push({ el: el, back: back, hint: hint });
+  setTimeout(function () {
+    if (el.hidden || el.contains(document.activeElement)) return;
+    var typed = function (x) { return (x.tagName === 'INPUT' ? !/^(checkbox|radio|button|submit|file|range|color)$/i.test(x.type) : /SELECT|TEXTAREA/.test(x.tagName)) && !x.closest('[hidden]'); };
+    var f = modalFocusables(el).filter(typed)[0] || modalFocusables(el).filter(function (x) { return !x.matches('.btn-x, .drawer-x, .gd-x'); })[0];
+    if (f) f.focus({ preventScroll: true });
+  }, 60);
+}
+function modalClosed(el) {
+  var i = -1; MODALS.forEach(function (m, k) { if (m.el === el) i = k; });
+  if (i < 0) return;
+  var m = MODALS.splice(i, 1)[0];
+  setTimeout(function () {   // 연 버튼이 다시 그려졌으면 같은 표시(data-*)의 새 버튼으로
+    var b = m.back && m.back.isConnected ? m.back : null;
+    if (!b && m.hint) try { b = document.querySelector(m.hint); } catch (e) { b = null; }
+    if (b && b.offsetParent !== null && !el.contains(b) && (!document.activeElement || document.activeElement === document.body || el.contains(document.activeElement))) try { b.focus({ preventScroll: true }); } catch (e) {}
+  }, 260);
+}
+(function () {
+  var ids = ['vDrawer', 'draftModal', 'rfqPick', 'guide', 'rvModal', 'ckModal', 'cfModal', 'histModal', 'fpModal', 'picker'];
+  if (!window.MutationObserver) return;
+  var mo = new MutationObserver(function (ms) { ms.forEach(function (m) { var el = m.target; if (el.hidden) modalClosed(el); else modalOpened(el); }); });
+  ids.forEach(function (id) { var el = $(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || !MODALS.length) return;
+    var top = MODALS[MODALS.length - 1].el;
+    if (top.hidden) return;
+    var f = modalFocusables(top); if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (!top.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+})();
+function toast(html, kind, sticky, actions) {   // sticky: 닫기를 누를 때까지 (오류는 기본으로 남음) · actions: [{ label, fn }] (되돌리기 등)
+  if (sticky === undefined) sticky = kind === 'err';
   var el = document.createElement('div');
   el.className = 'toast' + (kind ? ' ' + kind : '');
   el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
-  el.innerHTML = '<span class="t-ic">' + (kind === 'err' ? '!' : '✓') + '</span><div class="stack" style="gap:2px">' + html + '</div><button type="button" aria-label="닫기">×</button>';
+  el.innerHTML = '<span class="t-ic">' + (kind === 'err' ? '!' : '✓') + '</span><div class="stack" style="gap:2px">' + html +
+    ((actions || []).length ? '<div class="t-acts">' + actions.map(function (a, i) { return '<button type="button" data-ta="' + i + '">' + (a.icon ? ic(a.icon) + ' ' : '') + esc(a.label) + '</button>'; }).join('') + '</div>' : '') +
+    '</div><button type="button" class="t-x" aria-label="닫기">×</button>';
   $('toasts').appendChild(el);
   var gone = false, timer;
   var close = function () { if (gone) return; gone = true; el.classList.add('out'); setTimeout(function () { el.remove(); }, 260); };
-  var arm = function () { clearTimeout(timer); if (!sticky) timer = setTimeout(close, kind === 'err' ? 12000 : 8000); };
-  el.querySelector('button').onclick = close;
+  var arm = function () { clearTimeout(timer); if (!sticky) timer = setTimeout(close, (actions || []).length ? 10000 : 8000); };
+  el.querySelector('.t-x').onclick = close;
+  el.querySelectorAll('[data-ta]').forEach(function (b) { b.onclick = function () { var a = actions[+b.dataset.ta]; close(); a.fn(); }; });
+  el.close = close;
   el.onmouseenter = function () { clearTimeout(timer); };
   el.onmouseleave = arm;
   arm();
@@ -5379,7 +5999,7 @@ function toast(html, kind, sticky) {   // sticky: 닫기를 누를 때까지 (�
 
 
 /* ---------- 판정 결과 표: 펼치기 ---------- */
-$('tblOpen').onclick = function () { var w = $('tblWrap'); w.classList.toggle('open'); this.textContent = w.classList.contains('open') ? '줄여 보기 ▴' : '전체 펼치기 ▾'; if (!w.classList.contains('open')) w.scrollIntoView({ block: 'nearest' }); };
+$('tblOpen').onclick = function () { var w = $('tblWrap'); w.classList.toggle('open'); this.innerHTML = w.classList.contains('open') ? '줄여 보기 ' + ic('up') : '전체 펼치기 ' + ic('down'); if (!w.classList.contains('open')) w.scrollIntoView({ block: 'nearest' }); };
 
 /* ---------- 메일 초안: 견적 업체 추천 ---------- */
 function hintText(h) {
@@ -5468,7 +6088,8 @@ function renderToday() {
     card('due', dueLate ? 'late' : dueSoon ? 'soon' : 'ok', '견적 회신 기한', dueLate + dueSoon, dueLate || dueSoon ? '지남 ' + dueLate + ' · 내일까지 ' + dueSoon + ' (회신 대기 ' + dueAll + '건)' : '급한 건 없음 · 회신 대기 ' + dueAll + '건') +
     card('po', poLate ? 'late' : poSoon ? 'soon' : 'ok', '발주 마감 (14일 이내)', poLate + poSoon, poLate || poSoon ? '지남 ' + poLate + ' · 14일 이내 ' + poSoon : 'PO 발행 전 급한 건 없음') +
     card('exp', exp30 ? (exp7 ? 'late' : 'soon') : 'ok', '계약 만료 (30일 이내)', exp30, exp30 === null ? '불러오는 중' : exp30 ? '7일 이내 ' + exp7 + '건' : '30일 안에 끝나는 계약 없음') +
-    card('rec', '', '진행 중', recs.length, '견적요청서 ' + rfqN + ' · 구매내역서 ' + buyN);
+    card('rec', '', '진행 중', recGroups(recs).length, '소요제기 묶음 · 견적요청서 ' + rfqN + ' · 구매내역서 ' + buyN);
+  renderTodo();
   if (!recs) return;
   $('hmToday').querySelectorAll('[data-today]').forEach(function (b) {
     b.onclick = function () {
@@ -5480,6 +6101,84 @@ function renderToday() {
     };
   });
   if (!state.todayAnimated && !$('viewHome').hidden) { state.todayAnimated = true; countUp($('hmToday')); }
+}
+/* 오늘 할 일 목록: 기한이 급한 순으로 바로 처리할 버튼 · '내일 다시' 는 내일까지 숨김 (이 브라우저에만) */
+var TODO_KEY = 'todoSnooze';
+function todoSnooze() { try { return JSON.parse(localStorage.getItem(TODO_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function todayStr() { var t = String(state.today || '').slice(0, 10); if (t) return t; var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function tomorrowStr() { var p = todayStr().split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function todoItems() {
+  var out = [], recs = (state.records || []).filter(function (r) { return !r.replacedBy; });
+  recs.forEach(function (r) {
+    var a = r.alert || {}, rfq = r.kind === '견적요청서', p = rfq ? quoteProgress(r) : null;
+    if (a.due && a.due.level && (a.due.pending.length || (a.due.partial || []).length) && !spotMade(r)) {
+      out.push({ key: 'due:' + r.id, rank: a.due.days, level: a.due.level, tag: '회신 ' + ddayText(a.due.days), r: r,
+        sub: '미회신 ' + a.due.pending.length + '곳' + ((a.due.partial || []).length ? ' · 일부 회신 ' + a.due.partial.length + '곳' : '') + (p ? ' · 견적 ' + p.done + '/' + p.all + ' 입력' : ''),
+        act: r.direct ? 'vendors' : 'remind', label: r.direct ? '견적 입력' : '재요청 메일' });
+    }
+    if (a.po && a.po.level) out.push({ key: 'po:' + r.id, rank: a.po.days, level: a.po.level, tag: '발주 ' + ddayText(a.po.days), r: r, sub: '발주 마감 ' + a.po.date + (a.po.count > 1 ? ' · ' + a.po.count + '품목' : '') + ' · 가장 이른 Need-by 기준',
+      act: rfq ? (spotMade(r) ? null : 'sum') : 'po', label: rfq ? '견적 종합' : '상태 기록' });
+    if (!rfq) return;
+    if (rfqRevisedPending(r)) out.push({ key: 'rev:' + r.id, rank: 0.5, level: 'go', tag: '수정 메일', r: r, sub: '견적요청서를 고친 뒤 업체에 아직 알리지 않음', act: 'draft', label: '수정 메일 초안' });
+    else if (!r.direct && !r.draft) out.push({ key: 'draft:' + r.id, rank: 1, level: 'go', tag: '메일', r: r, sub: '견적요청서를 만들었고 메일 초안이 아직 없음', act: 'draft', label: '메일 초안 만들기' });
+    if (p && p.done && p.done + p.none >= p.all && !spotMade(r) && !(a.po && a.po.level)) out.push({ key: 'sum:' + r.id, rank: 2, level: 'go', tag: '견적 완료', r: r, sub: '업체 ' + p.done + '곳 입력' + (p.none ? ' · 회신 없음 ' + p.none : '') + ' — 선정하고 구매내역서 만들기', act: 'sum', label: '견적 종합' });
+  });
+  (state.expiring || []).filter(function (x) { return x.days <= 14; }).forEach(function (x) {
+    out.push({ key: 'exp:' + x.item + ':' + x.supplier + ':' + x.end, rank: x.days, level: x.days <= 7 ? 'late' : 'soon', tag: '계약 D-' + x.days, title: x.item + ' · ' + x.supplier + ' ' + x.mode,
+      sub: x.end + ' 종료 · ' + fmt(x.price) + ' ' + x.cur, act: 'exp', label: '계약 만료 보기' });
+  });
+  var lv = { late: 0, soon: 1, go: 2 };
+  return out.sort(function (a, b) { return (lv[a.level] - lv[b.level]) || (a.rank - b.rank); });
+}
+function renderTodo() {
+  if (!state.records) { $('hmTodo').innerHTML = ''; return; }
+  var sn = todoSnooze(), t = todayStr(), all = todoItems();
+  var hid = all.filter(function (x) { return sn[x.key] && sn[x.key] > t; }), list = all.filter(function (x) { return !(sn[x.key] && sn[x.key] > t); });
+  $('hmTodo').innerHTML = '<div class="todo-h"><h3>바로 할 일 ' + list.length + '건</h3><span class="todo-later">기한이 급한 순 · 끝내면 목록에서 빠짐' +
+      (hid.length ? ' · 내일 다시 볼 ' + hid.length + '건 <button type="button" data-todoall>지금 보기</button>' : '') + '</span></div>' +
+    (list.length ? list.slice(0, 12).map(function (x, i) {
+      return '<div class="todo-row" data-ti="' + i + '"><span class="tag ' + x.level + '">' + esc(x.tag) + '</span><span class="t"><b title="' + esc(x.r ? x.r.title : x.title) + '">' + esc(x.r ? x.r.title : x.title) + '</b><small>' + esc(x.sub) + '</small></span>' +
+        '<span class="acts">' + (x.act ? '<button type="button" class="btn" data-tgo="' + i + '">' + esc(x.label) + '</button>' : '') +
+          (x.r ? '<button type="button" class="btn-ghost" data-tcard="' + i + '">카드로</button>' : '') +
+          '<button type="button" class="btn-ghost" data-tlater="' + i + '" title="내일 다시 이 목록에 보임">내일 다시</button></span></div>';
+    }).join('') + (list.length > 12 ? '<div class="todo-later">그 밖에 ' + (list.length - 12) + '건은 진행 중 화면에서</div>' : '')
+      : '<div class="todo-empty">지금 바로 할 일이 없습니다. 회신 기한 · 발주 마감 · 계약 만료가 가까워지면 여기에 나옵니다.</div>');
+  var at = function (b, k) { return list[+b.dataset[k]]; };
+  $('hmTodo').querySelectorAll('[data-tgo]').forEach(function (b) {
+    b.onclick = function () {
+      var x = at(b, 'tgo'), r = x.r;
+      if (x.act === 'exp') return showView('expiring');
+      if (x.act === 'remind') return openDraft(r.id, r.title, true);
+      if (x.act === 'draft') return openDraft(r.id, r.title);
+      showView('records');
+      setTimeout(function () { stepAction(r.id, x.act); }, 60);
+    };
+  });
+  $('hmTodo').querySelectorAll('[data-tcard]').forEach(function (b) { b.onclick = function () { goCard(at(b, 'tcard').r.id); }; });
+  $('hmTodo').querySelectorAll('[data-tlater]').forEach(function (b) {
+    b.onclick = function () {
+      var x = at(b, 'tlater'), s2 = todoSnooze(), t2 = todayStr();
+      Object.keys(s2).forEach(function (k) { if (s2[k] <= t2) delete s2[k]; });   // 지난 것 정리
+      s2[x.key] = tomorrowStr();
+      try { localStorage.setItem(TODO_KEY, JSON.stringify(s2)); } catch (e) {}
+      var row = b.closest('.todo-row'); row.style.transition = 'opacity .2s'; row.style.opacity = '0';
+      setTimeout(renderTodo, 200);
+      toast('<b>내일 다시 보여 드립니다</b><span class="muted">' + esc(x.tag) + ' · ' + esc(x.r ? x.r.title : x.title) + '</span>', '', false, [{ label: '되돌리기', fn: function () { var s3 = todoSnooze(); delete s3[x.key]; try { localStorage.setItem(TODO_KEY, JSON.stringify(s3)); } catch (e) {} renderTodo(); } }]);
+    };
+  });
+  var all2 = $('hmTodo').querySelector('[data-todoall]');
+  if (all2) all2.onclick = function () { try { localStorage.removeItem(TODO_KEY); } catch (e) {} renderTodo(); };
+}
+/* 진행 중 화면의 그 카드로 (펼쳐서 보이게 · 잠깐 테두리) */
+function goCard(id) {
+  if (state.view !== 'records') showView('records');
+  setTimeout(function () {
+    var c = document.querySelector('.rec[data-id="' + id + '"]');
+    if (!c) { state.recKind = 'all'; $('recFind').value = ''; renderRecords(); c = document.querySelector('.rec[data-id="' + id + '"]'); }
+    if (!c) return;
+    c.scrollIntoView({ block: 'center', behavior: REDUCE ? 'auto' : 'smooth' });
+    c.classList.remove('back-here'); void c.offsetWidth; c.classList.add('back-here');
+  }, 60);
 }
 
 
@@ -5535,7 +6234,7 @@ function renderMaster() {
   });
   $('msCount').textContent = '자재 ' + list.length.toLocaleString('ko-KR') + '개' + (list.length !== ms.groups.length ? ' / 전체 ' + ms.groups.length.toLocaleString('ko-KR') : '');
   var shown = list.slice(0, ms.limit);
-  $('msTbl').innerHTML = '<tr><th>ITEM</th><th>Description</th><th>구분</th><th>UOM</th><th>업체 · 단가 (지금)</th><th>계약기간</th><th>단가 추이 (계약 연도별)</th><th></th></tr>' + (shown.length ? shown.map(function (x) {
+  $('msTbl').innerHTML = '<tr><th>Item</th><th>Description</th><th>구분</th><th>UOM</th><th>업체 · 단가 (지금)</th><th>계약기간</th><th>단가 추이 (계약 연도별)</th><th></th></tr>' + (shown.length ? shown.map(function (x) {
     var n = x.now || {}, more = x.deals.length > 1, open = !!ms.open[x.item];
     var chip = function (m) { return '<span class="chip ' + (m === 'SPOT' ? 'chip-priced' : 'chip-ok') + '">' + esc(m) + '</span>'; };
     return '<tr><td class="nw"><div class="data">' + esc(x.item) + '</div><button type="button" class="link-btn" data-msih="' + esc(x.item) + '">이력</button></td>' +
@@ -5543,7 +6242,7 @@ function renderMaster() {
       '<td><div class="ms-modes">' + x.modes.map(chip).join('') + '</div></td><td class="data">' + esc(x.uom) + '</td>' +
       '<td class="nw">' + (n.supplier ? esc(n.supplier) : '<span class="muted">—</span>') + (n.price !== null && n.price !== undefined ? '<div class="data">' + fmt(n.price) + ' ' + esc(n.cur) + '</div>' : '') + '</td>' +
       '<td class="data muted nw">' + (n.start || n.end ? esc(n.start || '') + '<br>~ ' + esc(n.end || '') : '') + '</td><td>' + msTrend(x) + '</td>' +
-      '<td class="nw">' + (more ? '<button type="button" class="link-btn" data-msopen="' + esc(x.item) + '" aria-expanded="' + open + '">계약 ' + x.deals.length + '건 ' + (open ? '▴' : '▾') + '</button>' : '') + '</td></tr>' +
+      '<td class="nw">' + (more ? '<button type="button" class="link-btn" data-msopen="' + esc(x.item) + '" aria-expanded="' + open + '">계약 ' + x.deals.length + '건 ' + (open ? '' + ic('up') : '' + ic('down')) + '</button>' : '') + '</td></tr>' +
       (more && open ? '<tr class="ms-sub"><td colspan="8"><table class="list"><tr><th>구분</th><th>업체</th><th class="n">단가</th><th>CUR</th><th>계약기간</th><th>MOQ</th><th>L/T</th><th>이전 대비</th><th>상태</th></tr>' + x.deals.map(function (dl) {
         return '<tr><td>' + chip(dl.mode || '—') + '</td><td>' + esc(dl.supplier) + '</td><td class="n data">' + (dl.price === null ? '—' : fmt(dl.price)) + '</td><td class="data">' + esc(dl.cur) + '</td>' +
           '<td class="data nw">' + esc(dl.start || '') + ' ~ ' + esc(dl.end || '') + '</td><td class="data">' + esc(dl.moq) + '</td><td class="data">' + esc(dl.lt) + '</td>' +
@@ -5574,7 +6273,7 @@ function loadMaster(force) {
     state.masterVer = d.ver;
     try { localStorage.setItem(MS_KEY, JSON.stringify(d)); } catch (e) { /* 저장 공간이 없으면 이번만 메모리로 */ }
     msUse(d, 'sheet');
-  }).catch(function (e) { $('msTbl').innerHTML = '<tr><td class="err">' + esc(e.message || e) + '</td></tr>'; $('msStamp').textContent = ''; });
+  }).catch(function (e) { $('msTbl').innerHTML = '<tr><td>' + errorState('자재 정보를 불러오지 못했습니다', e, function () { loadMaster(true); }) + '</td></tr>'; $('msStamp').textContent = ''; });
 }
 $('msFind').addEventListener('input', function () { ms.limit = 100; renderMaster(); });
 $('msMulti').onchange = function () { ms.limit = 100; renderMaster(); };
