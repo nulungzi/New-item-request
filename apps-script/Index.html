@@ -333,7 +333,7 @@ a.btn-ghost { display: inline-block; text-decoration: none; border-radius: 6px }
 .rec-list.compact .rec { padding: 8px 12px; gap: 2px 12px }
 .rec-list.compact .rec-group { gap: 6px; padding: 8px 8px 8px 10px }
 .rec-list.compact .mail-line, .rec-list.compact .trk-l, .rec-list.compact .rec.rfq .rec-toggle::after,
-.rec-list.compact .rec-meta > span:not(.al-chip):not(.po-chip):not(.cf-sent) { display: none }
+.rec-list.compact .rec-meta > span:not(.al-chip):not(.po-chip):not(.cf-sent):not(.qprog-wrap) { display: none }
 .rec-list.compact .rec-meta { display: inline-flex; margin-left: 6px; vertical-align: 1px }
 .rec-list.compact .rec-toggle, .rec-list.compact .rec > div:first-child { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 10px }
 .rec-list.compact .rec { grid-template-columns: minmax(0, 1fr) auto auto }
@@ -5654,7 +5654,7 @@ var GUIDES = [
       { id: 'c5', img: 'archive', t: '완료 취소 (되돌리기)', d: '완료 기록 보기에서 되돌리기를 누르면 진행 중으로 돌아옵니다. 그 기록으로 올린 구매 이력 줄은 지워지고, 다시 완료할 때 다시 올립니다.' },
       { id: 'c6', img: 'archive', t: '완료 기록 삭제', d: '테스트로 만든 기록은 체크하고 선택 삭제 (한 번 더 눌러 확인). 기록만 지우고 드라이브 파일은 그대로 남습니다. 구매 이력에 올린 줄도 같이 뺄 수 있습니다. 지운 기록은 아래 지운 기록 보기에서 되돌릴 수 있습니다 (구매 이력 줄도 다시 올라감).' },
       { id: 'c8', img: 'trash', t: '지운 기록 되돌리기', d: '완료 기록 보기 맨 아래 지운 기록 보기를 누르면 지운 기록이 나옵니다. 되돌리기를 누르면 완료 기록으로 돌아오고, 같이 뺀 구매 이력 줄도 다시 올라갑니다. 지운 기록은 보관 파일의 삭제기록 탭에 남아 있습니다.' },
-      { id: 'c7', img: 'records', t: '확정 환율', d: '구매내역서를 만들 때 쓴 환율이 카드에 남습니다 (값 · 시각). 마우스를 올리면 출처가 나옵니다: 자동(환율 탭 수식) · 환율 탭 · 직접 입력(그때 환율 탭 값도 같이). 나중에 금액을 설명할 때 씁니다.' },
+      { id: 'c7', img: 'records', t: '확정 환율', d: '구매내역서를 만들 때 쓴 환율이 카드에 남습니다 (값 · 시각, 자세히 보기에서). 마우스를 올리면 출처가 나옵니다: 자동(환율 탭 수식) · 환율 탭 · 직접 입력(그때 환율 탭 값도 같이). 나중에 금액을 설명할 때 씁니다.' },
       { id: 'c10', img: 'records', t: '업체별 PO · 대체된 파일', d: '업체가 여럿인 구매내역서는 상태 창에서 업체마다 PO 번호 · 일자를 따로 적을 수 있습니다. Spot 견적 구매내역서를 하나 더 만들면 예전 기록은 대체됨으로 바뀌어 발주 마감 알림 · 구매 이력에서 빠지고, 예전 파일 이름 앞에 (대체됨 날짜) 가 붙습니다.' },
       { id: 'c9', img: 'check', t: '사이트 점검', d: '오른쪽 위 점검을 누르면 지금 계정 권한으로 설정 · 템플릿 · 보관 파일 권한 · 잠금 · 캐시 · 견적데이터 · 변경기록 · 환율 · 업체정보 · Gmail 을 확인합니다. 배포 직후나 이상할 때 누르고, ❌ 가 있으면 안내대로 고치거나 결과 복사로 관리자에게 보내세요.' }] },
   { id: 'alerts', view: 'records', title: '기한 알림 · 아침 요약', desc: '발주 마감일과 견적 회신 기한을 계산해서 놓치지 않게 알려 줍니다.',

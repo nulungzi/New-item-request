@@ -174,9 +174,9 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('rfqpick', '#rfqPick .modal-box', { r2: '.rp-opt[data-tpl="list"]' });
   await pg.click('#rpCancel');
   // 5. 진행 중
-  await pg.evaluate(() => showView('records')); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { showView('records'); applyCompact(false); }); await pg.waitForTimeout(300);   // 자세히 보기 (확정 환율 c7 은 간단히 보기에서 숨음)
   await shot('records', '#recPanel', { c1: '.rec-ghead', c2: '[data-gdone]', c3: '.rec[data-id="R1"] [data-step="revise"]', c7: '.rec[data-id="R2"] .fx-meta', c10: '[data-po="R3"]', c11: '.rec-actions .is-next' }, { top: '.rec-group' });
-  await pg.evaluate(() => showView('home')); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { applyCompact(true); showView('home'); }); await pg.waitForTimeout(400);
   await shot('todo', '#hmTodayBox', { c12: '.todo-row [data-tgo]' });
   await pg.evaluate(() => showView('records')); await pg.waitForTimeout(300);
   await pg.evaluate(() => openRevise(recById('R1'))); await pg.waitForTimeout(200);
