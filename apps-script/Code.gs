@@ -1008,7 +1008,7 @@ function systemChecks_() {
     if (!prop_('HW_TEMPLATE_ID')) info('HW 양식 템플릿(HW_TEMPLATE_ID)은 아직 없습니다 — 견적 종합에서 HW 양식을 쓰려면 templates/HW_구매내역서_템플릿.xlsx 를 올리고 설정');
     else chk('HW_TEMPLATE_ID', 'HW 견적 구매내역서 템플릿', function (ss) {
       var miss = [HW.SUMMARY, HW.DETAIL, HW.QUOTE, HW.SCHEDULE, HW.CONFIRM, HW.DATA, HW.PROTO].filter(function (n) { return !ss.getSheetByName(n); });
-      return miss.length ? '없는 탭 ' + miss.join(', ') : !hwTemplateCurrent_(ss) ? '예전 버전 (견적 종합 R열 CUR 없음) — 새 템플릿을 올려 주세요' : '';
+      return miss.length ? '없는 탭 ' + miss.join(', ') : !hwTemplateCurrent_(ss) ? '예전 버전 (견적 종합 A열 선정 체크 · S열 CUR 없음) — 새 템플릿을 올려 주세요' : '';
     });
     chk('RFQ_TEMPLATE_ID', '견적요청서 템플릿', function (ss) { return ss.getSheetByName(RFQ.SHEET) ? '' : '"' + RFQ.SHEET + '" 탭 없음'; });
     chk('RFQ2_TEMPLATE_ID', '견적요청서 템플릿 2 (목록형)', function (ss) { return ss.getSheetByName(RFQ2.SHEET) ? '' : '"' + RFQ2.SHEET + '" 탭 없음'; });
@@ -1331,7 +1331,7 @@ function vendorSheet_() {
 /** HW 템플릿이 견적 종합 R열 CUR · 구매내역서 CUR 열이 있는 버전인지 */
 function hwTemplateCurrent_(ss) {
   var q = ss.getSheetByName(HW.QUOTE), d = ss.getSheetByName(HW.DETAIL);
-  return !!q && String(q.getRange(2, 18).getValue()).trim() === 'CUR' && !!d && String(d.getRange(3, HW.D_CUR0).getValue()).trim() === 'CUR';
+  return !!q && String(q.getRange(2, 1).getValue()).trim() === '선정' && String(q.getRange(2, 19).getValue()).trim() === 'CUR' && !!d && String(d.getRange(3, HW.D_CUR0).getValue()).trim() === 'CUR';
 }
 function spotTemplateCurrent_(ss) {
   var d = ss.getSheetByName(SPOT.DETAIL);
@@ -2324,7 +2324,7 @@ function apiCreateSpotPurchase_(payload) {
   var ss = SpreadsheetApp.openById(file.getId());
   if (hw ? !hwTemplateCurrent_(ss) : !spotTemplateCurrent_(ss)) {
     DriveApp.getFileById(ss.getId()).setTrashed(true);
-    throw new Error(hw ? 'HW 구매내역서 템플릿이 예전 버전입니다 (견적 종합 R열 CUR 없음). templates/HW_구매내역서_템플릿.xlsx 를 새로 올려 구글 시트로 저장하고 HW_TEMPLATE_ID 를 바꿔 주세요.'
+    throw new Error(hw ? 'HW 구매내역서 템플릿이 예전 버전입니다 (견적 종합 A열 선정 체크 · S열 CUR 없음). templates/HW_구매내역서_템플릿.xlsx 를 새로 올려 구글 시트로 저장하고 HW_TEMPLATE_ID 를 바꿔 주세요.'
       : 'Spot 구매내역서 템플릿이 예전 버전입니다 (선정 결과 Need-by 옆 수량 열이 없음). ' +
       'templates/Spot_구매내역서_템플릿.xlsx 를 새로 올려 구글 시트로 저장하고 SPOT_TEMPLATE_ID 를 바꿔 주세요.');
   }

@@ -998,7 +998,7 @@ test('구매일정 분기 보기: 작성일이 든 분기부터, 분기마다 3�
   assert.ok(m.some(o => o.op === 'merge' && o.r1 === 5 && o.c1 === 5 && o.c2 === 6));
 });
 
-test('HW 양식: 견적 종합 "Y"&P/N 선정 · 구매내역서 찾기 · 업체 칸 · 통화 합계 · 구매요약', () => {
+test('HW 양식: 견적 종합 체크 선정 · 구매내역서 찾기 · 업체 칸 · 통화 합계 · 구매요약', () => {
   const items = [
     { item: 'P1', desc: 'RIVET', uom: 'EA', qty: 100, needBy: L.toDate_('2027-05-01'), program: '737',
       quotes: { A: { price: '0.4', cur: 'USD', qty: '100', sel: true }, B: { price: '0.5', cur: 'USD', qty: '100' }, C: { price: 'NO BID' } } },
@@ -1008,19 +1008,21 @@ test('HW 양식: 견적 종합 "Y"&P/N 선정 · 구매내역서 찾기 · 업�
   const ops = L.buildHwPlan_(items, ['A', 'B', 'C'], { USD: 1400, EUR: 1500 }, L.toDate_('2026-11-30'), { q: 1, years: 1, bars: [] }, extra);
   const at = (s, r, c) => (ops.filter(o => o.op === 'set' && o.s === s && o.r === r && o.c === c).pop() || {}).v;
   const Q = L.HW.QUOTE, D = L.HW.DETAIL, S = L.HW.SUMMARY;
-  // 견적 종합: 견적 낸 업체만 (C NO BID 는 줄 없음), 선정 줄 B = "Y"&D
-  assert.deepStrictEqual([at(Q, 3, 2), at(Q, 4, 2), at(Q, 5, 2)], ['="Y"&D3', '=D4', '="Y"&D5']);
-  assert.deepStrictEqual([at(Q, 3, 16), at(Q, 4, 16), at(Q, 5, 16)], ['ALPHA INC', 'B', 'B']);
-  assert.strictEqual(at(Q, 3, 17), '최저단가'); assert.strictEqual(at(Q, 5, 17), '최단납기');
-  assert.deepStrictEqual([at(Q, 3, 18), at(Q, 5, 18)], ['USD', 'EUR']);
-  assert.strictEqual(at(Q, 6, 2), undefined);
-  assert.strictEqual(at(Q, 3, 12), '2027.05.01');
+  // 견적 종합: 넣는 업체 모두 (C 는 NO BID 회색 줄), 자재마다 3줄 → P2 는 6~8행. A 체크 = 선정, C 선정 키
+  assert.deepStrictEqual([at(Q, 3, 1), at(Q, 4, 1), at(Q, 5, 1), at(Q, 7, 1)], [true, false, false, true]);
+  assert.strictEqual(at(Q, 3, 3), '=IF(A3=TRUE, "Y"&E3, E3)');
+  assert.deepStrictEqual([at(Q, 3, 17), at(Q, 4, 17), at(Q, 5, 17), at(Q, 7, 17)], ['ALPHA INC', 'B', 'C', 'B']);
+  assert.strictEqual(at(Q, 5, 9), 'NO BID'); assert.strictEqual(at(Q, 6, 9), undefined);   // P2 의 A 는 견적 없음 (빈 줄)
+  assert.strictEqual(at(Q, 3, 18), '최저단가'); assert.strictEqual(at(Q, 7, 18), '최단납기');
+  assert.deepStrictEqual([at(Q, 3, 19), at(Q, 7, 19)], ['USD', 'EUR']);
+  assert.strictEqual(at(Q, 3, 13), '2027.05.01');
+  assert.ok(ops.some(o => o.op === 'checkbox' && o.s === Q && o.r1 === 3 && o.r2 === 8 && o.c === 1));
   // 구매내역서: 업체 3곳 → 남는 13곳(39칸) 지움, CUR 은 업체 칸 바로 다음
   assert.ok(ops.some(o => o.op === 'deleteCols' && o.s === D && o.c === 18 + 9 && o.n === 39));
   assert.strictEqual(at(D, 3, 18 + 9), 'CUR');
   assert.strictEqual(at(D, 3, 18), 'ALPHA INC');
-  assert.strictEqual(at(D, 6, 8), '=IFERROR(VLOOKUP("Y"&$B6, \'견적 종합\'!$B:$P, 5, FALSE), "")');
-  assert.strictEqual(at(D, 6, 18), '=IFERROR(VLOOKUP($B6&R$3, \'견적 종합\'!$A:$K, 8, FALSE), "No Bid")');
+  assert.strictEqual(at(D, 6, 8), '=IFERROR(VLOOKUP("Y"&$B6, \'견적 종합\'!$C:$Q, 5, FALSE), "")');
+  assert.strictEqual(at(D, 6, 18), '=IFERROR(IF(VLOOKUP($B6&R$3, \'견적 종합\'!$B:$L, 8, FALSE)&""="", "No Bid", VLOOKUP($B6&R$3, \'견적 종합\'!$B:$L, 8, FALSE)), "No Bid")');
   // 추가 비용 줄 · 통화별 합계 (USD · EUR) · 원화
   assert.strictEqual(at(D, 8, 2), '추가 비용');
   assert.deepStrictEqual([at(D, 10, 9), at(D, 11, 9), at(D, 12, 9)], ['USD', 'EUR', 'KRW']);
@@ -1035,9 +1037,10 @@ test('HW 양식: 견적 종합 "Y"&P/N 선정 · 구매내역서 찾기 · 업�
 });
 
 test('HW 견적 종합에서 선정 줄 읽기 (완료 · 구매 이력)', () => {
-  const rows = [[], [], ['P1ALPHA', 'YP1', 1, 'P1', 'RIVET', 100, 'EA', 0.4, '8 W', '', 'AHG', '2027.05.01', '', '', '737', 'ALPHA INC', '최저단가', 'USD'],
-    ['P1BETA', 'P1', 1, 'P1', 'RIVET', 100, 'EA', 0.5, '', '', '', '', '', '', '', 'BETA', '', 'USD'],
-    ['P2BETA', 'YP2', 2, 'P2', 'NUT', 10, 'EA', 2, '', '', '', '', '', '', '', 'BETA', '최단납기', 'EUR']];
+  const rows = [[], [], [true, 'P1ALPHA', 'YP1', 1, 'P1', 'RIVET', 100, 'EA', 0.4, '8 W', '', 'AHG', '2027.05.01', '', '', '737', 'ALPHA INC', '최저단가', 'USD'],
+    [false, 'P1BETA', 'P1', 1, 'P1', 'RIVET', 100, 'EA', 0.5, '', '', '', '', '', '', '', 'BETA', '', 'USD'],
+    [true, 'P2BETA', 'YP2', 2, 'P2', 'NUT', 10, 'EA', 2, '', '', '', '', '', '', '', 'BETA', '최단납기', 'EUR'],
+    [true, 'P3C', 'YP3', 3, 'P3', 'X', 1, 'EA', 'NO BID', '', '', '', '', '', '', '', 'C', '', '']];
   const sel = L.hwQuoteSelected_(rows);
   assert.deepStrictEqual(sel.map(h => [h.item, h.supplier, h.price, h.cur, h.reason]), [['P1', 'ALPHA INC', 0.4, 'USD', '최저단가'], ['P2', 'BETA', 2, 'EUR', '최단납기']]);
 });

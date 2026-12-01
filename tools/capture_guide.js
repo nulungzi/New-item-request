@@ -223,6 +223,10 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('qdec', '#qFilter', { q19: '[data-qdec="need"]' });
   await pg.click('.q-tpl label:nth-child(2)'); await pg.waitForTimeout(150);
   await shot('qtpl', '#qTplBox', { q22: '.q-tpl label:nth-child(2)' });
+  await pg.click('#qPaste'); await pg.waitForTimeout(200);
+  await pg.fill('#pqText', 'Part Number\tSupplier\tU/P\tCurrency\tLead Time\tMOQ\n88TB0110\tOMI\t12.5\tUSD\t6 W\t10\nA88TB0092-6\tCBOL\t3.2\tUSD\t8 W\t\nA5000V 2MIL\tAerovac\t95\tUSD\tSTK\t1'); await pg.waitForTimeout(400);
+  await shot('pq', '#pqModal .modal-box', { q23: '#pqMap' });
+  await pg.click('#pqCancel'); await pg.waitForTimeout(150);
   await pg.click('.q-tpl label:nth-child(1)'); await pg.waitForTimeout(150);
   await pg.evaluate(() => document.querySelector('#qItems .q-item').scrollIntoView()); await pg.waitForTimeout(200);
   await shot('qsticky', '#qSticky', { q20: '#qPickLow, #qSticky .issue, #qGoCreate' });

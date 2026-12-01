@@ -6,8 +6,9 @@ HW(하드웨어 · 표준부품) 구매내역서 샘플에서 템플릿을 만�
     1  구매요약 업체 첫 줄(업체명 · 품목수 …)   2  구매요약 업체 둘째 줄((공급사, 국가))
     3  구매요약 합계 줄                          4  구매요약 원화 합계 줄
     11 구매내역서 품목 줄 (A~BN)                 12 구매내역서 통화 합계 줄   13 구매내역서 원화 합계 줄
-    21 견적 종합 업체 줄 (A~R)
-- 견적 종합 R열에 CUR, 구매내역서 업체 비교 칸 다음 열에 CUR(선정 업체 통화)를 둔다 (USD 가 아닌 견적도 통화별 합계).
+    21 견적 종합 업체 줄 (A~S)
+- 견적 종합 맨 앞 A열에 '선정' 체크박스(만들 때 넣음), C열은 선정 키(=IF(A,"Y"&P/N,P/N)), S열에 CUR.
+  구매내역서 업체 비교 칸 다음 열에 CUR(선정 업체 통화)를 둔다 (USD 가 아닌 견적도 통화별 합계).
 - 구매일정계획: 2행 연도 · 3행 월(분기) · 4~8행 막대, D열 L/T, E열부터 일정. E(묶음 첫 칸) · F(나머지 칸) 서식을 원본으로 둔다.
 
 사용: python3 -I tools/build_hw_template.py <HW구매내역서샘플.xlsx> templates/HW_구매내역서_템플릿.xlsx
@@ -31,6 +32,16 @@ for ws in (S, D, Q, G, C):
 DATA.sheet_state = 'hidden'
 P = wb.create_sheet('_proto')
 P.sheet_state = 'hidden'
+
+# 견적 종합: 맨 앞에 A '선정' 체크박스 열 (기본 양식처럼 체크로 선정). 나머지는 한 칸씩 오른쪽
+_w = {k: v.width for k, v in Q.column_dimensions.items() if v.width}
+Q.insert_cols(1)
+for k in list(Q.column_dimensions.keys()):
+    del Q.column_dimensions[k]
+for k, w in _w.items():
+    Q.column_dimensions[L(openpyxl.utils.column_index_from_string(k) + 1)].width = w
+Q.column_dimensions['A'].width = 6
+Q.freeze_panes = 'F3'
 
 
 def cp(s, d):
@@ -60,10 +71,11 @@ def clear(ws, r1, r2, c1, c2, keep_style=False):
 # ---------- _proto ----------
 proto(S, 4, 1, 1, 12); proto(S, 5, 2, 1, 12); proto(S, 26, 3, 1, 12); proto(S, 27, 4, 1, 12)
 proto(D, 6, 11, 1, 66); proto(D, 50, 12, 1, 66); proto(D, 51, 13, 1, 66)
-proto(Q, 4, 21, 1, 18)
-P.cell(21, 18)._style = copy(Q.cell(4, 7)._style)          # R CUR: UOM 칸 서식
+proto(Q, 4, 21, 1, 19)
+P.cell(21, 1)._style = copy(Q.cell(4, 4)._style)           # A 선정: L/I 칸 서식 (가운데)
+P.cell(21, 19)._style = copy(Q.cell(4, 8)._style)          # S CUR: UOM 칸 서식
 P.cell(11, 66)._style = copy(D.cell(6, 4)._style)          # 구매내역서 CUR 칸: UOM 칸 서식
-for c in (2,):                                               # 견적 종합 B: 선정 줄 노란색은 조건부 서식으로
+for c in (3,):                                               # 견적 종합 C(선정 키): 선정 줄 노란색은 조건부 서식으로
     P.cell(21, c).fill = PatternFill(fill_type=None)
 
 # ---------- 구매요약: 4~27행 비움 (머리글 1~3행만) ----------
@@ -84,11 +96,13 @@ cp(D.cell(3, 4), D.cell(3, 66)); cp(D.cell(4, 4), D.cell(4, 66)); D.cell(3, 66).
 D.merge_cells(start_row=3, start_column=66, end_row=4, end_column=66)
 
 # ---------- 견적 종합: 3행~ 비움, R열 CUR ----------
-clear(Q, 3, 1000, 1, 19)
+clear(Q, 3, 1000, 1, 20)
 Q.data_validations.dataValidation = []
-cp(Q.cell(2, 7), Q.cell(2, 18)); Q.cell(2, 18).value = 'CUR'
-cp(Q.cell(1, 16), Q.cell(1, 18)); Q.cell(1, 18).value = 17
-Q.column_dimensions['R'].width = 8
+cp(Q.cell(2, 8), Q.cell(2, 19)); Q.cell(2, 19).value = 'CUR'
+cp(Q.cell(1, 17), Q.cell(1, 19)); Q.cell(1, 19).value = 17
+cp(Q.cell(2, 2), Q.cell(2, 1)); Q.cell(2, 1).value = '선정'
+Q.cell(2, 3).value = '선정 키 ("Y"&P/N)'
+Q.column_dimensions['S'].width = 8
 
 # ---------- 구매일정계획: 머리글 · 막대 칸 다시 ----------
 thin, dot, none = Side(style='thin'), Side(style='dotted'), Side(style=None)

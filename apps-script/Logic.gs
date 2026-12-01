@@ -1713,15 +1713,15 @@ function quoteSheetSelected_(values) {
   });
   return out;
 }
-/** HW 양식 견적 종합 값 → 선정한 줄 (B = "Y"&P/N). 3행부터, D P/N · E Part Name · F Qty · G UOM · H U/P · I L/T · K MFG · P Supplier · Q 검토 조건 · R CUR */
+/** HW 양식 견적 종합 값 → 선정한 줄 (A 체크). 3행부터, E P/N · F Part Name · G Qty · H UOM · I U/P · J L/T · L MFG · Q Supplier · R 검토 조건 · S CUR */
 function hwQuoteSelected_(values) {
   var out = [];
   (values || []).slice(HW.Q_FIRST - 1).forEach(function (r) {
-    var pn = String(r[3] || '').trim();
-    if (!pn || String(r[1] || '').trim() !== 'Y' + pn) return;
-    if (toNumber_(r[7]) === null) return;
-    out.push({ item: itemKey_(pn), desc: String(r[4] || ''), supplier: String(r[15] || ''), qty: r[5], mfg: String(r[10] || ''), uom: String(r[6] || ''),
-      price: r[7], cur: String(r[17] || 'USD'), lt: String(r[8] || ''), reason: String(r[16] || ''), supplierName: String(r[15] || '') });
+    var pn = String(r[4] || '').trim();
+    if (!pn || (r[0] !== true && String(r[0]).toUpperCase() !== 'TRUE')) return;
+    if (toNumber_(r[8]) === null) return;
+    out.push({ item: itemKey_(pn), desc: String(r[5] || ''), supplier: String(r[16] || ''), qty: r[6], mfg: String(r[11] || ''), uom: String(r[7] || ''),
+      price: r[8], cur: String(r[18] || 'USD'), lt: String(r[9] || ''), reason: String(r[17] || ''), supplierName: String(r[16] || '') });
   });
   return out;
 }
@@ -2062,19 +2062,20 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
 /* ------------------------------------------------------------------
  * HW(하드웨어 · 표준부품) 견적 구매내역서
  * 템플릿: templates/HW_구매내역서_템플릿.xlsx (tools/build_hw_template.py)
- *   견적 종합: 2행 머리글, 3행부터 견적 낸 업체 줄. A = P/N&Supplier, B = 선정이면 "Y"&P/N (아니면 P/N),
- *     C L/I · D P/N · E Part Name · F PO Qty · G UOM · H U/P · I Lead Time · J MOQ · K MFG(QPL) · L Need by date ·
- *     M Quality Doc · N NOTE · O Program · P Supplier · Q 검토 조건(목록) · R CUR
- *   구매내역서: 3·4행 머리글, 6행부터 자재마다 한 줄. 금번 구매 · 선정 결과는 견적 종합의 "Y"&P/N 줄을 찾아 옴,
+ *   견적 종합: 2행 머리글, 3행부터 자재마다 구매내역서에 넣는 업체 줄 (견적 없음 · NO BID · 회신 없음도 회색 줄로).
+ *     A 선정(체크박스) · B = P/N&Supplier · C 선정 키 = 체크하면 "Y"&P/N (아니면 P/N) ·
+ *     D L/I · E P/N · F Part Name · G PO Qty · H UOM · I U/P · J Lead Time · K MOQ · L MFG(QPL) · M Need by date ·
+ *     N Quality Doc · O NOTE · P Program · Q Supplier · R 검토 조건(목록) · S CUR
+ *   구매내역서: 3·4행 머리글, 6행부터 자재마다 한 줄. 금번 구매 · 선정 결과는 견적 종합의 "Y"&P/N(선정 키) 줄을 찾아 옴,
  *     R 부터 업체마다 3칸(U/P · Delivery · Remark), 업체 칸 다음 열 CUR(선정 업체 통화)
  *   구매요약: 3행 머리글, 4행부터 업체마다 두 줄(업체명 / (공급사, 국가)), 합계 · 원화 합계
  *   구매일정계획: 2행 연도 · 3행 월(분기) · 4~8행 막대 / 사업부담당확인: B1 품의 제목
- * 선정은 시트 견적 종합 B열에서도 바꿀 수 있음 ("Y"& 를 붙인 줄이 선정)
+ * 선정은 시트 견적 종합 A열 체크로도 바꿀 수 있음 (자재마다 한 줄만 체크)
  * ------------------------------------------------------------------ */
 var HW = {
   SUMMARY: '구매요약', DETAIL: '구매내역서', QUOTE: '견적 종합', SCHEDULE: '구매일정계획', CONFIRM: '사업부담당확인', DATA: '데이터', PROTO: '_proto',
   P_SUM1: 1, P_SUM2: 2, P_SUM_TOTAL: 3, P_SUM_KRW: 4, P_DET_ROW: 11, P_DET_CUR: 12, P_DET_KRW: 13, P_Q_ROW: 21,
-  Q_FIRST: 3, Q_LAST: 18, D_FIRST: 6, D_V0: 18, D_GROUPS: 16, D_CUR0: 66, S_FIRST: 4, MAX_VENDORS: 20,
+  Q_FIRST: 3, Q_LAST: 19, D_FIRST: 6, D_V0: 18, D_GROUPS: 16, D_CUR0: 66, S_FIRST: 4, MAX_VENDORS: 20,
   REASON_LOW: '최저단가', REASON_ONE: '단일견적', REASON_CONTRACT: '장기 계약가'
 };
 /** 시트에 쓸 업체 이름: 업체정보 SUPPLIER(정식 이름)가 있고 다른 업체와 겹치지 않으면 그 이름, 아니면 업체명 */
@@ -2144,42 +2145,49 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
     return mine !== null && mine <= low ? HW.REASON_LOW : '';
   };
 
-  /* ---------- 견적 종합 ---------- */
+  /* ---------- 견적 종합: 자재마다 구매내역서에 넣는 업체 줄 (견적 없음 · NO BID · 회신 없음도 회색 줄로 넣음) ---------- */
   var qRow = HW.Q_FIRST, groupEnds = [];
   items.forEach(function (it, i) {
-    var rows = it.fixed ? [it.fixed.vendor] : vendors.filter(function (v) { return quoted((it.quotes || {})[v]); });
+    var rows = it.fixed ? [it.fixed.vendor] : vendors;
     rows.forEach(function (v) {
-      var r = qRow++, q = it.fixed ? pick[i].q : it.quotes[v], sel = !!(pick[i] && pick[i].v === v);
-      var xv = it.fixed ? null : XC[v], vat = xv && xv.vat;
+      var r = qRow++, q0 = it.fixed ? pick[i].q : (it.quotes || {})[v] || {}, sel = !!(pick[i] && pick[i].v === v);
+      var q = q0.noReply ? { price: 'NO BID', remark: q0.remark || '회신 없음' } : q0, ok = it.fixed || quoted(q);
+      var nobid = /^no\s*bid$/i.test(String(q.price || '').trim());
+      var xv = it.fixed ? null : XC[v], vat = ok && xv && xv.vat;
       add({ op: 'fmt', s: Q, r: r, from: HW.P_Q_ROW, c1: 1, c2: HW.Q_LAST, fs: HW.PROTO });
-      set(Q, r, 1, '=D' + r + '&P' + r);
-      set(Q, r, 2, sel ? '="Y"&D' + r : '=D' + r);
-      set(Q, r, 3, i + 1);
-      set(Q, r, 4, txt_(it.item));
-      set(Q, r, 5, txt_(it.desc || it.name || ''));
+      set(Q, r, 1, sel);
+      set(Q, r, 2, '=E' + r + '&Q' + r);
+      set(Q, r, 3, '=IF(A' + r + '=TRUE, "Y"&E' + r + ', E' + r + ')');
+      set(Q, r, 4, i + 1);
+      set(Q, r, 5, txt_(it.item));
+      set(Q, r, 6, txt_(it.desc || it.name || ''));
       var put = function (c, x) { if (x !== undefined && x !== null && String(x).trim() !== '') set(Q, r, c, typeof x === 'number' ? x : txt_(x)); };
-      put(6, num(q.qty !== undefined && String(q.qty).trim() !== '' ? q.qty : it.qty));
-      put(7, q.uom || it.uom);
-      put(8, vat ? exVat_(q.price) : num(q.price));
-      add({ op: 'nf', s: Q, r: r, c: 8, f: curFmt_(curOfQ(q)) });
-      put(9, q.lt); put(10, num(q.moq)); put(11, q.mfg || it.qpl);
-      set(Q, r, 12, hwNeedText_(it));
-      put(13, it.remark === undefined ? RFQ.REMARK : it.remark);
+      if (ok) put(7, num(q.qty !== undefined && String(q.qty).trim() !== '' ? q.qty : it.qty));
+      put(8, q.uom || it.uom);
+      put(9, nobid ? 'NO BID' : vat ? exVat_(q.price) : num(q.price));
+      if (ok) add({ op: 'nf', s: Q, r: r, c: 9, f: curFmt_(curOfQ(q)) });
+      if (ok) { put(10, q.lt); put(11, num(q.moq)); }
+      put(12, q.mfg || it.qpl);
+      set(Q, r, 13, hwNeedText_(it));
+      put(14, it.remark === undefined ? RFQ.REMARK : it.remark);
       var note = [q.remark || '', q.alt ? '대체품 제안: ' + q.alt : '', vat ? 'VAT 포함 견적 ' + qtyText_(toNumber_(q.price)) + ' → VAT 제외 /1.1' : '',
-        xv && !noted[v] ? extraNote_({ costs: xv.costs, mov: xv.mov }) : ''].filter(function (t) { return String(t).trim(); }).join(' / ');   // Incoterms 는 구매요약 칸에
-      if (xv) noted[v] = 1;
-      put(14, note);
-      put(15, it.program);
-      set(Q, r, 16, txt_(it.fixed ? v : nameOf[v]));
-      if (sel) put(17, reasonOf(it, i));
-      set(Q, r, 18, curOfQ(q));
+        ok && xv && !noted[v] ? extraNote_({ costs: xv.costs, mov: xv.mov }) : ''].filter(function (t) { return String(t).trim(); }).join(' / ');   // Incoterms 는 구매요약 칸에
+      if (ok && xv) noted[v] = 1;
+      put(15, note);
+      put(16, it.program);
+      set(Q, r, 17, txt_(it.fixed ? v : nameOf[v]));
+      if (sel) put(18, reasonOf(it, i));
+      if (ok) set(Q, r, 19, curOfQ(q));
     });
     if (rows.length) groupEnds.push(qRow - 1);
   });
   var qLast = qRow - 1;
   if (qLast >= HW.Q_FIRST) {
-    add({ op: 'listRange', s: Q, r1: HW.Q_FIRST, r2: qLast, c: 17, ref: "'" + HW.DATA + "'!$D:$D" });
-    add({ op: 'cf', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST, formula: '=$B' + HW.Q_FIRST + '="Y"&$D' + HW.Q_FIRST, bg: '#ffff00' });   // 선정 줄 노랑 (시트에서 바꿔도 따라감)
+    add({ op: 'checkbox', s: Q, r1: HW.Q_FIRST, r2: qLast, c: 1 });
+    add({ op: 'listRange', s: Q, r1: HW.Q_FIRST, r2: qLast, c: 18, ref: "'" + HW.DATA + "'!$D:$D" });
+    // 선정(A 체크) 노란 줄 · 견적 없음 · NO BID · 회신 없음 회색 줄 (회색이 먼저) — 시트에서 체크를 바꿔도 따라감
+    add({ op: 'cf', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST, formula: '=$A' + HW.Q_FIRST + '=TRUE', bg: '#ffff00' });
+    add({ op: 'cf', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST, formula: '=OR($I' + HW.Q_FIRST + '="NO BID", $I' + HW.Q_FIRST + '="")', bg: '#d9d9d9', font: '#7f7f7f' });
     add({ op: 'border', s: Q, r1: HW.Q_FIRST, c1: 1, r2: qLast, c2: HW.Q_LAST });
     groupEnds.forEach(function (gr) { add({ op: 'bottom', s: Q, r: gr, c1: 1, c2: HW.Q_LAST, style: 'medium' }); });   // 자재 사이 경계 굵게
   }
@@ -2223,36 +2231,36 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
     set(D, r, 4, txt_(it.uom || ''));
     if (String(p.year == null ? '' : p.year).trim()) set(D, r, 5, num(p.year));
     if (String(p.price == null ? '' : p.price).trim()) { set(D, r, 7, num(p.price)); add({ op: 'nf', s: D, r: r, c: 7, f: curFmt_(String(p.cur || 'USD').toUpperCase()) }); }
-    set(D, r, 8, lk('$B:$P', 5));
+    set(D, r, 8, lk('$C:$Q', 5));
     set(D, r, 9, '=N' + r);
     set(D, r, 10, '=IF(AND(ISNUMBER(H' + r + '), ISNUMBER(I' + r + ')), H' + r + '*I' + r + ', "")');
-    set(D, r, 11, '=IFERROR(VLOOKUP($B' + r + ', ' + QR + '$D:$P, 12, FALSE)&"", ' + fStr_(it.program || '') + ')');
-    set(D, r, 12, lk('$B:$Q', 16));
-    set(D, r, 13, lk('$B:$P', 15));
-    set(D, r, 14, lk('$B:$P', 7));
-    set(D, r, 15, lk('$B:$P', 8));
-    set(D, r, 16, lk('$B:$L', 11, fStr_(hwNeedText_(it))));
+    set(D, r, 11, '=IFERROR(VLOOKUP($B' + r + ', ' + QR + '$E:$Q, 12, FALSE)&"", ' + fStr_(it.program || '') + ')');
+    set(D, r, 12, lk('$C:$R', 16));
+    set(D, r, 13, lk('$C:$Q', 15));
+    set(D, r, 14, lk('$C:$Q', 7));
+    set(D, r, 15, lk('$C:$Q', 8));
+    set(D, r, 16, lk('$C:$M', 11, fStr_(hwNeedText_(it))));
     var cur = pk ? curOfQ(pk.q) : usedCurs[0];
     [9, 10, 14].forEach(function (c2) { add({ op: 'nf', s: D, r: r, c: c2, f: curFmt_(cur) }); });
     vendors.forEach(function (v, j) {
       var c = HW.D_V0 + 3 * j, vk = '$B' + r + '&' + A(c) + '$3';
-      set(D, r, c, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$K, 8, FALSE), "No Bid")');
-      set(D, r, c + 1, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$K, 9, FALSE)&"", "")');
-      set(D, r, c + 2, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$A:$Q, 17, FALSE)&"", "")');
+      var up = 'VLOOKUP(' + vk + ', ' + QR + '$B:$L, 8, FALSE)';   // 견적이 빈 줄 · 줄이 없으면 No Bid
+      set(D, r, c, '=IFERROR(IF(' + up + '&""="", "No Bid", ' + up + '), "No Bid")');
+      set(D, r, c + 1, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$B:$L, 9, FALSE)&"", "")');
+      set(D, r, c + 2, '=IFERROR(VLOOKUP(' + vk + ', ' + QR + '$B:$R, 17, FALSE)&"", "")');
       var q = (it.quotes || {})[v];
       if (quoted(q)) add({ op: 'nf', s: D, r: r, c: c, f: curFmt_(curOfQ(q)) });
     });
-    set(D, r, CURC, lk('$B:$R', 17));
+    set(D, r, CURC, lk('$C:$S', 17));
     if (String(it.program || '').trim() === '') add({ op: 'bg', s: D, r: r, c: 11, color: TPL.FILL });
   });
   // 업체 추가 비용 (선택): 그 업체를 견적 종합에서 한 자재라도 선정했을 때만 금액 (시트에서 선정을 바꿔도 따라감)
-  var selRng = function (c) { return QR + '$' + c + '$' + HW.Q_FIRST + ':$' + c + '$' + Math.max(HW.Q_FIRST, qLast); };
   xlines.forEach(function (x, j) {
     var r = dRow(n + j), nm = nameOf[x.vendor], xn = x.names.join(' · ');
     add({ op: 'fmt', s: D, r: r, from: HW.P_DET_ROW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
     add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_CUR0 });
     set(D, r, 2, '추가 비용'); set(D, r, 3, txt_(xn)); set(D, r, 8, 1);
-    set(D, r, 9, '=IF(SUMPRODUCT((' + selRng('P') + '=' + fStr_(nm) + ')*(' + selRng('B') + '="Y"&' + selRng('D') + '))>0, ' + x.amount + ', 0)');
+    set(D, r, 9, '=IF(COUNTIFS(' + QR + '$A:$A, TRUE, ' + QR + '$Q:$Q, ' + fStr_(nm) + ')>0, ' + x.amount + ', 0)');   // 그 업체를 한 자재라도 체크(선정)했을 때
     set(D, r, 10, '=IF(AND(ISNUMBER(H' + r + '), ISNUMBER(I' + r + ')), H' + r + '*I' + r + ', "")');
     set(D, r, 12, '추가 비용'); set(D, r, 13, txt_(nm)); set(D, r, 14, '=I' + r); set(D, r, CURC, x.cur);
     [9, 10, 14].forEach(function (c2) { add({ op: 'nf', s: D, r: r, c: c2, f: curFmt_(x.cur) }); });
