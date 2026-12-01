@@ -1329,6 +1329,36 @@ function vendorSheet_() {
 }
 /** Spot 템플릿이 선정 결과 뒤 W Need-by · X UOM · Y Tax Code · Z SUPPLIER · AA SITE 가 있는 새 버전인지 */
 /** HW 템플릿이 견적 종합 R열 CUR · 구매내역서 CUR 열이 있는 버전인지 */
+/**
+ * 남은 자재로 다음 차수 견적요청서 (같은 소요제기 묶음 · 같은 견적요청서 파일 · 업체 · 메일 · 지금까지의 견적을 이어받음)
+ * restAt: 견적요청서 품목 번호들. 이미 다른 차수에서 진행 중인 자재는 빼고, 남는 것이 없으면 만들지 않음
+ */
+function createBranch_(found, restAt, quote) {
+  var rec = found.rec, all = recordSheet_().getDataRange().getValues().slice(1).map(rowToRecord_);
+  var taken = {};
+  all.filter(function (r) { return r.branchOf === rec.id && !r.replacedBy; }).forEach(function (r) { (r.items || []).forEach(function (it) { taken[itemKey_(it && it.item)] = 1; }); });
+  restAt = restAt.filter(function (a) { return !taken[itemKey_((rec.items[a] || {}).item)]; });
+  if (!restAt.length) return null;
+  var root = rec.branchOf ? (all.filter(function (r) { return r.id === rec.branchOf; })[0] || rec) : rec;
+  var no = Math.max(rec.branchNo || 1, 1) + 1, mapAt = {};
+  all.forEach(function (r) { if (r.branchOf && (r.branchOf === root.id || r.branchOf === rec.id) && r.branchNo >= no) no = r.branchNo + 1; });
+  restAt.forEach(function (a, k) { mapAt[a] = k; });
+  var q = quote || {}, bq = {};
+  ['vendors', 'noReply', 'valid', 'extra', 'exclude', 'rates', 'confirmer', 'tpl'].forEach(function (k) { if (q[k] !== undefined) bq[k] = q[k]; });
+  bq.name = String(q.name || rec.title.replace(/^\[KE\] RFQ \/\/ /, '') + ' 견적 구매내역서').replace(/\s*\(\d+차\)$/, '') + ' (' + no + '차)';
+  bq.items = (q.items || []).filter(function (l) { return mapAt[l.at] !== undefined; }).map(function (l) {
+    var o = {}; Object.keys(l).forEach(function (k) { o[k] = l[k]; }); o.at = mapAt[l.at]; return o;
+  });
+  bq.savedAt = new Date().toISOString();
+  var items = restAt.map(function (a) { return rec.items[a]; });
+  var added = addRecord_({ kind: '견적요청서', title: rec.title, url: rec.url, fileId: rec.fileId, status: no + '차 견적 (남은 자재)', group: rec.group || rec.id,
+    reqDates: rec.reqDates, template: rec.template, direct: rec.direct, items: items, due: rec.due });
+  updateRecord_(findRecord_(added.id, true), { draft: rec.draft || '', bcc: rec.bcc || '',
+    data: { vendors: rec.vendors || [], mails: rec.mails || [], quote: bq, branchOf: rec.id, branchNo: no, qfiles: rec.qfiles || {}, qfolder: rec.qfolder || '', quoteSheet: rec.quoteSheet || '' },
+    log: no + '차 견적 (남은 자재)', logDetail: ['자재 ' + items.map(function (it) { return it.item; }).join(', '), '나뉜 견적요청서 ' + rec.id] });
+  updateRecord_(found, { edit: function (cur) { cur.branches = (cur.branches || []).concat([added.id]); }, log: '남은 자재 ' + items.length + '개 → ' + no + '차 견적', logDetail: [added.id] });
+  return { id: added.id, no: no, count: items.length };
+}
 function hwTemplateCurrent_(ss) {
   var q = ss.getSheetByName(HW.QUOTE), d = ss.getSheetByName(HW.DETAIL);
   return !!q && String(q.getRange(2, 1).getValue()).trim() === '선정' && String(q.getRange(2, 19).getValue()).trim() === 'CUR' && !!d && String(d.getRange(3, HW.D_CUR0).getValue()).trim() === 'CUR';
@@ -1419,7 +1449,7 @@ function apiCreateRfqDraft_(payload) {
   if (!mails.length && rec.draft) mails.push({ no: 1, kind: '견적 요청', at: rec.created, vendors: rec.vendors || [], count: 0, due: rec.due });
   var first = mails[0];
   var revised = !remind && rfqRevisedPending_(rec);
-  var mail = rfqEmail_(rec.items, dueText_(due), signature_().html, remind ? { sentOn: first ? dueText_(first.at) : '' } : revised ? { revised: true, changes: (rec.rev && rec.rev.changes) || [] } : null);
+  var mail = rfqEmail_(rec.items, dueText_(due), signature_().html, remind ? { sentOn: first ? dueText_(first.at) : '', branch: !!rec.branchOf } : revised ? { revised: true, changes: (rec.rev && rec.rev.changes) || [] } : null);
   var subject = remind ? remindTitle_(rec.title, payload.due) : revised ? revisedTitle_(rec.title) : rec.title;
   var draft = GmailApp.createDraft('', subject, mail.text, { htmlBody: mail.html, bcc: bcc.join(','), attachments: [blob] });
   var names = uniq_((payload.vendors || []).map(function (v) { return String(v).trim(); }));
@@ -1463,6 +1493,7 @@ function rowToRecord_(r) {
     spotFile: extra && extra.spotFile || '', reqDates: extra && extra.reqDates || [], po: extra && extra.po || null, mails: extra && extra.mails || [],
     confirmMail: extra && extra.confirmMail || null, fx: extra && extra.fx || null, rev: extra && extra.rev || null, template: extra && extra.template || '', direct: !!(extra && extra.direct),
     qfiles: extra && extra.qfiles || {}, qfolder: extra && extra.qfolder || '', replacedBy: extra && extra.replacedBy || '',
+    branchOf: extra && extra.branchOf || '', branchNo: extra && extra.branchNo || 0, branches: extra && extra.branches || [],
     updated: r[11] instanceof Date ? r[11].toISOString() : String(r[11] || '')
   };
 }
@@ -2306,6 +2337,9 @@ function apiCreateSpotPurchase_(payload) {
   // 하나로 만들기로 붙여 둔 계약 품목이 있으면 앞에 넣음 (견적종합에 계약 업체로 미리 선정)
   items = (found.rec.fixed || []).map(fixedSpotItem_).concat(items);
   if (!items.length) throw new Error('구매내역서에 넣을 품목이 없습니다.');
+  // 이번에 넣지 않는 자재(견적요청서 품목 번호): 구매내역서를 만든 뒤 그 자재만 담은 다음 차수 견적요청서로 이어감
+  var restAt = uniq_((payload.restAt || []).map(Number)).filter(function (a) { return a >= 0 && a < (found.rec.items || []).length; });
+  if (restAt.length && !(payload.items || []).length) throw new Error('이번 구매내역서에 넣을 자재를 하나 이상 남겨 주세요.');
   if (hw) hwCheckLines_(items.filter(function (it) { return !it.fixed; }));   // 파일을 만들기 전에 (자재마다 한 줄)
   var vendors = uniq_((payload.vendors || []).map(function (v) { return String(v).trim(); }));
   var rates = {};
@@ -2344,7 +2378,8 @@ function apiCreateSpotPurchase_(payload) {
   if (payload.exclude) quote.exclude = payload.exclude;
   if (payload.extra) quote.extra = costs;
   quote.tpl = hw ? 'hw' : '';
-  quote.items = (payload.items || []).map(function (it, i) {   // 나눈 줄(at · part)을 지켜야 다시 열었을 때 견적이 다른 품목으로 밀리지 않음
+  if (payload.skipAt) quote.skipAt = payload.skipAt;
+  quote.items = (payload.quoteItems || payload.items || []).map(function (it, i) {   // 나눈 줄(at · part)을 지켜야 다시 열었을 때 견적이 다른 품목으로 밀리지 않음 (quoteItems = 뺀 자재까지 모든 줄)
     var o = {}, pv = prevItems[i] || {};
     Object.keys(it).forEach(function (k) { o[k] = it[k]; });
     if (o.at === undefined && pv.at !== undefined) o.at = pv.at;
@@ -2361,5 +2396,9 @@ function apiCreateSpotPurchase_(payload) {
       items: items.map(function (it) { return { item: it.item, qty: it.qty, needBy: fmtDate_(it.needBy), supplier: it.fixed ? it.fixed.vendor : selectedVendor_(it), deadline: (spotDeadline_(it) || {}).date || '' }; }) });
   });
   if (hadSpot && rec.id) warn += (warn ? '\n' : '') + replaceOldSpot_(found.rec.id, rec.id, ss.getUrl());   // 예전 기록(파일을 지운 것 포함)은 대체됨
-  return { url: ss.getUrl(), name: name, id: ss.getId(), recordId: rec.id, savedAt: savedAt, warn: warn.replace(/^\n+|\n+$/g, '') };
+  var branch = null;
+  if (restAt.length) warn += (warn ? '\n' : '') + afterEffect_('Spot 견적 구매내역서는 만들었지만 남은 자재의 다음 견적요청서는', function () {
+    branch = createBranch_(findRecord_(found.rec.id, true), restAt, quote);
+  });
+  return { url: ss.getUrl(), name: name, id: ss.getId(), recordId: rec.id, savedAt: savedAt, branch: branch, warn: warn.replace(/^\n+|\n+$/g, '') };
 }

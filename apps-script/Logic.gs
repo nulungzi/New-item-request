@@ -1531,7 +1531,8 @@ function rfqEmail_(items, due, signatureHtml, remind) {
   if (remind && remind.revised) dueLine = 'Please note that our RFQ has been revised (items or quantities have changed' + (remind.changes && remind.changes.length ? ' as shown below' : '') + '). ' + dueLine;
   else if (remind) dueLine = 'This is a kind reminder of our RFQ' + (remind.sentOn ? ' sent on ' + e(remind.sentOn) : '') + '. We have not received your quotation yet, ' +
     'and we would appreciate it if you could send it' + (due ? ' by ' + e(due) : ' as soon as possible') + '. ' +
-    'If you have already quoted some of the items, please send your quotation for the remaining items.';
+    (remind.branch ? 'The items listed below are still open — please quote only these items (the other items in the attached RFQ have been closed).'
+      : 'If you have already quoted some of the items, please send your quotation for the remaining items.');
   // 수정 메일: 바뀐 내용 표 (추가 · 삭제 · 수량/Need-by 변경)
   var KIND = { added: 'Added', removed: 'Removed', changed: 'Changed' };
   var ch = remind && remind.revised ? (remind.changes || []) : [];

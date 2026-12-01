@@ -1182,6 +1182,13 @@ kbd { font: 11px var(--font-data); border: 1px solid var(--line-strong); border-
 .q-pick.none { color: var(--warn-tone) } .q-pick.ok { color: var(--ok) } .q-pick.rev { color: var(--warn) }
 .q-flag { font: 600 var(--fs-xs)/20px var(--font-body); padding: 0 7px; border-radius: var(--r-pill); background: var(--warn-tone-soft); color: var(--warn-tone); white-space: nowrap }
 .q-flag.bad { background: var(--warn-soft); color: var(--warn) }
+.q-incl { display: inline-flex; gap: 5px; align-items: center; font-size: var(--fs-xs); font-weight: 600; color: var(--ink); padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface); cursor: pointer; white-space: nowrap }
+.q-item.skip { background: var(--surface-2); border-style: dashed }
+.q-item.skip .q-incl { color: var(--warn-tone); border-color: var(--warn-tone); background: var(--warn-tone-soft) }
+.q-item.skip .q-head > span:not(.q-incl), .q-item.skip .q-meta, .q-item.skip .scroll { opacity: .55 }
+.skip-sum b { color: var(--warn-tone) }
+.q-pick.skip { color: var(--warn-tone) }
+.po-chip.branch { background: var(--accent-soft); color: var(--accent) } .po-chip.branch-out { background: var(--surface-2); color: var(--muted) }
 .w-rev.need { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft) }
 .q-sticky { position: sticky; bottom: 0; z-index: 8; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px -20px -18px; padding: 10px 20px;
   border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 -8px 20px var(--shadow); border-radius: 0 0 var(--r) var(--r) }
@@ -2887,6 +2894,7 @@ function quoteFor(rec) {
     name: saved.name || rec.title.replace(/^\[KE\] RFQ \/\/ /, '') + ' 견적 구매내역서',
     confirmer: saved.confirmer || '',
     tpl: saved.tpl === 'hw' ? 'hw' : '',             // 구매내역서 양식: '' 기본 · 'hw' HW
+    skipAt: (saved.skipAt || []).reduce(function (o, a) { o[a] = true; return o; }, {}),   // 이번 구매내역서에 넣지 않는 자재 (견적요청서 품목 번호) → 다음 차수 견적으로
     items: lines
   };
   return c;
@@ -3028,7 +3036,7 @@ function vendorStatus(c, v) {
 }
 function quotePayload(c) {
   return {
-    vendors: c.vendors.slice(), noReply: c.noReply, valid: c.valid || {}, extra: c.extra || {}, exclude: c.exclude || {}, rates: c.rates, name: c.name, confirmer: c.confirmer, tpl: c.tpl || '',
+    vendors: c.vendors.slice(), noReply: c.noReply, valid: c.valid || {}, extra: c.extra || {}, exclude: c.exclude || {}, rates: c.rates, name: c.name, confirmer: c.confirmer, tpl: c.tpl || '', skipAt: Object.keys(c.skipAt || {}).filter(function (a) { return c.skipAt[a]; }).map(Number),
     items: c.items.map(function (x) {
       var quotes = {};
       c.vendors.forEach(function (v) {
@@ -3390,7 +3398,7 @@ function renderVendorTotals() {
       var k = vendorKrw(c, v, x, q);
       if (k === null) { miss = true; return; }
       all += k; nAll++;
-      if (q.sel) { sel += k; nSel++; selCur[q.cur] = (selCur[q.cur] || 0) + qNum(q.qty) * qNum(q.price) / ((extraOf(c, v) || {}).vat ? 1.1 : 1); }
+      if (q.sel && !(c.skipAt || {})[x.at]) { sel += k; nSel++; selCur[q.cur] = (selCur[q.cur] || 0) + qNum(q.qty) * qNum(q.price) / ((extraOf(c, v) || {}).vat ? 1.1 : 1); }
     });
     var e = extraOf(c, v), ex = 0, exMiss = false;
     ((e && e.costs) || []).forEach(function (k) { var a = qNum(k.amount), r = k.cur === 'KRW' ? 1 : qNum(c.rates[k.cur]); if (a > 0) { if (r) ex += a * r; else exMiss = true; } });
@@ -3789,7 +3797,7 @@ function openSummary(rec) {
   $('qCrumbTitle').textContent = rec.title;
   var qb = $('qCreate'); delete qb.dataset.again; twoStepReset(qb, 'Spot 견적 구매내역서 만들기');   // 앞에 연 견적요청서의 확인 상태가 남지 않게
   $('recPanel').hidden = true; $('quoteView').hidden = false;
-  $('qTitle').textContent = rec.title;
+  $('qTitle').textContent = rec.title + (rec.branchNo ? ' · ' + rec.branchNo + '차 (남은 자재)' : '');
   $('qName').value = c.name; $('qConfirmer').value = c.confirmer;
   $('qMsg').innerHTML = empty.length ? '<span class="err">아직 견적을 입력하지 않은 업체: ' + esc(empty.join(', ')) + ' — 회신이 없으면 입력 창에서 회신 없음을 체크하세요.</span>' : '';
   if (!state.schedHome) state.schedHome = { parent: $('schedSub').parentNode, next: $('schedSub').nextElementSibling };
@@ -3807,7 +3815,7 @@ function openSummary(rec) {
   $('quoteView').scrollIntoView();
   saveQuoteSilently(c).catch(function () {});
 }
-function closeSummary() {
+function closeSummary(noCard) {
   if (qs) { qs.name = $('qName').value; qs.confirmer = $('qConfirmer').value; saveQuoteSilently(qs).catch(function () {}); }
   $('quoteView').hidden = true; $('recPanel').hidden = false;
   if (state.schedHome) state.schedHome.parent.insertBefore($('schedSub'), $('schedAwayNote') || state.schedHome.next);
@@ -3820,7 +3828,7 @@ function closeSummary() {
   }
   if (qs) refreshVendorList(qs.rec);
   routePush('records');
-  if (qs) goCard(qs.rec.id);   // 연 카드로 돌아가 잠깐 테두리
+  if (qs && noCard !== true) goCard(qs.rec.id);   // 연 카드로 돌아가 잠깐 테두리
 }
 $('qBack').onclick = closeSummary;
 /* 구매내역서 양식 (기본 / HW): 견적 기록에 남겨 다음에 열어도 그대로 */
@@ -3960,12 +3968,13 @@ function renderQSum() {
     }).join('') + '</table></div>';
   if (!qs.fold) {   // 결정 모드: 품목이 4개 이상이면 이미 선정한 품목은 한 줄로 접고, 정할 품목만 펼침
     qs.fold = {};
-    qs.items.forEach(function (x, i) { qs.fold[i] = qs.items.length > 3 && qs.vendors.some(function (v) { return x.quotes[v] && x.quotes[v].sel; }); });
+    qs.items.forEach(function (x, i) { qs.fold[i] = !!qs.skipAt[x.at] || (qs.items.length > 3 && qs.vendors.some(function (v) { return x.quotes[v] && x.quotes[v].sel; })); });
   }
   $('qItems').innerHTML = qs.items.map(function (x, i) {
     var it = x.src;
-    return '<div class="q-item' + (qs.fold[i] ? ' fold' : '') + '" data-i="' + i + '">' +
-      '<div class="q-head"><button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span>' + esc(it.name || '') + '</span>' +
+    return '<div class="q-item' + (qs.fold[i] ? ' fold' : '') + (qs.skipAt[x.at] ? ' skip' : '') + '" data-i="' + i + '">' +
+      '<div class="q-head"><label class="q-incl" title="체크를 풀면 이번 구매내역서에서 빼고, 만들 때 남은 자재만 담은 다음 차수 견적요청서로 이어서 견적을 받습니다"><input type="checkbox" data-qskip="' + x.at + '"' + (qs.skipAt[x.at] ? '' : ' checked') + '> 이번에 넣기</label>' +
+        '<button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span>' + esc(it.name || '') + '</span>' +
         '<span data-pick></span><span class="q-flags" data-flags></span>' +
         (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(qs, x)) + '</span>' : '') +
         '<span class="muted">' + esc(it.desc || '') + '</span><span class="muted data">수량 ' + fmt(it.qty) + ' ' + esc(it.uom || '') + ' · Need-by ' + esc(needText(it)) + '</span></div>' +
@@ -4019,8 +4028,9 @@ function renderQSum() {
         if (x.best && x.best.v !== tr.dataset.v && !String(q.review || '').trim() && rv) { rv.placeholder = '최저가가 아닌 이유 (예: 납기 · 품질 · 승인 업체)'; rv.focus(); }
       };
     });
+    box.querySelector('[data-qskip]').onchange = function () { setSkip(x.at, !this.checked); };
     box.querySelector('.q-head').onclick = function (e) {
-      if (e.target.closest('a, input, select, textarea, button:not(.q-fold)')) return;
+      if (e.target.closest('a, input, select, textarea, label, button:not(.q-fold)')) return;
       qFold(+box.dataset.i);
     };
     box.querySelector('[data-clear]').onclick = function () {
@@ -4115,9 +4125,10 @@ function renderQDecision() {
   $('qItems').querySelectorAll('.q-item').forEach(function (box) {
     var i = +box.dataset.i, x = qs.items[i], st = qItemState(x, box), d = qDecOf(st);
     x._st = st;
+    if (qs.skipAt[x.at]) { st.skip = true; d = { all: true, need: false, rev: false, warn: false, done: false }; }
     Object.keys(cnt).forEach(function (k) { if (d[k]) { cnt[k]++; if (first[k] === undefined) first[k] = i; } });
-    if (st.sel) { nSel++; if (st.krw === null) miss++; else total += st.krw; }
-    box.querySelector('[data-pick]').innerHTML = st.sel ? '<span class="q-pick ' + (st.needRev ? 'rev' : 'ok') + '">선정 ' + esc(st.sel) + (st.needRev ? ' · 검토 문구 필요' : '') + '</span>' : '<span class="q-pick none">미선정</span>';
+    if (st.sel && !st.skip) { nSel++; if (st.krw === null) miss++; else total += st.krw; }
+    box.querySelector('[data-pick]').innerHTML = st.skip ? '<span class="q-pick skip">다음 차수로 (이번 구매내역서에서 뺌)</span>' : st.sel ? '<span class="q-pick ' + (st.needRev ? 'rev' : 'ok') + '">선정 ' + esc(st.sel) + (st.needRev ? ' · 검토 문구 필요' : '') + '</span>' : '<span class="q-pick none">미선정</span>';
     box.querySelector('[data-flags]').innerHTML = st.flags.map(function (g) { return '<span class="q-flag' + (g.bad ? ' bad' : '') + '">' + esc(g.t) + '</span>'; }).join(' ');
     box.classList.toggle('hide', !d[f]);
     box.querySelector('[data-qfold]').setAttribute('aria-expanded', !box.classList.contains('fold'));
@@ -4126,7 +4137,8 @@ function renderQDecision() {
     if (rv) rv.classList.toggle('need', st.needRev);
   });
   state.qFirst = first;
-  var n = qs.items.length, und = qs.items.filter(function (x) { return x._st && !x._st.sel && x.best; }).length;
+  var n = qs.items.filter(function (x) { return !qs.skipAt[x.at]; }).length, und = qs.items.filter(function (x) { return x._st && !x._st.sel && !x._st.skip && x.best; }).length;
+  var nSkipAt = Object.keys(qs.skipAt).filter(function (a) { return qs.skipAt[a]; }).length, noQ = noQuoteItems().filter(function (a) { return !qs.skipAt[a]; });
   $('qDecBar').innerHTML = Q_DEC.map(function (k) {
     return '<button type="button" class="q-chip' + (k[0] === 'rev' && cnt.rev ? ' warn' : k[0] === 'warn' && cnt.warn ? ' bad' : '') + '" data-qdec="' + k[0] + '" aria-pressed="' + (f === k[0]) + '">' + k[1] + ' <b>' + cnt[k[0]] + '</b></button>';
   }).join('') + '<span class="q-keys"><kbd>J</kbd>/<kbd>K</kbd> 품목 이동 · <kbd>1</kbd>–<kbd>9</kbd> 업체 선정 · <kbd>L</kbd> 최저가 · <kbd>Enter</kbd> 펼치기</span>';
@@ -4137,12 +4149,39 @@ function renderQDecision() {
     (cnt.need ? '<button type="button" class="issue" data-qjump="need">결정 필요 ' + cnt.need + '</button>' : '') +
     (cnt.rev ? '<button type="button" class="issue" data-qjump="rev">검토 문구 ' + cnt.rev + '</button>' : '') +
     (cnt.warn ? '<button type="button" class="issue bad" data-qjump="warn">경고 ' + cnt.warn + '</button>' : '') +
+    (nSkipAt ? '<span class="sum skip-sum" title="만들 때 이 자재들만 담은 다음 차수 견적요청서가 생겨 재요청 · 견적 입력 · 종합을 이어서 합니다">다음 차수로 <b>' + nSkipAt + '자재</b> <button type="button" class="link-btn" id="qSkipNone">모두 넣기</button></span>' : '') +
+    (noQ.length ? '<button type="button" class="btn-ghost" id="qSkipNoQ" title="견적을 한 곳도 받지 못한 자재를 이번 구매내역서에서 빼고 다음 차수 견적으로">견적 없는 자재 빼기 (' + noQ.length + ')</button>' : '') +
     '<span class="sp"></span>' +
     (und ? '<button type="button" class="btn-ghost" id="qPickLow" title="아직 선정하지 않은 품목만 원화 기준 최저가 업체로 · 되돌릴 수 있음">미선정 ' + und + '품목 최저가로 선정</button>' : '') +
     '<button type="button" class="btn" id="qGoCreate">만들기로 ' + ic('down') + '</button>';
   $('qSticky').querySelectorAll('[data-qjump]').forEach(function (b) { b.onclick = function () { qGo(state.qFirst[b.dataset.qjump], true); }; });
   if ($('qPickLow')) $('qPickLow').onclick = pickLowest;
+  if ($('qSkipNoQ')) $('qSkipNoQ').onclick = function () { var b4 = Object.assign({}, qs.skipAt); noQuoteItems().forEach(function (a) { qs.skipAt[a] = true; }); skipChanged(b4); };
+  if ($('qSkipNone')) $('qSkipNone').onclick = function () { var b4 = Object.assign({}, qs.skipAt); qs.skipAt = {}; skipChanged(b4); };
   $('qGoCreate').onclick = function () { $('qCreate').scrollIntoView({ block: 'center', behavior: REDUCE ? 'auto' : 'smooth' }); $('qCreate').focus({ preventScroll: true }); };
+}
+/* 이번 구매내역서에 넣을 자재: 체크를 풀면 다음 차수 견적요청서로 (같은 자재의 나눈 줄은 같이) */
+function noQuoteItems() {   // 견적을 한 곳도 받지 못한 자재 (견적요청서 품목 번호)
+  var ats = [];
+  qs.items.forEach(function (x) { if (ats.indexOf(x.at) < 0) ats.push(x.at); });
+  return ats.filter(function (a) { return !qs.items.some(function (x) { return x.at === a && qs.vendors.some(function (v) { return !qs.noReply[v] && qFilled(x.quotes[v]) && !/^no\s*bid$/i.test(String(x.quotes[v].price).trim()); }); }); });
+}
+function setSkip(at, on) { var b4 = Object.assign({}, qs.skipAt); if (on) qs.skipAt[at] = true; else delete qs.skipAt[at]; skipChanged(b4, true); }
+function skipChanged(before, quiet) {
+  $('qItems').querySelectorAll('.q-item').forEach(function (box) {
+    var i = +box.dataset.i, x = qs.items[i], on = !!qs.skipAt[x.at], was = !!(before || {})[x.at];
+    box.classList.toggle('skip', on); var k = box.querySelector('[data-qskip]'); if (k) k.checked = !on;
+    if (on !== was) qFold(i, !on);   // 뺀 자재는 접고, 다시 넣으면 펼침
+  });
+  if (Object.keys(qs.skipAt).length && !qs.items.some(function (x) { return !qs.skipAt[x.at]; }) && !(qs.rec.fixed || []).length) {
+    qs.skipAt = before; skipChanged(before, true);
+    toast('<b>모든 자재를 뺄 수는 없습니다</b><span class="muted">이번 구매내역서에 넣을 자재를 하나 이상 남겨 주세요</span>', 'err', false); return;
+  }
+  renderQDecision();
+  saveQuoteSilently(qs).catch(function () {});
+  var n = Object.keys(qs.skipAt).filter(function (a) { return qs.skipAt[a]; }).length;
+  if (!quiet) toast('<b>' + (n ? '다음 차수로 ' + n + '자재' : '모든 자재를 넣습니다') + '</b><span class="muted">' + (n ? '만들 때 남은 자재만 담은 견적요청서가 같은 소요제기 묶음에 생깁니다' : '') + '</span>', '', false,
+    [{ label: '되돌리기', icon: 'undo', fn: function () { qs.skipAt = before; skipChanged(before, true); } }]);
 }
 function unfoldMatching() {
   var f = state.qDec;
@@ -4250,20 +4289,23 @@ $('qCreate').onclick = function () {
   if (!p.vendors.length) { $('qMsg').innerHTML = '<span class="err">메일 초안에서 고른 업체가 없습니다.</span>'; return; }
   var ex = qs.exclude || {}, inV = p.vendors.filter(function (v) { return !ex[v]; });
   if (!inV.length) { $('qMsg').innerHTML = '<span class="err">구매내역서에 넣을 업체를 한 곳 이상 체크해 주세요 (아래 \'구매내역서에 넣을 업체\').</span>'; $('qIncl').scrollIntoView({ block: 'center' }); return; }
+  var inItems = qs.items.filter(function (x) { return !qs.skipAt[x.at]; }), restAt = Object.keys(qs.skipAt).filter(function (a) { return qs.skipAt[a]; }).map(Number);
+  if (!inItems.length && !(qs.rec.fixed || []).length) { $('qMsg').innerHTML = '<span class="err">이번 구매내역서에 넣을 자재를 하나 이상 체크해 주세요 (자재마다 \'이번에 넣기\').</span>'; return; }
   var exSel = [];
-  qs.items.forEach(function (x) { p.vendors.forEach(function (v) { if (ex[v] && x.quotes[v] && x.quotes[v].sel) exSel.push(x.src.item + '(' + v + ')'); }); });
+  inItems.forEach(function (x) { p.vendors.forEach(function (v) { if (ex[v] && x.quotes[v] && x.quotes[v].sel) exSel.push(x.src.item + '(' + v + ')'); }); });
   if (exSel.length) { $('qMsg').innerHTML = '<span class="err">선정한 업체를 구매내역서에서 뺄 수 없습니다: ' + esc(exSel.join(', ')) + ' — 선정을 바꾸거나 그 업체를 다시 넣어 주세요.</span>'; return; }
-  if (qs.tpl === 'hw' && hwBlockers(qs).length) { renderTplNote(); $('qMsg').innerHTML = '<span class="err">HW 양식은 자재마다 한 줄입니다: ' + esc(hwBlockers(qs).join(', ')) + ' — 나눈 줄을 합치거나 기본 양식으로 만드세요.</span>'; $('qTplBox').scrollIntoView({ block: 'center' }); return; }
+  if (qs.tpl === 'hw' && hwBlockers({ items: inItems }).length) { renderTplNote(); $('qMsg').innerHTML = '<span class="err">HW 양식은 자재마다 한 줄입니다: ' + esc(hwBlockers(qs).join(', ')) + ' — 나눈 줄을 합치거나 기본 양식으로 만드세요.</span>'; $('qTplBox').scrollIntoView({ block: 'center' }); return; }
   var noRev = [], empty = [];
-  qs.items.forEach(function (x) {
+  inItems.forEach(function (x) {
     var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
     if (sel && !String(x.quotes[sel].review || '').trim()) noRev.push(x.src.item + '(' + sel + ')');
   });
-  qs.vendors.forEach(function (v) { if (!ex[v] && !qs.noReply[v] && !qs.items.some(function (x) { return qFilled(x.quotes[v]); })) empty.push(v); });
+  qs.vendors.forEach(function (v) { if (!ex[v] && !qs.noReply[v] && !inItems.some(function (x) { return qFilled(x.quotes[v]); })) empty.push(v); });
   if (noRev.length) { $('qMsg').innerHTML = '<span class="err">선정한 업체의 검토 문구를 적어 주세요: ' + esc(noRev.join(', ')) + '</span>'; return; }
   // 선정한 업체 중 견적 유효기간이 지난 곳
-  var expired = qs.vendors.filter(function (v) { return validState(qs, v).cls === 'old' && qs.items.some(function (x) { return x.quotes[v] && x.quotes[v].sel; }); });
+  var expired = qs.vendors.filter(function (v) { return validState(qs, v).cls === 'old' && inItems.some(function (x) { return x.quotes[v] && x.quotes[v].sel; }); });
   var warns = [];
+  if (restAt.length) warns.push('<b>이번에 넣지 않는 자재 ' + restAt.length + '개</b> (' + esc(restAt.map(function (a) { return (qs.rec.items[a] || {}).item; }).join(', ')) + ')는 구매내역서에 들어가지 않고, 그 자재만 담은 <b>다음 차수 견적요청서</b>가 같은 소요제기 묶음에 생깁니다 (업체 · 메일 · 지금까지의 견적을 이어받음).');
   if (empty.length) warns.push('견적을 입력하지 않은 업체: ' + esc(empty.join(', ')) + ' — 회신이 없으면 회신 없음을 체크하세요.');
   if (expired.length) warns.push('선정한 업체의 견적 유효기간이 지났습니다: ' + expired.map(function (v) { return esc(v) + ' (' + esc(qs.valid[v]) + ')'; }).join(', ') + ' — 업체에 유효기간 연장·재견적을 확인하세요.');
   if (warns.length && !b.dataset.ok && !b.dataset.again) {   // '하나 더 만들기' 는 이미 확인한 뒤라 다시 묻지 않음
@@ -4273,10 +4315,11 @@ $('qCreate').onclick = function () {
   }
   twoStepReset(b);
   var items = qs.items.map(function (x, i) {
+    if (qs.skipAt[x.at]) return null;
     var it = x.src;
     return { item: it.item, name: it.name, desc: it.desc, material: it.material || '', qpl: it.qpl, uom: it.uom, remark: it.remark, qty: it.qty, needBy: it.needBy, parts: it.parts, taxCode: it.taxCode || '',
       program: x.program, prev: x.prev, quotes: p.items[i].quotes, at: x.at, part: x.part, sk: x.sk, sq: x.sq };
-  });
+  }).filter(Boolean);
   var again = !!b.dataset.again; delete b.dataset.again;
   pickFolder('Spot 견적 구매내역서').then(function (folder) {
     if (!folder) return;
@@ -4284,10 +4327,13 @@ $('qCreate').onclick = function () {
     // 저장 중인 견적이 있으면 끝난 뒤에 (그 저장 시각을 base 로 보내 다른 창 저장과 섞이지 않게)
     return (qs.saving || Promise.resolve()).catch(function () {}).then(function () {
       return call('apiCreateSpotPurchase', { recordId: qs.rec.id, baseDate: $('base').value, rates: qs.rates, folder: folder.id, name: p.name, confirmer: p.confirmer,
-        schedule: schedPayload(), vendors: inV, allVendors: p.vendors, exclude: ex, items: items, base: qs.savedAt || '', again: again, extra: p.extra, tpl: qs.tpl || '' });
+        schedule: schedPayload(), vendors: inV, allVendors: p.vendors, exclude: ex, items: items, base: qs.savedAt || '', again: again, extra: p.extra, tpl: qs.tpl || '', restAt: restAt, skipAt: p.skipAt, quoteItems: p.items });
     }).then(function (d) {
       qs.rec.quote = p; qs.savedAt = d.savedAt || qs.savedAt;
-      $('qMsg').innerHTML = '<span class="ok-msg">' + (qs.tpl === 'hw' ? 'HW 양식 ' : '') + 'Spot 견적 구매내역서를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a></span>';
+      $('qMsg').innerHTML = '<span class="ok-msg">' + (qs.tpl === 'hw' ? 'HW 양식 ' : '') + 'Spot 견적 구매내역서를 ' + esc(folder.name) + '에 만들었습니다 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name) + ' 열기 ' + ic('ext') + '</a>' +
+        (d.branch ? '<br>남은 자재 ' + d.branch.count + '개는 <b>' + d.branch.no + '차 견적요청서</b>로 이어집니다 — 진행 중 카드에서 재요청 메일 · 견적 입력 · 종합' : '') + '</span>';
+      if (d.branch) toast('<b>' + d.branch.no + '차 견적요청서를 만들었습니다</b><span class="muted">남은 자재 ' + d.branch.count + '개 · 같은 소요제기 묶음 · 업체 · 메일 · 지금까지의 견적을 이어받음</span>', '', true,
+        [{ label: d.branch.no + '차 카드로', fn: function () { closeSummary(true); loadRecords().then(function () { goCard(d.branch.id); }); } }]);
       loadRecords();
     });
   }).catch(function (e) {
@@ -4573,6 +4619,8 @@ function recCard(r, child) {
     '<div class="rec-meta"><span>' + esc(r.created) + '</span><span>상태: <b>' + esc(r.status) + '</b></span><span>품목 ' + (r.items || []).length + '개</span>' +
       (rfq && (r.fixed || []).length ? '<span>+ 계약 ' + r.fixed.length + '개 같이</span>' : '') +
       (rfq && (r.vendors || []).length ? progWrap(r) : '') + poMeta(r) + fxMeta(r) +
+      (r.branchNo ? '<span class="po-chip branch" title="앞 차수에서 구매내역서를 만들 때 빠진 자재만 이어서 견적을 받는 견적요청서">' + r.branchNo + '차 · 남은 자재 ' + (r.items || []).length + '개</span>' : '') +
+      ((r.branches || []).length ? '<span class="po-chip branch-out" title="이 견적요청서에서 빠진 자재는 다음 차수 견적요청서에서 진행">남은 자재 → 다음 차수 ' + r.branches.length + '건</span>' : '') +
       (r.replacedBy ? '<span class="po-chip replaced" title="같은 견적요청서로 다시 만든 파일로 대체됨 · 발주 마감 알림 · 구매 이력에서 빠짐">대체됨' + (r.replacedUrl ? ' · <a href="' + esc(r.replacedUrl) + '" target="_blank" rel="noopener">새 파일 ' + ic('ext') + '</a>' : '') + '</span>' : '') + alertChips(r) + cfMeta(r) + revMeta(r) + '</div>' +
     (rfq ? mailLine(r) : '');
   return '<div class="rec' + (rfq ? ' rfq' : '') + (open ? ' open' : '') + (child ? ' child' : '') + '" data-id="' + esc(r.id) + '">' +
@@ -5405,6 +5453,7 @@ var GUIDES = [
       { id: 'q19', img: 'qdec', t: '결정 모드: 정할 품목만 보기', d: '품목이 4개 이상이면 이미 선정한 품목은 한 줄로 접힙니다 (머리를 누르면 펼침). 결정 필요 · 검토 문구 필요 · 경고 · 결정 끝 칩을 누르면 그 품목만 보입니다. 최저가가 아닌 업체를 고르면 검토 문구 칸으로 바로 갑니다.' },
       { id: 'q20', img: 'qsticky', t: '아래 막대 · 최저가로 한 번에', d: '화면 아래에 선정 n/전체 · 선정 합계(원화, VAT 제외)와 남은 일이 붙어 있습니다. 결정 필요 · 검토 문구 · 경고를 누르면 그 품목으로 가고, 미선정 품목 최저가로 선정은 아직 안 고른 품목만 최저가 업체로 고릅니다 (알림의 되돌리기로 취소).' },
       { id: 'q21', img: 'qtable', t: '키보드로 빠르게', d: '견적 입력 창: Enter · ↓ 아래 줄 같은 칸, Ctrl+D 위 줄 값, 단가에 n = NO BID, Alt+N 그 줄 NO BID, Alt+→ 다음 업체. 단가 칸 아래에 읽은 값이 바로 보이고, 붙여넣은 뒤에는 되돌리기가 뜹니다. 고치면 3초 뒤 저절로 저장 (창 위 저장됨 · 시각). 견적 종합: J/K 품목 이동 · 1–9 업체 선정 · L 최저가 · Enter 펼치기.' },
+      { id: 'q24', img: 'qnb', t: '일부 자재만 먼저 (남은 자재는 2차 견적)', d: '견적이 안 온 자재가 있으면 자재 머리의 이번에 넣기 체크를 풀거나 아래 막대의 견적 없는 자재 빼기를 누릅니다. 구매내역서는 넣은 자재로만 만들고, 뺀 자재만 담은 2차 견적요청서가 같은 소요제기 묶음에 생겨 업체 · 메일 · 지금까지의 견적을 이어받습니다. 2차 카드에서 재요청 메일(남은 자재만 본문에) · 견적 입력 · 종합을 이어서 하고, 또 일부만 만들면 3차가 생깁니다.' },
       { id: 'q23', img: 'pq', t: '견적 표 붙여넣기 (여러 업체 한 번에)', d: '업체 목록 · 견적 입력 창 · 견적 종합의 견적 표 붙여넣기에 업체 견적서나 엑셀 표를 머리글째 붙여넣으면 머리글 이름(Part Number · U/P · Currency · Lead Time · MOQ · Supplier …)으로 칸을 맞추고 P/N 으로 자재를 찾아 넣습니다. Supplier 열이 있으면 여러 업체를 한 번에, 이름이 다른 업체는 골라서 맞춥니다. 미리 보고 넣고, 알림의 되돌리기로 취소합니다.' },
       { id: 'q22', img: 'qtpl', t: 'HW 양식 (하드웨어 · 표준부품)', d: '견적 종합 아래 구매내역서 양식에서 HW 양식을 고르면 구매요약(업체별 · Incoterms) · 구매내역서 · 견적 종합(A열 체크로 선정, 넣기로 한 업체는 회신 없음도 회색 줄) · 구매일정계획 · 사업부담당확인으로 만듭니다. 자재마다 한 줄이라 Need-by별 · 업체별 수량으로 나눈 줄은 합친 뒤 만듭니다. Incoterms · 국가는 견적 입력 창 추가 비용 · 조건에서 적습니다.' },
       { id: 'q5', img: 'qbest', t: '자재별 최저가 · 단가 경고', d: '맨 위 표에 자재마다 최저가 업체와 2위와의 차이가 나오고, 최저가가 아닌 업체를 선정하면 빨간 글씨로 알려 줍니다. 직전 구매(같은 통화)보다 30% 넘게 다른 단가 옆에는 +n% 가 붙고, L/T 아래에는 그 업체로 맞출 수 있는 발주 마감일이 나옵니다.' }] },

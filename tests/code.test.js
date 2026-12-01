@@ -970,3 +970,55 @@ test('드라이브에서 견적서 가져오기: 복사(기본) · 링크만 · 
   assert.strictEqual(ctx.parseFileId_('https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWx/edit'), '1AbCdEfGhIjKlMnOpQrStUvWx');
   assert.strictEqual(ctx.quoteFolder_('root', {}).name, 'ROOT');                  // 내 드라이브 맨 위
 });
+
+test('일부 자재만 Spot 견적 구매내역서 → 남은 자재는 다음 차수 견적요청서 (업체 · 메일 · 견적 이어받음)', () => {
+  const J = x => JSON.parse(JSON.stringify(x));
+  const db = fakeBook({});
+  const book = (name) => ({ getUrl: () => 'URL-' + name, getId: () => 'ID-' + name, getName: () => name, deleteSheet: () => {}, setActiveSheet: () => {},
+    getSheetByName: () => { let at = ''; const rec = new Proxy({}, { get: (t, k) => k === 'getMaxColumns' ? () => 200 : (...a) => { if (k === 'getRange') at = a[0] + ',' + a[1]; return k === 'getValue' ? ({ '9,23': 'Need-by', '9,24': '수량', '9,26': 'Tax Code', '3,39': 'Need-by 구분' })[at] || '' : rec; } }); return rec; } });
+  const ctx = inContext({
+    console: { warn: () => {}, log: () => {} },
+    SpreadsheetApp: { getActive: () => db, openById: id => book(id), CopyPasteType: { PASTE_FORMAT: 'F' }, BorderStyle: { SOLID: 'S', SOLID_MEDIUM: 'M' },
+      newDataValidation: () => { const b = new Proxy({}, { get: (t, k) => () => (k === 'build' ? {} : b) }); return b; },
+      newConditionalFormatRule: () => { const b = new Proxy({}, { get: (t, k) => () => (k === 'build' ? {} : b) }); return b; } },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => ({ TEMPLATE_ID: 'tpl', SPOT_TEMPLATE_ID: 'spot', RFQ_TEMPLATE_ID: 'rfq' })[k] || null }) },
+    DriveApp: { getFileById: id => ({ makeCopy: n => ({ getId: () => n }), isTrashed: () => false, setName: () => {} }) },
+    LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+    Session: { getActiveUser: () => ({ getEmail: () => 'me@ke.com' }), getEffectiveUser: () => ({ getEmail: () => 'me@ke.com' }) },
+    Utilities: { formatDate: () => '261201-120000' },
+  });
+  db.insertSheet('자재정보').rows.push(['Item', '계약 구분', '업체명', '단가', 'CUR', '계약시작', '계약종료']);
+  db.insertSheet('환율');
+  const rfq = ctx.apiCreateRfq({ baseDate: '2026-12-01', title: '[KE] RFQ // 261201 HW Spot (due 12/10)', due: '2026-12-10', group: 'G9',
+    items: ['P1', 'P2', 'P3'].map(p => ({ item: p, registered: false, name: p, uom: 'EA', qty: 5, needBy: '2027-03-01' })) });
+  ctx.updateRecord_(ctx.findRecord_(rfq.recordId, true), { draft: 'D1', data: { vendors: ['A', 'B'], mails: [{ no: 1, kind: '견적 요청', at: '2026-12-01 09:00', vendors: ['A', 'B'] }] } });
+  const lines = [
+    { at: 0, quotes: { A: { sel: true, review: '최저가', price: 1, cur: 'USD' } } },
+    { at: 1, quotes: { B: { sel: true, review: '최저가', price: 2, cur: 'USD' } } },
+    { at: 2, quotes: { A: { price: '', remark: '검토 중' } } }];
+  ctx.apiSaveQuotes(rfq.recordId, { vendors: ['A', 'B'], noReply: { B: false }, items: lines });
+  const base = ctx.findRecord_(rfq.recordId, true).rec.quote.savedAt;
+  const sheetItems = lines.slice(0, 2).map((l, i) => ({ item: 'P' + (i + 1), uom: 'EA', qty: 5, needBy: '2027-03-01', quotes: l.quotes, at: l.at }));
+  const sp = ctx.apiCreateSpotPurchase({ recordId: rfq.recordId, baseDate: '2026-12-01', rates: { USD: 1400 }, vendors: ['A', 'B'], base,
+    items: sheetItems, quoteItems: lines, restAt: [2], skipAt: [2], name: '1차 파일' });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(sp.branch)), { id: sp.branch.id, no: 2, count: 1 });
+  const recs = ctx.apiMyRecords().records;
+  const br = recs.find(r => r.id === sp.branch.id), orig = recs.find(r => r.id === rfq.recordId), spot = recs.find(r => r.id === sp.recordId);
+  assert.deepStrictEqual([br.kind, br.branchOf, br.branchNo, br.group, br.title, br.draft], ['견적요청서', rfq.recordId, 2, 'G9', orig.title, 'D1']);
+  assert.deepStrictEqual(J(br.items.map(x => x.item)), ['P3']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify([br.vendors, br.mails.length, br.quote.items.length, br.quote.items[0].at, br.quote.items[0].quotes.A.remark, br.quote.name])),
+    [['A', 'B'], 1, 1, 0, '검토 중', '261201 HW Spot (due 12/10) 견적 구매내역서 (2차)']);
+  assert.deepStrictEqual(J(orig.branches), [sp.branch.id]);
+  assert.deepStrictEqual(J(spot.items.map(x => x.item)), ['P1', 'P2']);   // 구매내역서 기록에는 넣은 자재만
+  assert.strictEqual(orig.quote.items.length, 3);                       // 원래 견적요청서 견적은 모든 줄 그대로
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(orig.quote.skipAt)), [2]);
+  // 같은 견적요청서로 하나 더 만들어도 이미 다음 차수에서 진행 중인 자재는 새 차수를 만들지 않음
+  const sp2 = ctx.apiCreateSpotPurchase({ recordId: rfq.recordId, baseDate: '2026-12-01', rates: { USD: 1400 }, vendors: ['A', 'B'], again: true,
+    base: ctx.findRecord_(rfq.recordId, true).rec.quote.savedAt, items: sheetItems, quoteItems: lines, restAt: [2] });
+  assert.strictEqual(sp2.branch, null);
+  assert.strictEqual(ctx.apiMyRecords().records.filter(r => r.branchOf === rfq.recordId).length, 1);
+  // 2차에서 또 일부만 → 3차
+  const brQ = ctx.findRecord_(br.id, true).rec;
+  assert.strictEqual(brQ.items.length, 1);
+  assert.throws(() => ctx.apiCreateSpotPurchase({ recordId: br.id, baseDate: '2026-12-01', rates: { USD: 1400 }, vendors: ['A'], items: [], restAt: [0] }), /품목|자재/);
+});
