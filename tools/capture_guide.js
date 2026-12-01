@@ -193,7 +193,7 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await pg.click('#recArchive'); await pg.waitForTimeout(300);
   await shot('alerts', '#recPanel', { a2: '.al-chip', a3: '#dgToggle', m1: '[data-cf="R3"]' }, { top: '#recPanel .rec-tools', maxH: 760 });
   // 사이트 점검
-  await tap('#btnCheck');   // 오른쪽 위 ⋯ 메뉴 안 await pg.waitForTimeout(400);
+  await tap('#btnCheck'); await pg.waitForTimeout(400);   // 오른쪽 위 ⋯ 메뉴 안
   await shot('check', '#ckModal .modal-box', { c9: '#ckSum' });
   await pg.click('#ckClose');
   // 사업부 확인 메일
