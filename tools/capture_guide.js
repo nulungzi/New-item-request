@@ -146,11 +146,12 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   });
   await shot('req', '#step1 .panel', { n1: '#btnClassify', n2: '#btnInputSheet' });
   // 2. 판정 결과
-  await pg.evaluate(() => call('apiClassify').then(d => { state.results = d.results; prepResults(state.results); $('step1').classList.add('done'); render(); }));
+  await pg.evaluate(() => call('apiClassify').then(d => { state.results = d.results; prepResults(state.results); $('step1').classList.add('done'); render(); wzGo('step2'); }));
   await pg.waitForTimeout(300);
   await shot('result', '#step2 .panel', { n3: '#tbl [data-pick="3"]', n4: '#modeBox', n5: '#confirmBox', a1: '#tbl .po-dl' });
   await pg.check('#pickOk');
-  // 3. 구매내역서
+  // 3. 구매내역서 (새 소요제기는 한 화면에 한 단계)
+  await pg.evaluate(() => wzGo('purchaseCard')); await pg.waitForTimeout(100);
   await pg.evaluate(() => { const f = document.getElementById('flowBar'); if (f) f.style.visibility = 'hidden'; });
   await shot('ptabs', '#purchaseCard .panel', { p1: '.doc-tab[data-doc="spot"]', p7: '#rates .rate-src' }, { bottom: '#remarks' });
   await pg.evaluate(() => { const f = document.getElementById('flowBar'); if (f) f.style.visibility = ''; });
@@ -163,6 +164,7 @@ const vendorsResp = () => { const info = L.vendorInfo_(VSHEET); return { vendors
   await shot('making', '#mk .mk-box', { p5: '#mkHide' });
   await pg.evaluate(() => makingEnd(mkCur));
   // 4. 견적요청서
+  await pg.evaluate(() => wzGo('spotCard')); await pg.waitForTimeout(100);
   const names = ['88TB0110', 'A88TB0092-6', 'A5000V 2MIL'];
   const inputs = await pg.$$('#spotTbl input[data-f="name"]'); for (let i = 0; i < inputs.length; i++) await inputs[i].fill(names[i] || 'ITEM');
   await pg.fill('#rfqBiz', 'Boeing'); await pg.fill('#rfqKind', 'Process'); await pg.fill('#rfqDue', '2026-11-20'); await pg.dispatchEvent('#rfqDue', 'change');
