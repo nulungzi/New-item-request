@@ -1314,6 +1314,48 @@ a.btn-ghost { border-radius: var(--r-sm) }
 
 .req-head { letter-spacing: 0 }
 .req-mark { font-style: normal; color: var(--warn) }
+
+/* ===== 정렬 · 한 줄 점검 (자동 점검으로 찾은 것) ===== */
+/* 링크 버튼(파일 열기 등)도 다른 버튼처럼 글자를 세로 · 가로 가운데로 (예전 inline-block 규칙이 이겨 글자가 위에 붙었음) */
+a.btn, a.btn-ghost { display: inline-flex; align-items: center; justify-content: center }
+/* 칩 · 배지 · 짧은 표시는 한 줄로 (좁으면 칩째 다음 줄로, 그래도 넘치면 … ) */
+.chip, .al-chip, .po-chip, .mail-chip, .cf-sent, .qprog, .rev-chip, .vtag, .dday, .q-flag, .q-pick, .best-tag, .v-st, .today-chip, .tag, .lt-dl, .jump,
+.dm-hint, .side-count, .side-alert, .q-chip, .q-incl, .vd-save, .issue, .fx-meta, .ih-link, .tally {
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+.qprog, .today-chip, .al-chip, .po-chip, .cf-sent, .rev-chip, .mail-chip, .q-chip, .issue { display: inline-flex; align-items: center }
+/* 칩 안 숫자: 글꼴이 다르면(고정폭) 글자 높이가 달라 처져 보임 → 같은 본문 글꼴 + 자리 맞춤 숫자, 세로 가운데 */
+.today-chip { align-items: center; line-height: 1.2 }
+.today-chip b, .q-chip b, .side-count, .tally b, .sum-chip b { font-family: var(--font-body); font-variant-numeric: tabular-nums; line-height: inherit }
+.btn, .btn-ghost { line-height: 1.2 }
+/* 간단히 보기 · 중간 폭: 버튼은 제목 아래 줄로 (제목이 세 줄로 접히지 않게) */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .rec-list.compact .rec { grid-template-columns: minmax(0, 1fr) auto }
+  .rec-list.compact .rec-actions { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start }
+}
+/* 간단히 보기(기본)에서도 좁은 화면이면 카드를 한 줄로 쌓음 (간단히 보기 3열 규칙이 휴대폰 규칙보다 우선했음) */
+@media (max-width: 760px) {
+  .rec-list.compact .rec, .rec { grid-template-columns: minmax(0, 1fr) }
+  .rec-list.compact .rec-meta { display: flex; margin-left: 0 }
+  .rec-actions, .rec-list.compact .rec-actions { grid-row: auto; grid-column: 1; justify-content: flex-start }
+  .rec-list.compact .rec > .trk, .rec > .trk { grid-row: auto; grid-column: 1; width: auto; max-width: 420px }
+}
+/* 홈 아래 '다음부터 …' 줄: 체크 칸 글자와 뒷 글자 높이 맞춤 */
+.hm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 }
+.hm-foot .hm-start { font-size: inherit }
+@media (max-width: 680px) { .req-row input.dt { padding-right: 26px !important; background-position: right 6px center; font-size: var(--fs-sm) } }
+/* 새 소요제기 입력: 휴대폰에서 날짜 칸 최소 폭 때문에 줄이 화면 밖으로 밀리지 않게 */
+@media (max-width: 680px) {
+  .req-row { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 34px }
+  .req-row input.dt, .rq-item input.dt { min-width: 0 }
+  .panel-head { min-width: 0 } .panel-head > * { min-width: 0 }
+}
+/* 패널 · 단계 칸은 화면 폭 안에서 (안의 넓은 줄이 패널을 화면 밖으로 밀지 않게) */
+.panel { grid-template-columns: minmax(0, 1fr) }
+/* 카드 버튼 글자는 한 줄 (좁으면 버튼째 다음 줄로) */
+.rec-actions > .btn, .rec-actions > .btn-ghost, .rec-actions > a, .todo-row .acts > * { flex: none; white-space: nowrap }
+/* 글자 + 입력칸 묶음: 글자는 한 줄, 칸이 모자라면 칸이 다음 줄로 */
+label.inline { flex-wrap: wrap; white-space: nowrap }
+label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > select { white-space: normal }
 </style>
 </head>
 <body class="locked">
