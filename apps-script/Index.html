@@ -1356,6 +1356,28 @@ a.btn, a.btn-ghost { display: inline-flex; align-items: center; justify-content:
 /* 글자 + 입력칸 묶음: 글자는 한 줄, 칸이 모자라면 칸이 다음 줄로 */
 label.inline { flex-wrap: wrap; white-space: nowrap }
 label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > select { white-space: normal }
+
+/* 업체 물종 칩 */
+.cat-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.cat-bar:empty { display: none }
+.cat-lead { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); margin-right: 2px }
+.cat-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ctl-sm); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-size: var(--fs-sm); line-height: 1.2; white-space: nowrap }
+.cat-chip b { font-variant-numeric: tabular-nums; color: var(--muted) }
+.cat-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.cat-chip[aria-pressed="true"] b { color: inherit }
+.cat-chip:disabled { opacity: .45; cursor: default }
+.cat-chip.sug { border-color: var(--accent) }
+.cat-chip i { font-style: normal; font-size: var(--fs-xs); font-weight: 600; padding: 0 6px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent); line-height: 18px }
+.cat-chip[aria-pressed="true"] i { background: color-mix(in srgb, var(--accent-ink) 25%, transparent); color: inherit }
+.cat-none { font-size: var(--fs-xs) }
+.cat-tag { display: inline-flex; align-items: center; margin-left: 4px; padding: 0 6px; height: 18px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; vertical-align: 1px }
+.vn-cats .cat-tag:first-child { margin-left: 0 }
+.cat-checks { display: flex; flex-wrap: wrap; gap: 6px }
+.cat-check { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: var(--fs-sm); cursor: pointer; white-space: nowrap }
+.cat-check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft) }
+.vn-catpick { display: grid; gap: 6px }
+.vn-catrow { margin-top: 6px; gap: 6px } .vn-catrow input { width: 180px }
+.vn-cats { min-width: 150px }
 </style>
 </head>
 <body class="locked">
@@ -1692,12 +1714,14 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
         <label class="field" id="vnSupF" for="vnSup" hidden>SUPPLIER (정식 이름 · 선택)<input id="vnSup" type="text" maxlength="120" autocomplete="off"></label>
         <label class="field" id="vnSiteF" for="vnSite" hidden>SITE (선택)<input id="vnSite" type="text" maxlength="60" autocomplete="off"></label>
       </div>
+      <div class="vn-catpick" id="vnCatNewF" hidden><span class="muted">물종 (선택 · 자주 견적을 주는 물종, 여러 개)</span><div class="cat-checks" id="vnCatNew"></div></div>
       <div class="row"><button class="btn" id="vnSave" type="button">업체정보에 저장</button><span id="vnMsg" role="status" aria-live="polite"></span></div>
     </div>
     <div class="sub">
       <div class="sub-title"><h3>등록된 업체</h3><div class="vn-tools"><input id="vnFind" type="search" placeholder="업체·이메일 찾기" autocomplete="off" class="vn-find">
         <select id="vnSort" aria-label="정렬"><option value="name">이름순</option><option value="best">최저가 많은 순</option><option value="reply">회신율 높은 순</option><option value="req">견적 요청 많은 순</option></select></div></div>
       <p class="muted" style="margin:0">견적 성적: 모든 담당자의 견적요청서(진행 중 · 완료)와 구매 이력에서 셉니다 · 회신율 = 견적을 하나라도 보낸 요청 / 견적 요청 · 최저가 = 견적 2곳 이상 중 원화 최저</p>
+      <div class="cat-bar" id="vnCats" role="group" aria-label="물종으로 거르기"></div>
       <div class="scroll"><table class="list" id="vnTbl"></table></div>
     </div>
   </div>
@@ -1828,6 +1852,7 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
     <div class="dm-vendors">
       <div class="row spread"><b id="dmListLabel">받을 업체 (숨은 참조)</b><label class="inline"><input type="checkbox" id="dmAll"> 전체 선택</label></div>
       <div class="dm-hintbar" id="dmHint" hidden></div>
+      <div class="cat-bar" id="dmCats" role="group" aria-label="물종으로 고르기"></div>
       <div class="dm-list" id="dmList"></div>
       <span class="muted" id="dmCount"></span>
     </div>
@@ -2822,6 +2847,7 @@ function openDraft(recordId, title, remind, mode) {
   draft.pick = mode === 'pick';   // 메일 보낸 뒤 견적 입력 업체 더하기 · 빼기 (메일 없음)
   draft.direct = mode === 'direct' || draft.pick || !!(rec && rec.direct);
   twoStepReset($('dmOk'));
+  draft.catOn = [];
   $('draftModal').classList.toggle('direct', draft.direct);
   $('dmHeadNote').textContent = draft.direct ? '메일은 만들지 않습니다 · 고른 업체마다 견적을 입력합니다' : '바로 보내지 않고 Gmail 임시보관함에 저장합니다';
   $('dmListLabel').textContent = draft.pick ? '견적을 입력할 업체 (체크 = 더하기 · 체크 풀기 = 빼기)' : draft.direct ? '견적을 보내 온 업체' : '받을 업체 (숨은 참조)';
@@ -2870,13 +2896,55 @@ function showSign(sg) {
 /* 미리 체크: 업체 + 메일 주소로 (여러 업체가 같은 메일 주소를 써도 고른 업체만 체크) */
 function keepKey(name, email) { return vkey(name) + '|' + String(email || '').trim().toLowerCase(); }
 function keepKeys(v) { return (v.emails || []).map(function (m) { return keepKey(v.name, m); }); }
+/* 업체 물종 (업체정보 탭 '물종' 열, 쉼표로 여러 개) — 서버 VENDOR_CATS 와 같은 순서 */
+var VENDOR_CATS = ['Chemical', 'Hardware', 'Metal', 'Non Metal', 'Composite', 'Process'];
+function catKey(s) { return String(s || '').replace(/[\s\-_]+/g, '').toLowerCase(); }
+function catList(vendors) {   // 정해 둔 6종 + 시트에 적힌 다른 물종 (이름순)
+  var extra = [];
+  (vendors || []).forEach(function (v) { (v.cats || []).forEach(function (c) { if (!VENDOR_CATS.some(function (x) { return catKey(x) === catKey(c); }) && !extra.some(function (x) { return catKey(x) === catKey(c); })) extra.push(c); }); });
+  return VENDOR_CATS.concat(extra.sort());
+}
+function hasCat(v, c) { return (v.cats || []).some(function (x) { return catKey(x) === catKey(c); }); }
+function catsFromTitle(t) {   // 견적요청서 제목의 물종 (예: '… Boeing Process Material Spot' → Process)
+  var k = catKey(t), out = [];
+  if (k.indexOf('nonmetal') >= 0) { out.push('Non Metal'); k = k.split('nonmetal').join(''); }
+  VENDOR_CATS.forEach(function (c) { if (c !== 'Non Metal' && k.indexOf(catKey(c)) >= 0) out.push(c); });
+  return out;
+}
+function catTags(v) { return (v.cats || []).map(function (c) { return '<span class="cat-tag">' + esc(c) + '</span>'; }).join(''); }
+function renderDraftCats() {
+  var vs = draft.vendors || [], cats = catList(vs), sug = catsFromTitle(draft.title || '');
+  var on = function (c) {   // 그 물종 업체가 모두 체크돼 있으면 눌린 칩
+    var idx = []; vs.forEach(function (v, i) { if (hasCat(v, c)) idx.push(i); });
+    return idx.length && idx.every(function (i) { var b = $('dmList').querySelector('[data-vall="' + i + '"]'); return b && b.checked; });
+  };
+  var any = vs.some(function (v) { return (v.cats || []).length; });
+  $('dmCats').innerHTML = '<span class="cat-lead">물종으로 고르기</span>' + cats.map(function (c) {
+    var n = vs.filter(function (v) { return hasCat(v, c); }).length, s = sug.indexOf(c) >= 0;
+    return '<button type="button" class="cat-chip' + (s ? ' sug' : '') + '" data-dmcat="' + esc(c) + '" aria-pressed="' + !!on(c) + '"' + (n ? '' : ' disabled') + ' title="' + esc(c) + ' 업체 ' + n + '곳 모두 ' + (on(c) ? '빼기' : '고르기') + (s ? ' · 견적요청서 제목의 물종' : '') + '">' +
+      esc(c) + ' <b>' + n + '</b>' + (s ? '<i>추천</i>' : '') + '</button>';
+  }).join('') + (any ? '' : '<span class="muted cat-none">업체정보 탭 G열에 머리글 \'물종\'과 업체마다 물종(쉼표로)을 적으면 여기서 한 번에 고릅니다 · 업체 등록 화면에서 고칠 수 있음</span>');
+  $('dmCats').querySelectorAll('[data-dmcat]').forEach(function (b) {
+    b.onclick = function () {
+      var c = b.dataset.dmcat, put = b.getAttribute('aria-pressed') !== 'true';
+      draft.catOn = (draft.catOn || []).filter(function (x) { return x !== c; });
+      if (put) draft.catOn.push(c);
+      vs.forEach(function (v, i) {
+        if (!hasCat(v, c)) return;
+        if (!put && draft.catOn.some(function (o) { return hasCat(v, o); })) return;   // 켜 둔 다른 물종에도 있는 업체는 그대로
+        $('dmList').querySelectorAll('[data-e][data-v="' + i + '"]').forEach(function (p) { p.checked = put; });
+      });
+      syncDraft();
+    };
+  });
+}
 function renderDraftVendors(d, keep) {
   var rank = applyHints(d);
   draft.vendors = d.vendors;
   $('dmList').innerHTML = d.vendors.length ? d.vendors.map(function (v, i) {
     var people = v.people || v.emails.map(function (m) { return { email: m, contact: '' }; });
     var h = rank[vkey(v.name)] !== undefined ? draft.hints[rank[vkey(v.name)]] : null;
-    return '<div class="dm-v" data-v="' + i + '"><div class="dm-vhead"><label><input type="checkbox" data-vall="' + i + '"><span><b>' + esc(v.name) + '</b>' +
+    return '<div class="dm-v" data-v="' + i + '"><div class="dm-vhead"><label><input type="checkbox" data-vall="' + i + '"><span><b>' + esc(v.name) + '</b>' + catTags(v) +
         (h ? '<span class="dm-hint' + (h.lowest || h.bought ? '' : ' q') + '" title="' + esc(hintTitle(h)) + '">' + esc(hintText(h)) + '</span>' : '') + '</span>' +
         '<small title="' + esc(v.emails.join(', ')) + '">' + esc(v.emails[0] || '') + (v.emails.length > 1 ? ' 외 ' + (v.emails.length - 1) + '개' : '') + '</small></label>' +
         '<button type="button" class="dm-more" data-more="' + i + '" aria-expanded="false">담당자 ' + people.length + '명 ' + ic('down') + '</button></div>' +
@@ -2905,6 +2973,7 @@ function syncDraft() {   // 업체 체크 상태(전부/일부/없음)를 담당
     c.checked = on > 0 && on === ps.length; c.indeterminate = on > 0 && on < ps.length;
   });
   countDraft();
+  if (draft.vendors) renderDraftCats();
 }
 function chosenEmails() {
   var out = [];
@@ -4703,25 +4772,53 @@ function renderVendorView(d) {
   $('vnVendor').innerHTML = state.vendorList.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('');
   if (keepSel) $('vnVendor').value = keepSel;
   $('vnCount').textContent = '업체 ' + state.vendorList.length + '곳';
-  var q = $('vnFind').value.trim().toLowerCase();
-  var list = state.vendorList.filter(function (v) { return !q || (v.name + ' ' + v.emails.join(' ') + ' ' + (v.supplier || '')).toLowerCase().indexOf(q) >= 0; });
+  var q = $('vnFind').value.trim().toLowerCase(), fc = state.vnCat || '';
+  var list = state.vendorList.filter(function (v) { return (!q || (v.name + ' ' + v.emails.join(' ') + ' ' + (v.supplier || '') + ' ' + (v.cats || []).join(' ')).toLowerCase().indexOf(q) >= 0) && (!fc || (fc === '-' ? !(v.cats || []).length : hasCat(v, fc))); });
+  var cats = catList(state.vendorList);
+  $('vnCats').innerHTML = '<span class="cat-lead">물종</span><button type="button" class="cat-chip" data-vncat="" aria-pressed="' + !fc + '">전체 <b>' + state.vendorList.length + '</b></button>' + cats.map(function (c) {
+    var n = state.vendorList.filter(function (v) { return hasCat(v, c); }).length;
+    return '<button type="button" class="cat-chip" data-vncat="' + esc(c) + '" aria-pressed="' + (fc === c) + '">' + esc(c) + ' <b>' + n + '</b></button>';
+  }).join('') + '<button type="button" class="cat-chip" data-vncat="-" aria-pressed="' + (fc === '-') + '">물종 없음 <b>' + state.vendorList.filter(function (v) { return !(v.cats || []).length; }).length + '</b></button>';
+  $('vnCats').querySelectorAll('[data-vncat]').forEach(function (b) { b.onclick = function () { state.vnCat = state.vnCat === b.dataset.vncat ? '' : b.dataset.vncat; renderVendorView({ vendors: state.vendorList }); }; });
+  if (document.querySelector('[data-vnc]')) state.vnNewCats = [].slice.call(document.querySelectorAll('[data-vnc]:checked')).map(function (k) { return k.dataset.vnc; });   // 다시 그려도 고른 물종 유지
+  $('vnCatNew').innerHTML = catChecks(cats, state.vnNewCats || [], 'vnc');
   var vs = state.vendorStats, sv = function (v) { return vs ? vs[vkey(v.name)] || {} : {}; }, sort = $('vnSort').value;
   if (sort !== 'name') list = list.slice().sort(function (a, b) {
     var x = sv(a), y = sv(b), k = sort === 'best' ? 'lowest' : sort === 'reply' ? 'replyRate' : 'requested';
     return ((y[k] == null ? -1 : y[k]) - (x[k] == null ? -1 : x[k])) || ((y.requested || 0) - (x.requested || 0)) || a.name.localeCompare(b.name);
   });
-  $('vnTbl').innerHTML = '<tr><th>업체명</th><th>견적 성적</th><th>담당자 이메일</th><th>Supplier</th><th>Site</th><th></th></tr>' + (list.length ? list.map(function (v) {
+  $('vnTbl').innerHTML = '<tr><th>업체명</th><th>물종</th><th>견적 성적</th><th>담당자 이메일</th><th>Supplier</th><th>Site</th><th></th></tr>' + (list.length ? list.map(function (v) {
     var people = v.people || v.emails.map(function (m) { return { email: m, contact: '' }; });
-    return '<tr><td><b>' + esc(v.name) + '</b></td><td>' + (vs ? vendorScore(vs[vkey(v.name)]) : '<span class="muted">계산 중…</span>') + '</td><td><div class="mails">' + people.map(function (p) { return '<span>' + esc(p.email) + (p.contact ? ' <small>' + esc(p.contact) + '</small>' : '') + '</span>'; }).join('') + '</div></td>' +
+    var ed = state.vnEdit === v.name;
+    return '<tr' + (ed ? ' class="vn-editing"' : '') + '><td><b>' + esc(v.name) + '</b></td><td class="vn-cats">' + (ed ? '<div class="cat-checks">' + catChecks(cats, v.cats || [], 'vne') + '</div>' +
+        '<div class="row vn-catrow"><input type="text" id="vneOther" maxlength="40" placeholder="다른 물종 (쉼표로)" autocomplete="off"><button type="button" class="btn" data-vnsave="' + esc(v.name) + '">저장</button><button type="button" class="btn-ghost" data-vncancel>취소</button></div>'
+        : (catTags(v) || '<span class="muted">—</span>') + ' <button type="button" class="link-btn" data-vnedit="' + esc(v.name) + '">고치기</button>') + '</td><td>' + (vs ? vendorScore(vs[vkey(v.name)]) : '<span class="muted">계산 중…</span>') + '</td><td><div class="mails">' + people.map(function (p) { return '<span>' + esc(p.email) + (p.contact ? ' <small>' + esc(p.contact) + '</small>' : '') + '</span>'; }).join('') + '</div></td>' +
       '<td>' + esc(v.supplier || '') + '</td><td>' + esc(v.site || '') + '</td><td><button type="button" class="link-btn" data-addto="' + esc(v.name) + '">+ 연락처</button></td></tr>';
-  }).join('') : '<tr><td colspan="6" class="muted">' + (d.missing ? '업체정보 탭이 없습니다. 위에서 새 업체를 등록하면 만들어집니다.' : '찾는 업체가 없습니다.') + '</td></tr>');
+  }).join('') : '<tr><td colspan="7" class="muted">' + (d.missing ? '업체정보 탭이 없습니다. 위에서 새 업체를 등록하면 만들어집니다.' : '찾는 업체가 없습니다.') + '</td></tr>');
+  $('vnTbl').querySelectorAll('[data-vnedit]').forEach(function (b) { b.onclick = function () { state.vnEdit = b.dataset.vnedit; renderVendorView({ vendors: state.vendorList }); var f = $('vnTbl').querySelector('.vn-editing input'); if (f) f.focus(); }; });
+  $('vnTbl').querySelectorAll('[data-vncancel]').forEach(function (b) { b.onclick = function () { state.vnEdit = ''; renderVendorView({ vendors: state.vendorList }); }; });
+  $('vnTbl').querySelectorAll('[data-vnsave]').forEach(function (b) {
+    b.onclick = function () {
+      var name = b.dataset.vnsave, row = b.closest('tr'), picked = [].slice.call(row.querySelectorAll('[data-vne]:checked')).map(function (k) { return k.dataset.vne; });
+      $('vneOther').value.split(/[,;]+/).forEach(function (t) { t = t.trim(); if (t && !picked.some(function (x) { return catKey(x) === catKey(t); })) picked.push(t); });
+      b.disabled = true; b.textContent = '저장 중…';
+      call('apiSetVendorCats', name, picked).then(function (d2) {
+        state.vnEdit = ''; renderVendorView(d2);
+        toast('<b>' + esc(name) + ' 물종을 저장했습니다</b><span class="muted">' + esc(picked.join(', ') || '없음') + ' · 업체정보 탭 물종 열 (그 업체 모든 줄)</span>');
+      }).catch(function (e) { b.disabled = false; b.textContent = '저장'; toast('<b>저장하지 못했습니다</b><span class="muted">' + esc(errMsg(e)) + '</span>', 'err'); });
+    };
+  });
   $('vnTbl').querySelectorAll('[data-addto]').forEach(function (b) {
     b.onclick = function () { document.querySelector('input[name="vnMode"][value="old"]').checked = true; vnMode(); $('vnVendor').value = b.dataset.addto; $('vnEmail').focus(); $('vnEmail').scrollIntoView({ block: 'center' }); };
   });
 }
+function catChecks(cats, on, attr) {   // 물종 체크 칩 (data-vnc / data-vne = 물종 이름)
+  return cats.map(function (c) { var k = (on || []).some(function (x) { return catKey(x) === catKey(c); });
+    return '<label class="cat-check"><input type="checkbox" data-' + attr + '="' + esc(c) + '"' + (k ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('');
+}
 function vnMode() {
   var nw = document.querySelector('input[name="vnMode"]:checked').value === 'new';
-  $('vnOldF').hidden = nw; $('vnNameF').hidden = !nw; $('vnSupF').hidden = !nw; $('vnSiteF').hidden = !nw;
+  $('vnOldF').hidden = nw; $('vnNameF').hidden = !nw; $('vnSupF').hidden = !nw; $('vnSiteF').hidden = !nw; $('vnCatNewF').hidden = !nw;
   $('vnMsg').innerHTML = '';
   return nw;
 }
@@ -4732,12 +4829,14 @@ $('vnSave').onclick = function () {
   var b = this, nw = document.querySelector('input[name="vnMode"]:checked').value === 'new', email = $('vnEmail').value.trim();
   var o = { isNew: nw, name: nw ? $('vnName').value.trim() : $('vnVendor').value, email: email, contact: $('vnContact').value.trim(),
     supplier: nw ? $('vnSup').value.trim() : '', site: nw ? $('vnSite').value.trim() : '' };
+  if (nw) o.cats = [].slice.call(document.querySelectorAll('[data-vnc]:checked')).map(function (k) { return k.dataset.vnc; });
   if (!o.name) { $('vnMsg').innerHTML = '<span class="err">업체명을 적어 주세요.</span>'; return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('vnMsg').innerHTML = '<span class="err">이메일 주소를 확인해 주세요.</span>'; $('vnEmail').focus(); return; }
   b.disabled = true; b.textContent = '저장 중…';
   call('apiAddVendor', o).then(function (d) {
     renderVendorView(d);
     ['vnName', 'vnEmail', 'vnContact', 'vnSup', 'vnSite'].forEach(function (id) { $(id).value = ''; });
+    document.querySelectorAll('[data-vnc]').forEach(function (k) { k.checked = false; }); state.vnNewCats = [];
     $('vnMsg').innerHTML = '<span class="ok-msg">' + esc(o.name) + ' · ' + esc(email) + ' 를 업체정보에 저장했습니다.</span>';
   }).catch(function (e) { $('vnMsg').innerHTML = '<span class="err">' + esc(errMsg(e)) + '</span>'; })
     .finally(function () { b.disabled = false; b.textContent = '업체정보에 저장'; });

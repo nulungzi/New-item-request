@@ -543,7 +543,7 @@ test('구매일정: 서식 복사가 템플릿 병합 칸과 겹치지 않는다
 test('업체정보 SUPPLIER·SITE 열 (업체명 열이 SUPPLIER 보다 앞)', () => {
   const v = [['', '업체명', '이메일', 'SUPPLIER', 'SITE', 'CONTACT'], ['', 'OMI', 'a@omi.com', 'OMI SPECIALTY PRODUCTS, LLC', 'LA', 'x'], ['', 'OMI', 'b@omi.com', '', '', ''],
     ['', 'GV엔지니어링', 'g@gv.com', 'GV 엔지니어링', 6138159311, '']];
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(L.parseVendors_(v), (k, x) => k === 'people' ? undefined : x)), [{ name: 'OMI', emails: ['a@omi.com', 'b@omi.com'] }, { name: 'GV엔지니어링', emails: ['g@gv.com'] }]);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(L.parseVendors_(v), (k, x) => k === 'people' || k === 'cats' ? undefined : x)), [{ name: 'OMI', emails: ['a@omi.com', 'b@omi.com'] }, { name: 'GV엔지니어링', emails: ['g@gv.com'] }]);
   const info = L.vendorInfo_(v);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(L.vendorOf_(info, 'omi'))), { supplier: 'OMI SPECIALTY PRODUCTS, LLC', site: 'LA' });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(L.vendorOf_(info, 'GV 엔지니어링'))), { supplier: 'GV 엔지니어링', site: '6138159311' });
@@ -1054,4 +1054,18 @@ test('HW 양식: _proto 서식 원본은 1~26열만 (구글 시트로 바꾸면 
     const bad = ops.filter(o => (o.fs === L.HW.PROTO && o.fc > 26) || (o.op === 'fmt' && o.c2 > 26));
     assert.deepStrictEqual(bad, [], nv + '곳');
   });
+});
+
+test('업체 물종: 물종 열(쉼표) 읽기 · 여러 줄 합치기 · 이름 맞추기 · 새 연락처는 그 업체 물종을 이어 씀', () => {
+  const v = [['업체명', '이메일', 'SUPPLIER', 'SITE', 'CONTACT', '', '물종'],
+    ['OMI', 'a@omi.com', '', '', '', '', 'chemical, process'],
+    ['OMI', 'b@omi.com', '', '', '', '', 'Non-Metal'],
+    ['PPG', 'p@ppg.com', '', '', '', '', ''],
+    ['ALIGN', 'x@align.com', '', '', '', '', 'Hardware; Consumable']];
+  assert.strictEqual(L.vendorCols_(v).cg, 6);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(L.parseVendors_(v).map(x => [x.name, x.cats]))),
+    [['OMI', ['Chemical', 'Process', 'Non Metal']], ['PPG', []], ['ALIGN', ['Hardware', 'Consumable']]]);
+  assert.strictEqual(L.vendorRow_(v, { name: 'omi', email: 'c@omi.com' })[6], 'Chemical, Process');
+  assert.strictEqual(L.vendorRow_(v, { name: 'NEW', email: 'n@new.com', isNew: true, cats: ['metal', 'HARDWARE'] })[6], 'Metal, Hardware');
+  assert.strictEqual(L.vendorCols_([['업체명', '이메일']]).cg, -1);   // 물종 열이 없어도 그대로
 });

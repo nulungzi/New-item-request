@@ -518,7 +518,7 @@ function purchaseFileName_(custom, base, suppliers) {
 /** 업체정보 탭 머리글 위치: 업체명·이메일 (+ SUPPLIER 정식 이름 · SITE). 10행 안에서 찾음 */
 function vendorCols_(values) {
   for (var r = 0; r < Math.min(values.length, 10); r++) {
-    var cn = -1, ce = -1, cs = -1, ct = -1, alt = -1, cc = -1;
+    var cn = -1, ce = -1, cs = -1, ct = -1, alt = -1, cc = -1, cg = -1;
     values[r].forEach(function (h, c) {
       var k = headerKey_(h);
       if (cn < 0 && (k === '업체명' || k === '업체' || k === 'vendor')) cn = c;
@@ -526,26 +526,43 @@ function vendorCols_(values) {
       if (k === 'supplier' || k === '공급사' || k === '정식명') { if (cs < 0) cs = c; if (alt < 0) alt = c; }
       if (ct < 0 && (k === 'site' || k === '사이트')) ct = c;
       if (cc < 0 && (k === 'contact' || k === '담당자' || k === '연락처')) cc = c;
+      if (cg < 0 && VENDOR_CAT_HEADS.indexOf(k) >= 0) cg = c;   // 물종 (자주 견적을 주는 물종, 쉼표로 여러 개)
     });
     if (cn < 0 && alt >= 0) { cn = alt; cs = -1; }   // 업체명 열이 없고 SUPPLIER 만 있으면 그것이 업체명
-    if (cn >= 0 && ce >= 0) return { hr: r, cn: cn, ce: ce, cs: cs === cn ? -1 : cs, ct: ct, cc: cc, width: values[r].length };
+    if (cn >= 0 && ce >= 0) return { hr: r, cn: cn, ce: ce, cs: cs === cn ? -1 : cs, ct: ct, cc: cc, cg: cg, width: values[r].length };
   }
-  return { hr: -1, cn: 0, ce: 1, cs: -1, ct: -1, cc: -1, width: 2 };   // 머리글이 없으면 A 업체명 · B 이메일
+  return { hr: -1, cn: 0, ce: 1, cs: -1, ct: -1, cc: -1, cg: -1, width: 2 };   // 머리글이 없으면 A 업체명 · B 이메일
 }
+/* 업체 물종: 업체정보 탭 '물종' 열에 쉼표로 (예: Chemical, Process). 한 업체가 여러 줄이면 모두 합침
+   정해 둔 이름은 대소문자 · 띄어쓰기 · 하이픈을 무시하고 맞춤 (non-metal → Non Metal), 그 밖의 이름은 적은 대로 */
+var VENDOR_CATS = ['Chemical', 'Hardware', 'Metal', 'Non Metal', 'Composite', 'Process'];
+var VENDOR_CAT_HEADS = ['물종', '물종구분', '견적물종', '자재구분', 'category', 'categories', 'materialtype', 'commodity'];
+function parseCats_(text) {
+  var out = [];
+  String(text == null ? '' : text).split(/[,;/\n·|]+/).forEach(function (t) {
+    t = t.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    var hit = VENDOR_CATS.filter(function (c) { return headerKey_(c) === headerKey_(t); })[0] || t;
+    if (!out.some(function (x) { return headerKey_(x) === headerKey_(hit); })) out.push(hit);
+  });
+  return out;
+}
+function catsText_(cats) { return parseCats_((cats || []).join(',')).join(', '); }
 
 /** 업체 목록 [{name, emails:[...], people:[{email, contact}]}] — 메일 초안에서 업체·담당자별로 고름 */
 function parseVendors_(values) {
   var k = vendorCols_(values);
-  var map = {}, order = [];
+  var map = {}, order = [], cats = {};
   values.slice(k.hr + 1).forEach(function (row) {
     var name = String(row[k.cn] || '').trim();
     var mails = String(row[k.ce] || '').split(/[;,\s]+/).filter(function (m) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m); });
     if (!name || !mails.length) return;
     var contact = k.cc >= 0 ? String(row[k.cc] == null ? '' : row[k.cc]).trim() : '';
-    if (!map[name]) { map[name] = []; order.push(name); }
+    if (!map[name]) { map[name] = []; order.push(name); cats[name] = []; }
+    if (k.cg >= 0) parseCats_(row[k.cg]).forEach(function (c) { if (cats[name].indexOf(c) < 0) cats[name].push(c); });
     mails.forEach(function (m) { if (!map[name].some(function (p) { return p.email === m; })) map[name].push({ email: m, contact: contact }); });
   });
-  return order.map(function (n) { return { name: n, emails: map[n].map(function (p) { return p.email; }), people: map[n] }; });
+  return order.map(function (n) { return { name: n, emails: map[n].map(function (p) { return p.email; }), people: map[n], cats: cats[n] }; });
 }
 
 /**
@@ -562,13 +579,14 @@ function vendorRow_(values, o) {
   if (!o.isNew && !same.length) throw new Error('"' + name + '" 업체를 찾지 못했습니다.');
   if (same.some(function (r) { return String(r[k.ce] || '').toLowerCase().split(/[;,\s]+/).indexOf(email) >= 0; })) throw new Error(email + ' 은(는) 이미 ' + name + ' 연락처에 있습니다.');
   var first = same[0] || [], pick = function (col, v) { return col < 0 ? '' : String(v || '').trim() || String(first[col] == null ? '' : first[col]).trim(); };
-  var width = Math.max(k.width, Math.max(k.cn, k.ce, k.cs, k.ct, k.cc) + 1), row = [];
+  var width = Math.max(k.width, Math.max(k.cn, k.ce, k.cs, k.ct, k.cc, k.cg) + 1), row = [];
   for (var i = 0; i < width; i++) row.push('');
   row[k.cn] = same.length ? String(first[k.cn]).trim() : name;   // 기존 업체는 표기 그대로
   row[k.ce] = email;
   if (k.cs >= 0) row[k.cs] = pick(k.cs, o.supplier);
   if (k.ct >= 0) row[k.ct] = pick(k.ct, o.site);
   if (k.cc >= 0) row[k.cc] = String(o.contact || '').trim();
+  if (k.cg >= 0) row[k.cg] = o.cats ? catsText_(o.cats) : same.length ? catsText_(parseCats_(first[k.cg])) : '';   // 기존 업체 연락처는 그 업체 물종을 이어 씀
   return row;
 }
 

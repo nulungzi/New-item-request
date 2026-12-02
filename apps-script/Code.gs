@@ -1381,7 +1381,8 @@ function apiAddVendor(o) {
   var lock = lock_();
   try {
     var sh = vendorSheet_();
-    if (!sh) { sh = db_().insertSheet(SHEET_VENDORS[0]); sh.appendRow(['업체명', '이메일', 'SUPPLIER', 'SITE', 'CONTACT']); sh.setFrozenRows(1); }
+    if (!sh) { sh = db_().insertSheet(SHEET_VENDORS[0]); sh.appendRow(['업체명', '이메일', 'SUPPLIER', 'SITE', 'CONTACT', '', '물종']); sh.setFrozenRows(1); }
+    if (o && o.cats && o.cats.length) vendorCatCol_(sh);   // 물종 열이 없으면 머리글부터
     var values = sh.getDataRange().getValues(), row = vendorRow_(values, o || {}), at = vendorInsertAt_(values, o || {});
     // 자리에 줄을 끼워 넣고 바로 위 줄 서식(테두리·가운데 정렬·숫자 형식)을 그대로 → 옆 칸으로 밀려 보이지 않음
     sh.insertRowAfter(at);
@@ -1389,6 +1390,34 @@ function apiAddVendor(o) {
     if (at > vendorCols_(values).hr + 1) sh.getRange(at, 1, 1, row.length).copyTo(dest, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
     dest.setValues([row.map(txt_)]);
     logChange_(o && o.isNew ? '업체 등록' : '업체 연락처 추가', '', '업체정보', row[vendorCols_(values).cn] || '', String((o || {}).email || '') + (o && o.contact ? ' · ' + o.contact : ''));
+  } finally { lock.releaseLock(); }
+  return apiVendors();
+}
+/** 업체정보 탭 '물종' 열 (없으면 마지막 머리글 오른쪽 — 보통 G열 — 에 머리글을 만듦). 1부터 센 열 번호 */
+function vendorCatCol_(sh) {
+  var values = sh.getDataRange().getValues(), k = vendorCols_(values);
+  if (k.cg >= 0) return k.cg + 1;
+  var hr = Math.max(k.hr, 0), head = values[hr] || [], last = 0;
+  head.forEach(function (h, c) { if (String(h == null ? '' : h).trim()) last = c + 1; });
+  var col = Math.max(last + 1, 7);   // 업체명 · 이메일 · SUPPLIER · SITE · CONTACT(B~F) 다음 G 부터
+  sh.getRange(hr + 1, col).setValue('물종');
+  return col;
+}
+/** 업체 물종 바꾸기: 그 업체의 모든 줄 물종 칸에 같은 값 (쉼표로). cats: ['Chemical', 'Process'] */
+function apiSetVendorCats(name, cats) {
+  auth_();
+  var lock = lock_();
+  try {
+    var sh = vendorSheet_();
+    if (!sh) throw new Error('업체정보 탭이 없습니다.');
+    var col = vendorCatCol_(sh), values = sh.getDataRange().getValues(), k = vendorCols_(values), key = vendorKey_(name), text = catsText_(cats || []), n = 0, before = '';
+    for (var i = k.hr + 1; i < values.length; i++) {
+      if (vendorKey_(values[i][k.cn]) !== key) continue;
+      if (!n) before = String(values[i][col - 1] == null ? '' : values[i][col - 1]);
+      sh.getRange(i + 1, col).setValue(text); n++;
+    }
+    if (!n) throw new Error('"' + name + '" 업체를 업체정보 탭에서 찾지 못했습니다. 새로고침해 주세요.');
+    logChange_('업체 물종', '', '업체정보', name, '물종 ' + (before || '(없음)') + ' → ' + (text || '(없음)') + ' · ' + n + '줄');
   } finally { lock.releaseLock(); }
   return apiVendors();
 }
