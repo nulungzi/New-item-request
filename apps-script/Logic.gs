@@ -2073,6 +2073,7 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
  *   구매일정계획: 2행 연도 · 3행 월(분기) · 4~8행 막대 / 사업부담당확인: B1 품의 제목
  * 선정은 시트 견적 종합 A열 체크로도 바꿀 수 있음 (자재마다 한 줄만 체크)
  * ------------------------------------------------------------------ */
+/* 주의: 구글 시트로 바꾼 템플릿의 숨김 _proto 탭은 값이 없는 열을 Z(26)까지만 남김 → _proto 에서는 1~26열만 서식 원본으로 씀 */
 var HW = {
   SUMMARY: '구매요약', DETAIL: '구매내역서', QUOTE: '견적 종합', SCHEDULE: '구매일정계획', CONFIRM: '사업부담당확인', DATA: '데이터', PROTO: '_proto',
   P_SUM1: 1, P_SUM2: 2, P_SUM_TOTAL: 3, P_SUM_KRW: 4, P_DET_ROW: 11, P_DET_CUR: 12, P_DET_KRW: 13, P_Q_ROW: 21,
@@ -2225,7 +2226,7 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
     var lk = function (rng, col, dflt) { return '=IFERROR(VLOOKUP(' + key + ', ' + QR + rng + ', ' + col + ', FALSE), ' + (dflt === undefined ? '""' : dflt) + ')'; };
     add({ op: 'fmt', s: D, r: r, from: HW.P_DET_ROW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
     for (var c = 0; c < 3 * N; c++) add({ op: 'cellFmt', s: D, r: r, c: HW.D_V0 + c, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_V0 + c % 3 });
-    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_CUR0 });
+    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: 4 });   // CUR 칸 서식 = UOM 칸 (구글 시트로 바꾸면 _proto 탭이 Z열(26)까지만 남음)
     set(D, r, 1, i + 1);
     set(D, r, 2, txt_(it.item));
     set(D, r, 3, txt_(it.desc || it.name || ''));
@@ -2259,7 +2260,7 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
   xlines.forEach(function (x, j) {
     var r = dRow(n + j), nm = nameOf[x.vendor], xn = x.names.join(' · ');
     add({ op: 'fmt', s: D, r: r, from: HW.P_DET_ROW, c1: 1, c2: HW.D_V0 - 1, fs: HW.PROTO });
-    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: HW.D_CUR0 });
+    add({ op: 'cellFmt', s: D, r: r, c: CURC, fs: HW.PROTO, fr: HW.P_DET_ROW, fc: 4 });   // CUR 칸 서식 = UOM 칸 (구글 시트로 바꾸면 _proto 탭이 Z열(26)까지만 남음)
     set(D, r, 2, '추가 비용'); set(D, r, 3, txt_(xn)); set(D, r, 8, 1);
     set(D, r, 9, '=IF(COUNTIFS(' + QR + '$A:$A, TRUE, ' + QR + '$Q:$Q, ' + fStr_(nm) + ')>0, ' + x.amount + ', 0)');   // 그 업체를 한 자재라도 체크(선정)했을 때
     set(D, r, 10, '=IF(AND(ISNUMBER(H' + r + '), ISNUMBER(I' + r + ')), H' + r + '*I' + r + ', "")');

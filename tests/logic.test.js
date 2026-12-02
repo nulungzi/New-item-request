@@ -1044,3 +1044,14 @@ test('HW 견적 종합에서 선정 줄 읽기 (완료 · 구매 이력)', () =>
   const sel = L.hwQuoteSelected_(rows);
   assert.deepStrictEqual(sel.map(h => [h.item, h.supplier, h.price, h.cur, h.reason]), [['P1', 'ALPHA INC', 0.4, 'USD', '최저단가'], ['P2', 'BETA', 2, 'EUR', '최단납기']]);
 });
+
+test('HW 양식: _proto 서식 원본은 1~26열만 (구글 시트로 바꾸면 _proto 탭이 Z열까지만 남음)', () => {
+  const items = [{ item: 'P1', uom: 'EA', qty: 1, needBy: L.toDate_('2027-05-01'), quotes: { A: { price: '1', cur: 'USD', qty: '1', sel: true } } }];
+  const extra = { costs: { A: { costs: [{ name: 'Freight', amount: 5, cur: 'USD' }] } } };
+  [3, 16, 19].forEach(nv => {
+    const vs = Array.from({ length: nv }, (_, i) => i ? 'V' + i : 'A');
+    const ops = L.buildHwPlan_(items, vs, { USD: 1400 }, L.toDate_('2026-12-02'), { q: 1, years: 2, bars: [] }, extra);
+    const bad = ops.filter(o => (o.fs === L.HW.PROTO && o.fc > 26) || (o.op === 'fmt' && o.c2 > 26));
+    assert.deepStrictEqual(bad, [], nv + '곳');
+  });
+});

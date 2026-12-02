@@ -3010,7 +3010,7 @@ var Q_CURS = ['USD', 'EUR', 'JPY', 'SGD', 'KRW'];
 var Q_COLS = [['price', 'U/P (단가)'], ['cur', 'CUR'], ['qty', 'Vendor Qty'], ['uom', 'UOM'], ['mfg', 'MFG'], ['moq', 'MOQ'], ['lt', 'Lead Time'], ['shelf', 'Shelf Life'], ['remark', 'Supplier Remarks'], ['alt', '대체 P/N (제안 시)']];
 var Q_FIXED = 5;   // 시트 앞 고정 열: No · Item code · Item name · 요청 수량 · Need-by
 /** 엑셀·구글 시트에서 복사한 글(탭·줄바꿈, 따옴표 안 줄바꿈 포함) → 2차원 배열 */
-function parseTsv(t) {
+function parseTsv(t, keepBlank) {   // keepBlank: 빈 줄도 자리로 남김 (업체가 비워 둔 줄 = 견적 없음 → 아래 값이 당겨지지 않게)
   var rows = [], row = [], cell = '', q = false;
   t = String(t || '').replace(/\r\n?/g, '\n');
   for (var i = 0; i < t.length; i++) {
@@ -3022,7 +3022,8 @@ function parseTsv(t) {
     else cell += ch;
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+  var filled = function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); };
+  return keepBlank ? rows : rows.filter(filled);   // 엑셀 복사는 줄마다 줄바꿈 하나로 끝나서 빈 줄도 모두 실제 빈 칸
 }
 function normCur(x) {
   var u = String(x || '').trim().toUpperCase().replace(/^US\$|^\$$/, 'USD').replace(/^€$/, 'EUR').replace(/^¥$|^JPN$/, 'JPY').replace(/^S\$$/, 'SGD').replace(/^₩$|^WON$/, 'KRW');
@@ -3034,7 +3035,8 @@ function normCur(x) {
  */
 function pasteQuotes(c, v, grid, startI, startC) {
   var n = 0, codes = c.items.map(function (x) { return String(x.src.item || '').trim().toUpperCase(); }), used = {};
-  var full = grid.every(function (r) { return r.length >= Q_FIXED + 1 && codes.indexOf(String(r[1] || '').trim().toUpperCase()) >= 0; });
+  var blank = function (r) { return !r.some(function (x) { return String(x).trim() !== ''; }); };
+  var full = grid.some(function (r) { return !blank(r); }) && grid.every(function (r) { return blank(r) || (r.length >= Q_FIXED + 1 && codes.indexOf(String(r[1] || '').trim().toUpperCase()) >= 0); });   // 줄 전체 복사 (빈 줄은 건너뜀)
   var put = function (i, ci, val) {
     if (i < 0 || i >= c.items.length || ci < 0 || ci >= Q_COLS.length) return;
     var key = Q_COLS[ci][0], q = qOf(c.items[i], v);
@@ -3044,6 +3046,7 @@ function pasteQuotes(c, v, grid, startI, startC) {
   };
   grid.forEach(function (r, ri) {
     if (full) {
+      if (blank(r)) return;
       var code = String(r[1]).trim().toUpperCase(), i = -1;
       for (var k = 0; k < codes.length; k++) if (codes[k] === code && !used[k]) { i = k; break; }   // 같은 코드가 여러 줄이면 순서대로
       if (i < 0) return;
@@ -3793,7 +3796,7 @@ $('vdBody').addEventListener('paste', function (e) {
   if (el.tagName === 'TEXTAREA' && !/\t/.test(text)) return;                      // 비고 칸에 여러 줄 글: 그 칸에 그대로
   e.preventDefault();
   var c = quoteFor(dr.rec), v0 = dr.v, before = c.items.map(function (x) { return x.quotes[v0] ? JSON.parse(JSON.stringify(x.quotes[v0])) : null; });
-  var n = pasteQuotes(c, dr.v, parseTsv(text), +tr.dataset.i, +el.dataset.c);
+  var n = pasteQuotes(c, dr.v, parseTsv(text, true), +tr.dataset.i, +el.dataset.c);   // 비워 둔 칸 · 줄도 그 자리로 (값이 앞으로 당겨지지 않게)
   renderDrawer(); vdDirty();
   $('vqPasted').textContent = '✓ ' + n + '칸 붙여넣음';
   toast('<b>' + esc(v0) + ' · ' + n + '칸 붙여넣었습니다</b><span class="muted">칸이 어긋났으면 되돌린 뒤 커서를 옮겨 다시 붙여넣으세요</span>', '', false, [{ label: '되돌리기', icon: 'undo', fn: function () {
@@ -4218,6 +4221,10 @@ function renderQSum() {
         };
         nbDate.oninput = function () { q.nbAdj = nbDate.value; };
       }
+      tr.querySelector('input[type=radio]').onclick = function () {   // 이미 선정한 업체를 다시 누르면 선정 해제 (라디오는 원래 다시 눌러도 그대로라)
+        if (!q.sel) return;
+        this.checked = false; q.sel = false; updateRanks();
+      };
       tr.querySelector('input[type=radio]').onchange = function () {
         Object.keys(x.quotes).forEach(function (k) { x.quotes[k].sel = false; });
         q.sel = true; updateRanks();
