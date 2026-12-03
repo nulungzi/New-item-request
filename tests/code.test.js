@@ -715,6 +715,15 @@ test('견적요청서 수정: 새 파일(예전 파일은 이름만 바꿈), 견
   // 그다음 메일은 다시 보통 (수정 뒤 이미 보냄)
   clock = '2026-11-16 11:20';
   assert.strictEqual(ctx.apiCreateRfqDraft({ recordId: r.recordId, bcc: ['q@3m.com'], vendors: ['3M'] }).subject, title);
+  // 자재 추가 · 빼기 (메일 없음): 파일 · 메일은 그대로, 기록의 자재와 견적만 (K3 빼고 K4 추가, K1 견적은 이어짐)
+  clock = '2026-11-16 11:30';
+  const q = ctx.apiReviseRfq({ recordId: r.recordId, noFile: true, items: [{ item: 'K1', name: 'A', uom: 'EA', qty: 5, needBy: '2027-01-10' }, { item: 'K4', name: 'D', uom: 'EA', qty: 7, needBy: '2027-04-01' }] });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify([q.url, q.rev.added, q.rev.removed, q.rev.no, q.rev.quiet])), ['', ['K4'], ['K3'], 1, true]);
+  assert.strictEqual(renamed.length, 1);                                    // 새 파일 · 이름 바꾸기 없음
+  rec = ctx.apiMyRecords().records.find(x => x.id === r.recordId);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify([rec.fileId, rec.rev.no, rec.items.map(i => [i.item, i.qty]), rec.quote.items.map(x => x.quotes.Hexcel ? x.quotes.Hexcel.price : '')])),
+    ['F2', 1, [['K1', 5], ['K4', 7]], ['10', '']]);
+  assert.strictEqual(ctx.apiCreateRfqDraft({ recordId: r.recordId, bcc: ['q@3m.com'], vendors: ['3M'] }).subject, title);   // [Revised] 아님
 });
 
 test('자재 정보: 열 키 + Item 있는 줄, 버전은 DB 새로고침 · 자재 등록 때만 바뀜', () => {

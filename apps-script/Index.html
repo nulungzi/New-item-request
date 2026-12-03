@@ -13,7 +13,7 @@
 :root {
   --bg: #f3f5f9;
   --surface: #ffffff;
-  --surface-2: #eef2f8;
+  --surface-2: #eef2f8; --nb-bg: #e3e6eb;
   --ink: #16203a;
   --muted: #5a6680;
   --line: #d9e0ec;
@@ -51,7 +51,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
+    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --nb-bg: #2b3344; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
     --accent: #8eabff; --accent-ink: #0d1324; --accent-soft: #263a6b; --ok: #5fd39a; --ok-soft: #173426;
     --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-ink: #2a0b08; --warn-soft: #3d1c1a; --warn-tone: #ffcf7a; --warn-tone-soft: #3d2f12;
     --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
@@ -60,7 +60,7 @@
   }
 }
 :root[data-theme="dark"] {
-    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
+    --bg: #0e1219; --surface: #1a2130; --surface-2: #222b3d; --nb-bg: #2b3344; --ink: #e6eaf2; --muted: #a7b1c5; --line: #323c52; --line-strong: #66738f; --placeholder: #8a95ab;
     --accent: #8eabff; --accent-ink: #0d1324; --accent-soft: #263a6b; --ok: #5fd39a; --ok-soft: #173426;
     --spot: #f0a066; --spot-soft: #3a2616; --warn: #ff8a80; --warn-ink: #2a0b08; --warn-soft: #3d1c1a; --warn-tone: #ffcf7a; --warn-tone-soft: #3d2f12;
     --priced: #f3cf73; --fill-priced: #3a3016; --bar-stock: #5d6678; --bar-stock-ink: #eef1f6;
@@ -163,7 +163,8 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .q-items { display: grid; gap: 14px }
 .q-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; background: var(--surface); min-width: 0 }
 .q-head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline }
-.q-head .data { font-weight: 600 }
+.q-head .data { font-weight: 700; color: var(--ink); font-size: var(--fs-md) }
+.item-code { font-weight: 700; color: var(--ink) }
 .q-head > span, .rec-title, .v-row b, .vq-table td.nm, .dup { overflow-wrap: anywhere; min-width: 0 }   /* 띄어쓰기 없는 아주 긴 이름도 화면을 넘지 않게 */
 .q-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px }
 .q-meta .field input { width: 100%; text-align: left; font-family: var(--font-body) }
@@ -173,7 +174,9 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .q-table th:nth-child(1), .q-table td:nth-child(1) { position: sticky; left: 0; width: 44px; min-width: 44px; background: var(--surface); z-index: 1; text-align: center }
 .q-table th:nth-child(2), .q-table td:nth-child(2) { position: sticky; left: 44px; background: var(--surface); z-index: 1; box-shadow: 1px 0 0 var(--line) }
 .q-table tr.sel td { background: var(--ok-soft) }
-.q-table tr.nobid td { color: var(--muted) }
+.q-table tr.nobid td { color: var(--muted); background: var(--nb-bg) }
+.q-table tr.nobid input:disabled { background: var(--nb-bg); border-color: transparent; cursor: not-allowed }
+.nb-tag { display: inline-block; padding: 1px 8px; border-radius: var(--r-pill, 999px); background: var(--line); color: var(--ink); font: 700 var(--fs-xs) var(--font-body); letter-spacing: .02em }
 .q-table .rank { font: 600 var(--fs-sm) var(--font-data); text-align: center }
 .q-table .krw { font: var(--fs-sm) var(--font-data); text-align: right; white-space: nowrap }
 .v-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 6px 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-md) }
@@ -255,8 +258,11 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .vq-table td.in-cur { min-width: 76px } .vq-table td.in-alt { min-width: 120px }   /* 통화 글자가 잘리지 않게 */
 .vq-table textarea { font-family: var(--font-body); min-height: 30px; resize: vertical; line-height: 1.3 }
 .vq-table tr.vq.filled td.no { box-shadow: inset 3px 0 0 var(--ok) }
-.vq-table tr.vq.nobid td { opacity: .55 }
-.vq-table tr.vq.nobid td.in-price { opacity: 1 }
+.vq-table tr.vq.nobid td { background: var(--nb-bg); color: var(--muted) }   /* NO BID 줄: 흐리게가 아니라 회색 칸 · 입력 잠금 */
+.vq-table tr.vq.nobid input:disabled, .vq-table tr.vq.nobid select:disabled { background: var(--nb-bg); border-color: transparent; color: var(--muted); cursor: not-allowed; opacity: 1 }
+.vq-table tr.vq.nobid td.in-price input { font-weight: 700; color: var(--ink); letter-spacing: .02em }
+.vq-table tr.vq.nobid td.no { box-shadow: inset 3px 0 0 var(--muted) }
+.vq-table td.fx.code { color: var(--ink); font-weight: 700; font-size: var(--fs-md) }   /* Item code 잘 보이게 */
 .vq-table .c-price { width: 110px } .vq-table .c-cur { width: 76px } .vq-table .c-qty { width: 86px } .vq-table .c-uom { width: 64px }
 .vq-table .c-mfg { width: 150px } .vq-table .c-moq { width: 80px } .vq-table .c-lt { width: 90px } .vq-table .c-shelf { width: 110px } .vq-table .c-remark { width: 240px }
 .vq-split { display: block; margin-top: 4px; font-size: var(--fs-xs); white-space: nowrap }
@@ -819,8 +825,18 @@ table.list td.nw { white-space: nowrap }
 .vd-extra .vx-body { display: grid; gap: 8px; padding: 6px 0 4px }
 .vd-extra .vx-body p { margin: 0; font-size: var(--fs-xs) }
 .vx-rows { display: grid; gap: 6px }
+.rv-mode { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-sm); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm, 8px); background: var(--surface-2) }
+.rv-mode input { margin-top: 3px }
+.rv-lose { display: block; margin-top: 4px }
 .vx-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
-.vx-row input[data-x="name"] { width: 160px } .vx-row input[data-x="amount"] { width: 120px; text-align: right; font-family: var(--font-data) }
+.vx-row { flex-wrap: nowrap } .vx-row input[data-x="name"] { flex: 1 1 260px; min-width: 0; max-width: 520px } .vx-row input[data-x="amount"] { width: 130px; flex: none; text-align: right; font-family: var(--font-data) }
+.vx-row select { width: 84px; flex: none }
+.vx-headrow { font-size: var(--fs-xs); color: var(--muted); font-weight: 600 } .vx-headrow .vx-h-amt { width: 130px; text-align: right } .vx-headrow .vx-h-cur { width: 84px }
+.vd-extra > summary { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; list-style: none }
+.vd-extra > summary::-webkit-details-marker { display: none }
+.vd-extra > summary::before { content: '▸'; color: var(--muted); width: 12px } .vd-extra[open] > summary::before { content: '▾' }
+.vd-extra .vx-quick { min-height: 28px; padding: 0 10px; font-size: var(--fs-sm); margin-left: 4px }
+@media (max-width: 560px) { .vx-row { flex-wrap: wrap } .vx-headrow { display: none } }
 .vx-row input.missing { border-color: var(--warn) }
 .vx-tools { gap: 8px 16px; align-items: center; flex-wrap: wrap }
 #vxMov { width: 110px; text-align: right; font-family: var(--font-data); margin-left: 6px }
@@ -1975,10 +1991,11 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
 <div class="modal" id="rvModal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
   <div class="modal-box rv-box">
     <div class="panel-head"><h2 id="rvTitle">소요제기 · 견적요청서 수정</h2><span class="muted" id="rvFile"></span></div>
-    <p class="muted" style="margin:0">메일을 보낸 뒤에도 품목을 더하거나 빼고, 수량 · Need-by 를 고칠 수 있습니다. 한 줄 = Need-by 한 건이고, 같은 Item 은 견적요청서에서 한 줄로 합쳐집니다 (양식 1). 초록 줄은 새로 더한 품목, 노란 줄은 바뀐 줄입니다.</p>
+    <p class="muted" style="margin:0" id="rvLead">메일을 보낸 뒤에도 품목을 더하거나 빼고, 수량 · Need-by 를 고칠 수 있습니다. 한 줄 = Need-by 한 건이고, 같은 Item 은 견적요청서에서 한 줄로 합쳐집니다 (양식 1). 초록 줄은 새로 더한 품목, 노란 줄은 바뀐 줄입니다.</p>
     <div class="rv-wrap"><table class="list rv-tbl" id="rvTbl"></table></div>
     <div class="row spread"><button class="btn-ghost" id="rvAdd" type="button">+ 품목 추가</button><span class="rv-diff" id="rvDiff"></span></div>
     <p class="muted" style="margin:0">저장하면 견적요청서 파일을 같은 폴더에 새로 만들고, 예전 파일은 이름 끝에 "(수정 전 …)" 을 붙여 그대로 둡니다. 입력한 견적은 같은 Item 끼리 이어집니다. 그다음 <b>수정 메일 초안</b>(제목 앞 [Revised])을 만들어 다시 보냅니다.</p>
+    <label class="rv-mode" id="rvModeWrap"><input type="checkbox" id="rvFileOn"> <span><b>견적요청서 파일도 다시 만들기</b> (업체에 [Revised] 메일을 다시 보낼 때) — 끄면 파일 · 메일은 그대로 두고 이 기록의 자재만 고칩니다 (다른 곳에서 견적을 받은 자재를 넣거나, 이미 따로 진행한 자재를 뺄 때)</span></label>
     <div class="pk-foot"><span class="err" id="rvMsg"></span><div class="row"><button class="btn-ghost" id="rvCancel" type="button">취소</button><button class="btn" id="rvSave" type="button">저장하고 견적요청서 다시 만들기</button></div></div>
   </div>
 </div>
@@ -3118,7 +3135,7 @@ function pasteQuotes(c, v, grid, startI, startC) {
     if (i < 0 || i >= c.items.length || ci < 0 || ci >= Q_COLS.length) return;
     var key = Q_COLS[ci][0], q = qOf(c.items[i], v);
     val = String(val == null ? '' : val).trim();
-    q[key] = key === 'cur' ? normCur(val) : key === 'price' && /^no\s*bid$/i.test(val) ? 'NO BID' : val;
+    q[key] = key === 'cur' ? normCur(val) : key === 'price' ? nbNorm(val) : val;
     n++;
   };
   grid.forEach(function (r, ri) {
@@ -3262,6 +3279,13 @@ function qNum(v) {   // 서버 toNumber_ 과 같게: 천 단위 쉼표 · 띄어
   return isNaN(n) ? null : n;
 }
 function qFilled(q) { return !!(q && String(q.price || '').trim()); }
+/* NO BID: 'NO BID' 글자 또는 단가 0 (업체가 견적 불가 품목을 0 으로 보내는 경우가 많음) */
+function isNb(p) { var t = String(p == null ? '' : p).trim(); return /^no\s*bid$/i.test(t) || (t !== '' && qNum(t) === 0); }
+function nbNorm(p) { var t = String(p == null ? '' : p).trim(); return t && (isNb(t) || /^n$/i.test(t)) ? 'NO BID' : t; }   // 0 · n · no bid → 'NO BID'
+function vqLock(tr, on) {   // 견적 입력 창: NO BID 줄은 회색 · 입력 잠금 (Supplier Remarks 만 — NO BID 사유)
+  tr.classList.toggle('nobid', on);
+  tr.querySelectorAll('[data-f]').forEach(function (el) { if (el.dataset.f !== 'remark') el.disabled = on; });
+}
 function qOf(x, v) {   // 품목 x 의 업체 v 견적 (없으면 요청 수량·UOM 으로 시작)
   if (!x.quotes[v]) x.quotes[v] = { qty: String(x.src.qty), uom: x.src.uom || '' };
   return x.quotes[v];
@@ -3355,6 +3379,7 @@ function vendorListHtml(rec) {
   '<button class="btn-ghost" type="button" data-nrbulk="' + esc(rec.id) + '" title="여러 업체를 한 번에 회신 없음으로">회신 없음 한 번에</button>' +
   '<button class="btn-ghost" type="button" data-pqopen="' + esc(rec.id) + '" title="업체 견적서 · 엑셀 표를 머리글째 붙여넣기 — Supplier 열이 있으면 여러 업체를 한 번에">견적 표 붙여넣기</button>' +
   (!spotMade(rec) ? '<button class="btn-ghost" type="button" data-vedit="' + esc(rec.id) + '" title="메일 없이 견적을 입력할 업체를 더하거나 뺍니다">업체 추가 · 빼기</button>' : '') +
+  (!spotMade(rec) ? '<button class="btn-ghost" type="button" data-iedit="' + esc(rec.id) + '" title="메일 · 견적요청서 파일은 그대로 두고 자재를 더하거나 뺍니다 (다른 곳에서 견적 받은 자재 넣기 · 따로 진행한 자재 빼기)">자재 추가 · 빼기</button>' : '') +
   '<span class="row">' + (rec.quoteSheet ? '<a class="btn-ghost" href="' + esc(rec.quoteSheet) + '" target="_blank" rel="noopener">견적 입력용 시트 열기 ' + ic('ext') + '</a>'
     : '<button class="btn-ghost" type="button" data-qsheet="' + esc(rec.id) + '" title="업체별 탭에 Item code·이름·요청 수량·Need-by 를 채운 구글 시트">견적 입력용 시트 만들기</button>') +
   '<button class="btn" type="button" data-sum="' + esc(rec.id) + '">견적 종합 →</button></span></div>';
@@ -3371,6 +3396,7 @@ function bindVendorList(box) {
       bindNrPanel(box.querySelector('.nr-panel'), c, function () { refreshVendorList(rec); refreshProgress(rec); });
     };
   });
+  box.querySelectorAll('[data-iedit]').forEach(function (b) { b.onclick = function () { openRevise(recById(b.dataset.iedit), true); }; });
   box.querySelectorAll('[data-vedit]').forEach(function (b) { b.onclick = function () { var r = recById(b.dataset.vedit); openDraft(r.id, r.title, false, r.direct ? 'direct' : 'pick'); }; });
   box.querySelectorAll('[data-vendor]').forEach(function (b) {
     b.onclick = function () { openDrawer(recById(b.dataset.rec), b.dataset.vendor); };
@@ -3514,9 +3540,10 @@ function renderDrawer() {
       '<th class="in c-nb" title="이 품목은 견적 불가 (NO BID) — 체크하면 단가 칸에 NO BID">NO BID</th>' +
       Q_COLS.map(function (k) { return '<th class="in c-' + k[0] + (Q_OPT.indexOf(k[0]) >= 0 ? ' c-opt' : '') + '">' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     c.items.map(function (x, i) {
-      var q = qOf(x, v), it = x.src, nb = /^no\s*bid$/i.test(String(q.price || '').trim());
+      var q = qOf(x, v), it = x.src, nb = isNb(q.price);
+      if (nb && q.price !== 'NO BID') q.price = 'NO BID';   // 예전에 0 으로 넣은 값도 NO BID 로
       return '<tr class="vq' + (nb ? ' nobid' : '') + (qFilled(q) ? ' filled' : '') + '" data-i="' + i + '">' +
-        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx">' + esc(it.item) + '</td><td class="fx nm">' + esc(it.name || '') + '</td>' +
+        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx code">' + esc(it.item) + '</td><td class="fx nm">' + esc(it.name || '') + '</td>' +
         '<td class="fx">' + fmt(it.qty) + ' ' + esc(it.uom || '') + '</td><td class="fx">' + esc(needText(it)).replace(/, /g, '<br>') +
           (canSplit(x) ? '<button type="button" class="link-btn vq-split" data-split="' + i + '" title="Need-by 마다 단가 · 수량이 다르면 줄을 나눠 따로 입력 (모든 업체 같이)">Need-by별로 나누기</button>' : '') +
           (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(c, x)) + '</span>' : '') +
@@ -3525,7 +3552,7 @@ function renderDrawer() {
           (x.sk === 0 ? '<button type="button" class="link-btn vq-split" data-qmerge="' + i + '" title="나눈 수량을 다시 한 줄로 (첫 줄 견적을 씀)">수량 다시 합치기</button>' : '') + '</td>' +
         '<td class="in-nb"><input type="checkbox" data-nbc="' + i + '"' + (nb ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc((it.item || '') + ' NO BID') + '"></td>' +
         Q_COLS.map(function (k, ci) {
-          var dis = none ? ' disabled' : '', key = k[0];
+          var key = k[0], dis = none || (nb && key !== 'remark') ? ' disabled' : '';
           var el = key === 'cur' ? '<select data-f="cur" data-c="' + ci + '"' + dis + '><option value=""></option>' + Q_CURS.map(function (x2) { return '<option' + (q.cur === x2 ? ' selected' : '') + '>' + x2 + '</option>'; }).join('') + '</select>'
             : key === 'remark' ? '<textarea data-f="remark" data-c="' + ci + '" rows="' + Math.min(4, String(q.remark || '').split('\n').length) + '" placeholder="추가 비용 등"' + dis + '>' + esc(q.remark || '') + '</textarea>'
             : '<input data-f="' + key + '" data-c="' + ci + '" value="' + esc(q[key] || '') + '"' + (key === 'price' ? ' placeholder="단가 / NO BID"' : '') + dis + ' aria-label="' + esc((it.item || '') + ' ' + k[1]) + '">';
@@ -3538,7 +3565,7 @@ function renderDrawer() {
       q.price = k.checked ? 'NO BID' : (/^no\s*bid$/i.test(String(q.price || '').trim()) ? '' : q.price);
       var tr = k.closest('tr'), pr = tr.querySelector('[data-f="price"]');
       if (pr) pr.value = q.price || '';
-      tr.classList.toggle('nobid', k.checked); tr.classList.toggle('filled', qFilled(q));
+      vqLock(tr, k.checked); tr.classList.toggle('filled', qFilled(q));
       vdDirty();
     };
   });
@@ -3558,12 +3585,13 @@ function renderDrawer() {
     var x = c.items[+box.dataset.i], q = qOf(x, v);
     box.querySelectorAll('[data-f]').forEach(function (el) {
       var h = function (ev) {
-        if (el.dataset.f === 'price' && ev && ev.type === 'change' && /^n$/i.test(el.value.trim())) el.value = 'NO BID';   // 단가에 n 만 치고 나가면 NO BID
+        var chg = ev && ev.type === 'change';
+        if (el.dataset.f === 'price' && chg && nbNorm(el.value) === 'NO BID') el.value = 'NO BID';   // 단가에 n · 0 을 치고 나가면 NO BID
         q[el.dataset.f] = el.value;
         vdDirty();
         if (el.dataset.f === 'price') priceHint(el);
         if (el.dataset.f === 'cur') renderVdRates();
-        if (el.dataset.f === 'price') { var isNb = /^no\s*bid$/i.test(el.value.trim()); box.classList.toggle('nobid', isNb); box.classList.toggle('filled', qFilled(q)); var nbk = box.querySelector('[data-nbc]'); if (nbk) nbk.checked = isNb; }
+        if (el.dataset.f === 'price' && (chg || /^no\s*bid$/i.test(el.value.trim()))) { var nbNow = isNb(el.value); if (nbNow || box.classList.contains('nobid')) vqLock(box, nbNow); box.classList.toggle('filled', qFilled(q)); var nbk = box.querySelector('[data-nbc]'); if (nbk) nbk.checked = nbNow; }   // 치는 중의 0(0.5 등)은 나갈 때 판단
       };
       el.oninput = h; el.onchange = h;
     });
@@ -3609,6 +3637,7 @@ function priceHint(el) {
   if (!v) { h.className = 'vq-hint'; h.innerHTML = '단가를 적으세요 · 견적 불가는 <kbd>n</kbd> 또는 NO BID'; return; }
   if (/^no\s*bid$/i.test(v) || /^n$/i.test(v)) { h.className = 'vq-hint'; h.innerHTML = '<b>NO BID</b> 로 들어갑니다 (이 품목 견적 불가)'; return; }
   var n = qNum(v);
+  if (n === 0) { h.className = 'vq-hint'; h.innerHTML = '단가 <b>0</b> 은 <b>NO BID</b> 로 들어갑니다 (칸을 나가면 바뀜 · 0.5 처럼 계속 치면 단가)'; return; }
   if (n === null) { h.className = 'vq-hint bad'; h.innerHTML = '<b>' + esc(v) + '</b> 은(는) 숫자로 읽을 수 없습니다 — 단가 숫자 또는 NO BID (소수점은 . · 천 단위 , 는 빼고 읽음)'; return; }
   h.className = 'vq-hint'; h.innerHTML = '읽은 값 <b>' + esc(n.toLocaleString('en-US', { maximumFractionDigits: 6 })) + ' ' + esc((cur && cur.value) || '') + '</b>' + (String(n) !== v ? ' <span>(적은 값 ' + esc(v) + ')</span>' : '');
 }
@@ -3620,7 +3649,7 @@ $('vdBody').addEventListener('keydown', function (e) {
   var rowsV = [].slice.call($('vdBody').querySelectorAll('tr.vq')), at = rowsV.indexOf(tr), ci = el ? el.dataset.c : null;
   var cell = function (row, c) { return row && row.querySelector('[data-c="' + c + '"]'); };
   var tag = e.target.tagName;
-  if (e.altKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); var k = tr.querySelector('[data-nbc]'); if (k && !k.disabled) { k.checked = !k.checked; k.dispatchEvent(new Event('change')); } return; }
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); var k = tr.querySelector('[data-nbc]'); if (k && !k.disabled) { k.checked = !k.checked; k.dispatchEvent(new Event('change')); if (k.checked) { var nf = [].slice.call($('vdBody').querySelectorAll('tr.vq')).slice(at + 1).map(function (r) { return r.querySelector('[data-f="price"]:not([disabled])'); }).filter(Boolean)[0]; if (nf) nf.focus(); } } return; }
   if (!el) return;
   if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
     e.preventDefault();
@@ -3632,7 +3661,8 @@ $('vdBody').addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && tag !== 'TEXTAREA') dir = e.shiftKey ? -1 : 1;
   else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && tag === 'INPUT') dir = e.key === 'ArrowDown' ? 1 : -1;
   if (!dir) return;
-  var nx = cell(rowsV[at + dir], ci);
+  var r2 = at + dir, nx = cell(rowsV[r2], ci);
+  while (nx && nx.disabled) { r2 += dir; nx = cell(rowsV[r2], ci); }   // NO BID(잠긴) 줄은 건너뜀
   e.preventDefault();
   if (e.key === 'Enter' && tag === 'INPUT') el.dispatchEvent(new Event('change', { bubbles: true }));
   if (nx) { nx.focus(); if (nx.select) nx.select(); }
@@ -3652,17 +3682,20 @@ function renderVdExtra() {
   var c = quoteFor(dr.rec), v = dr.v, x = extraOf(c, v) || { costs: [] }, none = !!c.noReply[v];
   var box = $('vdExtra'), open = box.open;
   var curSel = function (val, attr) { return '<select ' + attr + '>' + Q_CURS.map(function (k) { return '<option' + (k === (val || 'USD') ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>'; };
-  box.innerHTML = '<summary><b>추가 비용 · 조건</b> <span class="muted">(선택)</span> <span class="vx-sum" id="vxSum">' + esc(extraSummary(extraOf(c, v))) + '</span></summary>' +
-    '<div class="vx-body"><p class="muted">업체 견적서에 운임 · 위험물 · 포장 같은 별도 비용, VAT 포함 단가, 최소주문금액이 있을 때만 적습니다. 없으면 비워 두세요. ' +
-      '추가 비용은 이 업체를 한 품목이라도 선정했을 때 구매내역서 합계에 들어갑니다.</p>' +
+  var nCost = (x.costs || []).length;
+  box.innerHTML = '<summary><b>추가금 · 조건</b> <span class="muted">(선택)</span> <span class="vx-sum" id="vxSum">' + esc(extraSummary(extraOf(c, v))) + '</span>' +
+      (none ? '' : '<button type="button" class="btn-ghost vx-quick" id="vxQuick" title="운임 · 위험물 · 포장 등 견적서의 별도 금액 (여러 개 가능)">+ 추가금</button>') + '</summary>' +
+    '<div class="vx-body"><p class="muted">업체 견적서에 운임 · 위험물 · 포장 같은 별도 금액이 있으면 <b>금액</b>과 <b>무엇 때문에 붙는지</b>를 적습니다. 여러 개면 <b>+ 추가금</b>으로 줄을 더합니다. ' +
+      '추가금은 이 업체를 한 품목이라도 선정했을 때 구매내역서 합계에 들어가고, 사유는 Supplier Remarks 에 적힙니다.</p>' +
+    (nCost ? '<div class="vx-row vx-headrow" aria-hidden="true"><span class="vx-h-amt">금액</span><span class="vx-h-cur">통화</span><span class="vx-h-why">사유 (무엇 때문에 붙는지)</span></div>' : '') +
     '<div class="vx-rows">' + (x.costs || []).map(function (k, i) {
-      return '<div class="vx-row"><input list="vxNames" data-x="name" data-i="' + i + '" value="' + esc(k.name || '') + '" placeholder="Freight" aria-label="비용 이름"' + (none ? ' disabled' : '') + '>' +
-        '<input data-x="amount" data-i="' + i + '" value="' + esc(k.amount == null ? '' : k.amount) + '" inputmode="decimal" placeholder="금액" aria-label="금액"' + (none ? ' disabled' : '') + '>' +
-        curSel(k.cur, 'data-x="cur" data-i="' + i + '" aria-label="통화"' + (none ? ' disabled' : '')) +
-        '<button type="button" class="qf-x" data-xdel="' + i + '" aria-label="이 비용 빼기"' + (none ? ' disabled' : '') + '>' + ic('x') + '</button></div>';
+      return '<div class="vx-row"><input data-x="amount" data-i="' + i + '" value="' + esc(k.amount == null ? '' : k.amount) + '" inputmode="decimal" placeholder="금액" aria-label="추가금 ' + (i + 1) + ' 금액"' + (none ? ' disabled' : '') + '>' +
+        curSel(k.cur, 'data-x="cur" data-i="' + i + '" aria-label="추가금 ' + (i + 1) + ' 통화"' + (none ? ' disabled' : '')) +
+        '<input list="vxNames" data-x="name" data-i="' + i + '" value="' + esc(k.name || '') + '" placeholder="예: Freight · Hazmat 위험물 · 소량 주문 수수료" aria-label="추가금 ' + (i + 1) + ' 사유"' + (none ? ' disabled' : '') + '>' +
+        '<button type="button" class="qf-x" data-xdel="' + i + '" aria-label="추가금 ' + (i + 1) + ' 빼기"' + (none ? ' disabled' : '') + '>' + ic('x') + '</button></div>';
     }).join('') + '</div>' +
     '<datalist id="vxNames">' + EXTRA_NAMES.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
-    '<div class="row vx-tools"><button type="button" class="btn-ghost" id="vxAdd"' + (none ? ' disabled' : '') + '>+ 비용 추가</button>' +
+    '<div class="row vx-tools"><button type="button" class="btn-ghost" id="vxAdd"' + (none ? ' disabled' : '') + '>+ 추가금' + (nCost ? ' 하나 더' : '') + '</button>' +
       '<label class="toggle" for="vxVat"><input type="checkbox" id="vxVat"' + (x.vat ? ' checked' : '') + (none ? ' disabled' : '') + '><span>단가가 VAT 포함 (비교 · 구매내역서는 /1.1)</span></label>' +
       '<label class="inline" for="vxMov">최소주문금액<input id="vxMov" inputmode="decimal" value="' + esc(x.mov && x.mov.amount != null ? x.mov.amount : '') + '" placeholder="없으면 비움"' + (none ? ' disabled' : '') + '>' +
         curSel(x.mov && x.mov.cur, 'id="vxMovCur" aria-label="최소주문금액 통화"' + (none ? ' disabled' : '')) + '</label></div>' +
@@ -3673,7 +3706,7 @@ function renderVdExtra() {
   box.open = open || !!(x.costs || []).length || !!x.inc || !!x.country;
   var save = function () {
     var cur = extraOf(c, v) || { costs: [] };
-    var costs = [].slice.call(box.querySelectorAll('.vx-row')).map(function (row) {
+    var costs = [].slice.call(box.querySelectorAll('.vx-rows .vx-row')).map(function (row) {
       return { name: row.querySelector('[data-x="name"]').value.trim(), amount: row.querySelector('[data-x="amount"]').value.trim(), cur: row.querySelector('[data-x="cur"]').value };
     });
     var movA = $('vxMov').value.trim();
@@ -3695,13 +3728,24 @@ function renderVdExtra() {
     var lastCur = (qOf(c.items[0] || { quotes: {}, src: {} }, v) || {}).cur;
     x2.costs.push({ name: '', amount: '', cur: lastCur || 'USD' });
     box.open = true; renderVdExtra();
-    var rows = box.querySelectorAll('.vx-row [data-x="name"]'); if (rows.length) rows[rows.length - 1].focus();
+    var rows = box.querySelectorAll('.vx-rows [data-x="amount"]'); if (rows.length) rows[rows.length - 1].focus();   // 금액부터
   };
+  if ($('vxQuick')) $('vxQuick').onclick = function (e) { e.preventDefault(); e.stopPropagation(); $('vxAdd').click(); };
+  box.querySelectorAll('.vx-rows input').forEach(function (el) {   // Enter: 금액 → 사유 → (마지막 줄이면) 새 줄
+    el.onkeydown = function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      var row = el.closest('.vx-row');
+      if (el.dataset.x === 'amount') { row.querySelector('[data-x="name"]').focus(); return; }
+      var nextRow = row.nextElementSibling;
+      if (nextRow) nextRow.querySelector('[data-x="amount"]').focus(); else if (el.value.trim()) $('vxAdd').click();
+    };
+  });
 }
 /* 견적 종합: 업체별 합계 (선정한 품목 + 추가 비용, VAT 제외) · 최소주문 미달 */
 function vendorKrw(c, v, x, q) {
   var n = qNum(q.qty), p = qNum(q.price), cur = q.cur, rate = cur === 'KRW' ? 1 : qNum(c.rates[cur]);
-  if (n === null || p === null || !rate) return null;
+  if (n === null || p === null || !rate || isNb(q.price)) return null;   // 단가 0 = NO BID (최저가로 세지 않음)
   var e = extraOf(c, v);
   return n * (e && e.vat ? p / 1.1 : p) * rate;
 }
@@ -3711,7 +3755,7 @@ function renderVendorTotals() {
     var sel = 0, nSel = 0, all = 0, nAll = 0, selCur = {}, miss = false;
     c.items.forEach(function (x) {
       var q = x.quotes[v];
-      if (!q || /^no\s*bid$/i.test(String(q.price || '').trim()) || qNum(q.price) === null) return;
+      if (!q || isNb(q.price) || qNum(q.price) === null) return;
       var k = vendorKrw(c, v, x, q);
       if (k === null) { miss = true; return; }
       all += k; nAll++;
@@ -4028,7 +4072,7 @@ function pqPlan() {   // 붙일 내용: [{i, v, vals}] + 못 찾은 P/N · 업�
       if (!f || f === 'pn' || f === 'vendor') return;
       var x = String(r[j] == null ? '' : r[j]).trim();
       if (!x && keepBlank) return;
-      if (f === 'price' && /^(no[\s-]*bid|n\/?b|no\s*quote|regret|declined?)$/i.test(x)) x = 'NO BID';
+      if (f === 'price' && (/^(no[\s-]*bid|n\/?b|no\s*quote|regret|declined?)$/i.test(x) || isNb(x))) x = 'NO BID';   // 0 도 NO BID
       if (f === 'cur') x = normCur(x);
       vals[f] = x;
     });
@@ -4323,14 +4367,14 @@ function renderQSum() {
           if (qs.noReply[v] && !state.qShowNone) return false;
           return !(state.qHideEmpty && !qs.noReply[v] && !qFilled(q0));
         }).map(function (v) {
-          var none = !!qs.noReply[v], q = x.quotes[v] || {};
-          var price = none ? 'NO BID' : (q.price || '—');
-          return '<tr data-v="' + esc(v) + '"' + (none ? ' class="nobid"' : '') + '><td><input type="radio" name="sel-' + i + '"' + (q.sel ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc(v) + ' 선정"></td><td class="nw">' + esc(v) + validTag(qs, v) + altTags(it, q, none) + (qfilesOf(qs.rec, v).length ? ' <a class="vclip" href="' + esc(qfilesOf(qs.rec, v)[0].url) + '" target="_blank" rel="noopener" title="붙인 견적서 열기">' + ic('clip') + '</a>' : '') + '</td>' +
-            '<td class="n data">' + esc(price) + '<span class="jump-slot"></span></td><td class="data">' + esc(none ? '' : q.cur || '') + '</td><td class="n data">' + esc(q.qty || '') + '</td>' +
+          var none = !!qs.noReply[v], q = x.quotes[v] || {}, nbq = none || isNb(q.price), lock = nbq && !q.sel;   // NO BID 줄: 회색 · 선정 · 검토 문구 잠금 (이미 선정돼 있으면 풀 수 있게 둠)
+          var price = nbq ? 'NO BID' : (q.price || '—');
+          return '<tr data-v="' + esc(v) + '"' + (nbq ? ' class="nobid"' : '') + '><td><input type="radio" name="sel-' + i + '"' + (q.sel ? ' checked' : '') + (lock ? ' disabled' : '') + ' aria-label="' + esc(v) + ' 선정"></td><td class="nw">' + esc(v) + validTag(qs, v) + altTags(it, q, none) + (qfilesOf(qs.rec, v).length ? ' <a class="vclip" href="' + esc(qfilesOf(qs.rec, v)[0].url) + '" target="_blank" rel="noopener" title="붙인 견적서 열기">' + ic('clip') + '</a>' : '') + '</td>' +
+            '<td class="n data">' + (nbq ? '<span class="nb-tag">NO BID</span>' : esc(price)) + '<span class="jump-slot"></span></td><td class="data">' + esc(nbq ? '' : q.cur || '') + '</td><td class="n data">' + esc(q.qty || '') + '</td>' +
             '<td class="krw"></td><td class="rank"></td><td class="data">' + esc(none ? '' : q.moq || '') + '</td><td class="data">' + esc(none ? '' : q.lt || '') + (none ? '' : ltDeadline(it, q.lt)) + '</td>' +
-            '<td class="nb-cell">' + (none ? '' : '<select data-f="nbMode" aria-label="' + esc(v) + ' Need-by"><option value="">소요제기와 동일</option><option value="adj"' + (q.nbMode === 'adj' ? ' selected' : '') + '>L/T 고려하여 조정</option></select>' +
+            '<td class="nb-cell">' + (nbq ? '' : '<select data-f="nbMode" aria-label="' + esc(v) + ' Need-by"><option value="">소요제기와 동일</option><option value="adj"' + (q.nbMode === 'adj' ? ' selected' : '') + '>L/T 고려하여 조정</option></select>' +
               '<input type="date" data-f="nbAdj" value="' + esc(q.nbAdj || '') + '"' + (q.nbMode === 'adj' ? '' : ' hidden') + ' aria-label="' + esc(v) + ' 조정 Need-by">') + '</td>' +
-            '<td class="ro">' + esc(none ? '회신 없음' : q.remark || '') + '</td><td><input class="w-rev" data-f="review" value="' + esc(q.review || '') + '" placeholder="선정 시 적기" aria-label="' + esc(v) + ' 검토 문구"' + (none ? ' disabled' : '') + '></td></tr>';
+            '<td class="ro">' + esc(none ? '회신 없음' : q.remark || '') + '</td><td><input class="w-rev" data-f="review" value="' + esc(q.review || '') + '" placeholder="' + (lock ? '' : '선정 시 적기') + '" aria-label="' + esc(v) + ' 검토 문구"' + (lock ? ' disabled' : '') + '></td></tr>';
         }).join('') + '</table></div>' +
       '<div class="row"><button class="link-btn" type="button" data-clear="' + i + '">선정 비우기 (시트에서 정하기)</button></div></div>';
   }).join('') || emptyHtml('items', '품목이 없습니다.');
@@ -4427,7 +4471,7 @@ function updateRanks() {
       tr.classList.toggle('sel', !!q.sel);
       var j = qs.noReply[tr.dataset.v] ? null : priceJump(q.price, q.cur, x.prev);
       tr.querySelector('.jump-slot').innerHTML = j ? '<span class="jump" title="직전 구매 ' + esc((j.year ? j.year + '년 ' : '') + fmt(j.prev) + ' ' + j.cur) + ' 대비">' + (j.pct > 0 ? '+' : '') + j.pct + '%</span>' : '';
-      tr.classList.toggle('nobid', !!qs.noReply[tr.dataset.v] || /^no\s*bid$/i.test(String(q.price || '').trim()));
+      tr.classList.toggle('nobid', !!qs.noReply[tr.dataset.v] || isNb(q.price));
     });
     var bi = krw.indexOf(sorted[0]);
     x.best = sorted.length ? { v: rows[bi].dataset.v, krw: sorted[0], gap: sorted.length > 1 ? Math.round((sorted[1] / sorted[0] - 1) * 100) : null, n: sorted.length } : null;
@@ -4502,7 +4546,7 @@ function renderQDecision() {
 function noQuoteItems() {   // 견적을 한 곳도 받지 못한 자재 (견적요청서 품목 번호)
   var ats = [];
   qs.items.forEach(function (x) { if (ats.indexOf(x.at) < 0) ats.push(x.at); });
-  return ats.filter(function (a) { return !qs.items.some(function (x) { return x.at === a && qs.vendors.some(function (v) { return !qs.noReply[v] && qFilled(x.quotes[v]) && !/^no\s*bid$/i.test(String(x.quotes[v].price).trim()); }); }); });
+  return ats.filter(function (a) { return !qs.items.some(function (x) { return x.at === a && qs.vendors.some(function (v) { return !qs.noReply[v] && qFilled(x.quotes[v]) && !isNb(x.quotes[v].price); }); }); });
 }
 function setSkip(at, on) { var b4 = Object.assign({}, qs.skipAt); if (on) qs.skipAt[at] = true; else delete qs.skipAt[at]; skipChanged(b4, true); }
 function skipChanged(before, quiet) {
@@ -4586,7 +4630,7 @@ function renderQBest() {
   $('qBest').innerHTML = !rows.length ? '' : '<h3>자재별 최저가 <span class="muted">(원화 환산 기준)</span></h3><div class="scroll"><table class="list qb-tbl"><tr><th>Item</th><th>최저가 업체</th><th class="n">원화 금액</th><th class="n">2위와 차이</th><th>선정</th></tr>' +
     rows.map(function (x) {
       var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
-      return '<tr><td><div class="data">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.name || x.src.desc || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
+      return '<tr><td><div class="data item-code">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.name || x.src.desc || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
         '<td class="n data">₩' + Math.round(x.best.krw).toLocaleString('ko-KR') + '</td><td class="n data">' + (x.best.gap === null ? '<span class="muted">견적 1곳</span>' : x.best.gap + '% 저렴') + '</td>' +
         '<td>' + (!sel ? '<span class="muted">아직</span>' : sel === x.best.v ? '<span class="best-tag">최저가 선정</span>' : esc(sel) + ' <span class="warn-txt">최저가 아님 · 검토 문구 확인</span>') + '</td></tr>';
     }).join('') + '</table></div>';
@@ -6383,16 +6427,35 @@ function renderRevise() {
   $('rvTbl').querySelectorAll('[data-rvdel]').forEach(function (b) { b.onclick = function () { rv.lines.splice(+b.dataset.rvdel, 1); renderRevise(); }; });
   rvDiff();
 }
+function rvQuoted() {   // 자재(Item) → 견적을 입력한 업체들
+  var r = rv.rec, out = {};
+  ((r.quote || {}).items || []).forEach(function (x) {
+    var it = (r.items || [])[x.at]; if (!it) return;
+    var k = rvKey(it), vs = Object.keys(x.quotes || {}).filter(function (v) { var q = x.quotes[v] || {}; return !q.noReply && String(q.price || '').trim(); });
+    if (vs.length) out[k] = (out[k] || []).concat(vs.filter(function (v) { return (out[k] || []).indexOf(v) < 0; }));
+  });
+  return out;
+}
 function rvDiff() {
   var o = [], n = [];
   rv.orig.forEach(function (l) { var k = rvKey(l); if (k && o.indexOf(k) < 0) o.push(k); });
   rv.lines.forEach(function (l) { var k = rvKey(l); if (k && n.indexOf(k) < 0) n.push(k); });
   var add = n.filter(function (k) { return o.indexOf(k) < 0; }), del = o.filter(function (k) { return n.indexOf(k) < 0; });
-  $('rvDiff').innerHTML = '기존 ' + rv.orig.length + '줄 → <b>' + rv.lines.length + '줄</b>' + (add.length ? ' · <b class="add">추가 ' + esc(add.join(', ')) + '</b>' : '') + (del.length ? ' · <b class="del">빠짐 ' + esc(del.join(', ')) + '</b>' : '');
+  var quoted = rvQuoted(), lose = del.filter(function (k) { return quoted[k]; });
+  $('rvDiff').innerHTML = '기존 ' + rv.orig.length + '줄 → <b>' + rv.lines.length + '줄</b>' + (add.length ? ' · <b class="add">추가 ' + esc(add.join(', ')) + '</b>' : '') + (del.length ? ' · <b class="del">빠짐 ' + esc(del.join(', ')) + '</b>' : '') +
+    (lose.length ? '<span class="err rv-lose">⚠ 견적을 입력한 자재: ' + esc(lose.map(function (k) { return k + ' (' + quoted[k].join(', ') + ')'; }).join(' · ')) + ' — 저장하면 그 견적도 빠집니다</span>' : '');
+  rv.lose = lose;
 }
-function openRevise(r) {
+function rvMode() {   // 파일 다시 만들기 켬/끔에 따라 제목 · 버튼 글
+  var r = rv.rec, file = !r.direct && $('rvFileOn').checked;
+  $('rvTitle').textContent = file ? '소요제기 · 견적요청서 수정' : '자재 추가 · 빼기';
+  $('rvSave').textContent = file ? '저장하고 견적요청서 다시 만들기' : r.direct ? '저장 (품목만 고침)' : '저장 (메일 · 견적요청서 파일은 그대로)';
+}
+function openRevise(r, quiet) {   // quiet: 자재 추가 · 빼기 (파일 · 메일 그대로)
   rv.rec = r; rv.orig = rfqLinesOf(r.items); rv.lines = rfqLinesOf(r.items);
-  $('rvSave').textContent = r.direct ? '저장 (품목만 고침)' : '저장하고 견적요청서 다시 만들기';
+  $('rvModeWrap').hidden = !!r.direct;
+  $('rvFileOn').checked = !quiet && !r.direct;
+  $('rvFileOn').onchange = rvMode; rvMode();
   $('rvFile').textContent = r.title; $('rvMsg').textContent = '';
   twoStepReset($('rvCancel'));
   $('rvModal').hidden = false;
@@ -6421,12 +6484,14 @@ $('rvSave').onclick = function () {
   var miss = lines.filter(function (l) { return !String(l.name || '').trim() || !(parseFloat(String(l.qty).replace(/,/g, '')) > 0); });
   if (!lines.length) { $('rvMsg').textContent = '품목이 한 줄 이상 있어야 합니다.'; return; }
   if (miss.length) { $('rvMsg').textContent = 'Item name 과 수량(0보다 큼)을 적어 주세요: ' + miss.map(function (l) { return l.item || '(빈 Item)'; }).join(', '); return; }
-  var b = this, r = rv.rec;
+  var b = this, r = rv.rec, noFile = !r.direct && !$('rvFileOn').checked;
+  if (rv.lose && rv.lose.length && !b.dataset.ok) { twoStep(b, '견적도 빼고 저장', 4000); $('rvMsg').textContent = '견적을 입력한 자재를 뺍니다. 맞으면 한 번 더 누르세요.'; return; }
+  twoStepReset(b);
   b.disabled = true; $('rvMsg').textContent = '';
-  call('apiReviseRfq', { recordId: r.id, baseDate: $('base').value, items: lines.map(function (l) { var o = {}; Object.keys(l).forEach(function (k) { o[k] = k === 'qty' ? parseFloat(String(l.qty).replace(/,/g, '')) : l[k]; }); return o; }) }).then(function (d) {
+  call('apiReviseRfq', { recordId: r.id, noFile: noFile, baseDate: $('base').value, items: lines.map(function (l) { var o = {}; Object.keys(l).forEach(function (k) { o[k] = k === 'qty' ? parseFloat(String(l.qty).replace(/,/g, '')) : l[k]; }); return o; }) }).then(function (d) {
     $('rvModal').hidden = true;
     delete state.qcache[r.id];   // 견적 입력은 새 품목 순서로 다시
-    if (r.direct) { toast('<b>품목을 고쳤습니다</b><span class="muted">입력한 견적은 같은 Item 끼리 이어집니다</span>'); loadRecords(); return; }
+    if (r.direct || noFile) { toast('<b>' + (noFile ? '자재를 고쳤습니다' : '품목을 고쳤습니다') + '</b><span class="muted">' + (d.rev && d.rev.added && d.rev.added.length ? '추가 ' + esc(d.rev.added.join(', ')) + ' · ' : '') + (d.rev && d.rev.removed && d.rev.removed.length ? '빠짐 ' + esc(d.rev.removed.join(', ')) + ' · ' : '') + (noFile ? '메일 · 견적요청서 파일은 그대로 · ' : '') + '입력한 견적은 같은 Item 끼리 이어집니다</span>'); loadRecords(); return; }
     var t = toast('<b>견적요청서를 고쳤습니다 (수정 ' + d.rev.no + '회)</b><span class="muted">' + (d.rev.added.length ? '추가 ' + esc(d.rev.added.join(', ')) + ' · ' : '') + (d.rev.removed.length ? '빠짐 ' + esc(d.rev.removed.join(', ')) + ' · ' : '') + '예전 파일은 "(수정 전 …)" 으로 남김</span>' +
       '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">새 견적요청서 열기 ' + ic('ext') + '</a><button type="button" class="btn" data-rvmail>수정 메일 초안 만들기 ([Revised])</button>');
     loadRecords().then(function () {

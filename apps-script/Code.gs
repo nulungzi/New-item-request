@@ -1224,20 +1224,23 @@ function apiReviseRfq_(payload) {
   var stamp0 = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
   // 견적 옮기기는 잠금 안에서 지금 값으로 (파일을 만드는 사이 다른 창에서 입력한 견적도 같이 옮김)
   var out = {};
-  var revise = function (stamp, extra) {
+  var revise = function (stamp, extra, quiet) {   // quiet: 자재 추가 · 빼기 (파일 · 메일 그대로) — [Revised] 메일용 수정 회차(rev)는 그대로 둠
     return function (cur) {
       var m = remapRfqQuote_(cur.items || [], (cur.quote || {}).items, rows), q = {};
       Object.keys(cur.quote || {}).forEach(function (k) { q[k] = cur.quote[k]; });
       q.items = m.quoteItems; q.savedAt = new Date().toISOString();
       var rv = { no: ((cur.rev && cur.rev.no) || 0) + 1, at: stamp, added: m.added, removed: m.removed, before: (cur.items || []).length, after: rows.length,
         changes: rfqChanges_(cur.items || [], rows) };   // [Revised] 메일의 바뀐 내용 표
-      cur.items = rows; cur.quote = q; cur.rev = rv;
+      cur.items = rows; cur.quote = q;
+      if (quiet) { rv.no = (cur.rev && cur.rev.no) || 0; rv.quiet = true; } else cur.rev = rv;
       Object.keys(extra || {}).forEach(function (k) { cur[k] = extra[k]; });
       out.rev = rv;
     };
   };
-  if (rec.direct) {   // 견적 직접 입력: 파일이 없으니 품목과 견적만 고침
-    updateRecord_(found, { edit: revise(stamp0), log: '견적요청서 수정 (직접 입력)', logDetail: ['품목 ' + (rec.items || []).length + ' → ' + rows.length + '줄'] });
+  if (rec.direct || payload.noFile) {   // 견적 직접 입력(파일 없음) · 자재 추가 · 빼기(파일 · 메일 그대로): 기록의 품목과 견적만 고침
+    updateRecord_(found, { edit: revise(stamp0, null, !rec.direct), log: rec.direct ? '견적요청서 수정 (직접 입력)' : '자재 추가 · 빼기 (메일 없음)',
+      logDetail: ['품목 ' + (rec.items || []).length + ' → ' + rows.length + '줄'] });
+    if (out.rev && !rec.direct && (out.rev.added.length || out.rev.removed.length)) out.rev.note = '견적요청서 파일 · 보낸 메일은 그대로';
     return { url: '', name: rec.title, rev: out.rev };
   }
   var items = rows.map(function (it) { var o = {}; Object.keys(it).forEach(function (k) { o[k] = it[k]; }); o.needBy = toDate_(it.needBy); return o; });

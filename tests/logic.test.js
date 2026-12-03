@@ -1069,3 +1069,9 @@ test('업체 물종: 물종 열(쉼표) 읽기 · 여러 줄 합치기 · 이름
   assert.strictEqual(L.vendorRow_(v, { name: 'NEW', email: 'n@new.com', isNew: true, cats: ['metal', 'HARDWARE'] })[6], 'Metal, Hardware');
   assert.strictEqual(L.vendorCols_([['업체명', '이메일']]).cg, -1);   // 물종 열이 없어도 그대로
 });
+
+test('NO BID: 단가 0 도 NO BID (통화 · 견적 여부에서 빠짐)', () => {
+  assert.deepStrictEqual(['NO BID', 'no bid', '0', '0.00', 0, '$0', '0 USD', '0.5', '', null, '12'].map(v => L.isNoBid_(v)), [true, true, true, true, true, true, true, false, false, false, false]);
+  const items = [{ item: 'K1', quotes: { A: { price: '0', cur: 'EUR' }, B: { price: '10', cur: 'USD' } } }];
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(L.spotCurrencies_(items, ['A', 'B']))), ['USD']);
+});

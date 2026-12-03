@@ -162,7 +162,7 @@ function spotCurrencies_(items, vendors, extra) {
       var q = (it.quotes || {})[v];
       if (!q || q.noReply) return;
       var pr = String(q.price == null ? '' : q.price).trim();
-      if (pr && !/^no\s*bid$/i.test(pr)) add(q.cur);
+      if (pr && !isNoBid_(pr)) add(q.cur);
     });
   });
   return out;
@@ -213,6 +213,8 @@ function fmtDate_(d) {
  * 글자 → 숫자. 천 단위 쉼표(1,234.50)와 띄어쓰기, 앞뒤의 통화 표시($ € ¥ ₩ £ · USD 12 · 12원)는 빼고 읽음.
  * 쉼표는 늘 천 단위로 봄 (유럽식 소수점 쉼표 12,50 은 쓰지 않음)
  */
+/** 견적 단가가 NO BID 인지: 'NO BID' 글자 또는 0 (업체가 견적 불가 품목을 0 으로 보내는 경우가 많음) */
+function isNoBid_(p) { var t = String(p == null ? '' : p).trim(); return /^no\s*bid$/i.test(t) || (t !== '' && toNumber_(t) === 0); }
 function toNumber_(v) {
   if (typeof v === 'number') return v;
   var s = String(v == null ? '' : v).replace(/[,\s\u00a0]/g, '')
@@ -1726,7 +1728,7 @@ function quoteSheetSelected_(values) {
     if (r[0] !== true && String(r[0]).toUpperCase() !== 'TRUE') return;
     if (!String(r[5] || '').trim()) return;
     var price = r[33];
-    if (/^no\s*bid$/i.test(String(price || '').trim())) return;
+    if (isNoBid_(price)) return;
     out.push({ item: itemKey_(r[5]), desc: String(r[6] || ''), supplier: String(r[29] || ''), qty: r[30], mfg: String(r[31] || ''), uom: String(r[32] || ''),
       price: price, cur: String(r[34] || ''), lt: String(r[37] || ''), reason: String(r[1] || ''), supplierName: String(r[SPOT.Q_SUP - 1] || '') });
   });
@@ -1895,7 +1897,7 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
       set(Q, r, 30, txt_(v));
       var put = function (c, x) { if (x !== undefined && x !== null && String(x).trim() !== '') set(Q, r, c, txt_(x)); };   // 업체가 적은 값 (수식 아님)
       if (q.noReply) q = { qty: q.qty, uom: q.uom, price: 'NO BID', remark: q.remark || '회신 없음' };   // 회신 없음 = NO BID 로 회색 줄
-      var xv = fx ? null : XC[v], nobid = /^no\s*bid$/i.test(String(q.price || '').trim());
+      var xv = fx ? null : XC[v], nobid = isNoBid_(q.price);
       var vat = xv && xv.vat && !nobid && toNumber_(q.price) !== null;   // VAT 포함 견적: VAT 제외(/1.1) 단가로 비교 · 기재
       var rmk = [q.remark || '', q.alt ? '대체품 제안: ' + q.alt : '', vat ? 'VAT 포함 견적 ' + qtyText_(toNumber_(q.price)) + ' → VAT 제외 /1.1' : '',
         xv && !noted[v] && !q.noReply && !nobid ? extraNote_(xv) : ''].filter(function (t) { return String(t).trim(); }).join(' / ');
@@ -1904,7 +1906,7 @@ function buildSpotPlan_(items, vendors, rates, base, schedule, extra) {
       put(34, nobid ? 'NO BID' : vat ? exVat_(q.price) : num(q.price));
       put(35, q.cur ? String(q.cur).toUpperCase() : ''); put(37, q.moq); put(38, q.lt); put(SPOT.Q_SHELF, q.shelf); put(SPOT.Q_REMARK, rmk);
       // AM Need-by 구분 · AN 조정 Need-by: 견적이 있는 줄만 (L/T 때문에 바꾼 날짜가 있으면 조정)
-      var quoted = fx || (String(q.price == null ? '' : q.price).trim() && !/^no\s*bid$/i.test(String(q.price).trim()));
+      var quoted = fx || (String(q.price == null ? '' : q.price).trim() && !isNoBid_(q.price));
       var adj = !fx && q.nbMode === 'adj' && toDate_(q.nbAdj);
       if (quoted) set(Q, r, SPOT.Q_NBMODE, adj ? SPOT.NB_ADJ : SPOT.NB_SAME);
       if (adj) set(Q, r, SPOT.Q_NBADJ, { date: fmtDate_(adj) });
@@ -2135,7 +2137,7 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
   var XC = extra.costs || {}, xlines = extraLines_(XC, vendors), noted = {};
   var names = hwNames_(vendors, extra.vendorInfo), nameOf = {};
   vendors.forEach(function (v, j) { nameOf[v] = names[j]; });
-  var quoted = function (q) { var pr = String(q && q.price == null ? '' : q && q.price).trim(); return !!(q && !q.noReply && pr && !/^no\s*bid$/i.test(pr) && toNumber_(pr) !== null); };
+  var quoted = function (q) { var pr = String(q && q.price == null ? '' : q && q.price).trim(); return !!(q && !q.noReply && pr && !isNoBid_(pr) && toNumber_(pr) !== null); };
   var curOfQ = function (q) { return String((q && q.cur) || 'USD').trim().toUpperCase() || 'USD'; };
 
   // 통화: 견적 낸 업체 · 계약 줄 · 추가 비용 (USD · EUR · JPY · SGD · KRW 순)
@@ -2172,7 +2174,7 @@ function buildHwPlan_(items, vendors, rates, base, schedule, extra) {
     rows.forEach(function (v) {
       var r = qRow++, q0 = it.fixed ? pick[i].q : (it.quotes || {})[v] || {}, sel = !!(pick[i] && pick[i].v === v);
       var q = q0.noReply ? { price: 'NO BID', remark: q0.remark || '회신 없음' } : q0, ok = it.fixed || quoted(q);
-      var nobid = /^no\s*bid$/i.test(String(q.price || '').trim());
+      var nobid = isNoBid_(q.price);
       var xv = it.fixed ? null : XC[v], vat = ok && xv && xv.vat;
       add({ op: 'fmt', s: Q, r: r, from: HW.P_Q_ROW, c1: 1, c2: HW.Q_LAST, fs: HW.PROTO });
       set(Q, r, 1, sel);
