@@ -251,7 +251,12 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .vq-table th.in { color: var(--ink) }
 .vq-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: middle }
 .vq-table td.fx { color: var(--muted); font-family: var(--font-data); font-size: var(--fs-sm); white-space: nowrap; background: var(--surface) }
-.vq-table td.fx.nm { font-family: var(--font-body); color: var(--ink); white-space: normal; min-width: 130px; max-width: 220px }
+.vq-table td.fx.nm { font-family: var(--font-body); color: var(--ink); white-space: normal; width: 220px; min-width: 220px; max-width: 220px }
+/* 긴 Description: 칸을 늘리지 않고 두 줄 높이에서 스크롤 막대 (전체 글은 마우스를 올리면) */
+.desc-clip { display: block; max-height: 2.9em; line-height: 1.45; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; padding-right: 4px }
+.desc-clip::-webkit-scrollbar { width: 6px } .desc-clip::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px } .desc-clip::-webkit-scrollbar-track { background: var(--surface-2); border-radius: 3px }
+@supports not selector(::-webkit-scrollbar) { .desc-clip { scrollbar-width: thin } }
+.q-head .q-desc { display: inline-block; vertical-align: top; max-width: min(420px, 100%) }
 .vq-table td.sticky, .vq-table th.sticky { position: sticky; left: 0; z-index: 1 }
 .vq-table th.sticky { z-index: 3 }
 .vq-table input, .vq-table select, .vq-table textarea { width: 100%; min-width: 0; padding: 5px 6px; font: var(--fs-sm) var(--font-data); text-align: left; border-radius: 4px }
@@ -3470,6 +3475,8 @@ function vdFoldInit() {
     var wrap = e.target.closest && e.target.closest('.vq-wrap');
     if (!wrap || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     var now = e.timeStamp || performance.now(), dy = e.deltaY, max = vdFoldMax();
+    var dc = e.target.closest('.desc-clip');   // 긴 Description 칸 안에서는 그 칸부터 스크롤
+    if (dc && dc.scrollHeight > dc.clientHeight + 1 && (dy > 0 ? dc.scrollTop + dc.clientHeight < dc.scrollHeight - 1 : dc.scrollTop > 0)) return;
     if (now - wg.t > 220) wg = { block: '', moved: false };
     wg.t = now;
     if (dy > 0) {
@@ -3552,7 +3559,7 @@ function renderDrawer() {
       var q = qOf(x, v), it = x.src, nb = isNb(q.price);
       if (nb && q.price !== 'NO BID') q.price = 'NO BID';   // 예전에 0 으로 넣은 값도 NO BID 로
       return '<tr class="vq' + (nb ? ' nobid' : '') + (qFilled(q) ? ' filled' : '') + '" data-i="' + i + '">' +
-        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx code">' + esc(it.item) + '</td><td class="fx nm">' + esc(it.desc || it.name || '') + '</td>' +
+        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx code">' + esc(it.item) + '</td><td class="fx nm"><div class="desc-clip" title="' + esc(it.desc || it.name || '') + '">' + esc(it.desc || it.name || '') + '</div></td>' +
         '<td class="fx">' + fmt(it.qty) + ' ' + esc(it.uom || '') + '</td><td class="fx">' + esc(needText(it)).replace(/, /g, '<br>') +
           (canSplit(x) ? '<button type="button" class="link-btn vq-split" data-split="' + i + '" title="Need-by 마다 단가 · 수량이 다르면 줄을 나눠 따로 입력 (모든 업체 같이)">Need-by별로 나누기</button>' : '') +
           (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(c, x)) + '</span>' : '') +
@@ -4357,7 +4364,7 @@ function renderQSum() {
     var it = x.src;
     return '<div class="q-item' + (qs.fold[i] ? ' fold' : '') + (qs.skipAt[x.at] ? ' skip' : '') + '" data-i="' + i + '">' +
       '<div class="q-head"><label class="q-incl" title="체크를 풀면 이번 구매내역서에서 빼고, 만들 때 남은 자재만 담은 다음 차수 견적요청서로 이어서 견적을 받습니다"><input type="checkbox" data-qskip="' + x.at + '"' + (qs.skipAt[x.at] ? '' : ' checked') + '> 이번에 넣기</label>' +
-        '<button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span class="q-desc">' + esc(it.desc || it.name || '') + '</span>' +
+        '<button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span class="q-desc desc-clip" title="' + esc(it.desc || it.name || '') + '">' + esc(it.desc || it.name || '') + '</span>' +
         '<span data-pick></span><span class="q-flags" data-flags></span>' +
         (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(qs, x)) + '</span>' : '') +
         (it.name && it.desc ? '<span class="muted">' + esc(it.name) + '</span>' : '') + '<span class="muted data">수량 ' + fmt(it.qty) + ' ' + esc(it.uom || '') + ' · Need-by ' + esc(needText(it)) + '</span></div>' +
@@ -4639,7 +4646,7 @@ function renderQBest() {
   $('qBest').innerHTML = !rows.length ? '' : '<h3>자재별 최저가 <span class="muted">(원화 환산 기준)</span></h3><div class="scroll"><table class="list qb-tbl"><tr><th>Item</th><th>최저가 업체</th><th class="n">원화 금액</th><th class="n">2위와 차이</th><th>선정</th></tr>' +
     rows.map(function (x) {
       var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
-      return '<tr><td><div class="data item-code">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.desc || x.src.name || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
+      return '<tr><td><div class="data item-code">' + esc(x.src.item) + '</div><div class="desc desc-clip" title="' + esc(x.src.desc || x.src.name || '') + '">' + esc(x.src.desc || x.src.name || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
         '<td class="n data">₩' + Math.round(x.best.krw).toLocaleString('ko-KR') + '</td><td class="n data">' + (x.best.gap === null ? '<span class="muted">견적 1곳</span>' : x.best.gap + '% 저렴') + '</td>' +
         '<td>' + (!sel ? '<span class="muted">아직</span>' : sel === x.best.v ? '<span class="best-tag">최저가 선정</span>' : esc(sel) + ' <span class="warn-txt">최저가 아님 · 검토 문구 확인</span>') + '</td></tr>';
     }).join('') + '</table></div>';
