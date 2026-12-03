@@ -228,7 +228,12 @@ main { max-width: 1600px; margin: 0 auto; display: grid; gap: 18px }
 .drawer-head h2 { font-size: var(--fs-xl) }
 .drawer-x { font-size: var(--fs-lg); width: 36px }
 .drawer-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line) }
-.drawer-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 14px 20px; display: grid; gap: 10px; align-content: start; overscroll-behavior: contain }
+/* 도구 · 파일 · 환율 · 표를 한 덩어리로 스크롤: 아래로 내리면 위가 먼저 접히고 표가 창 높이만큼 커짐 (표 머리글은 표 안에서 고정) */
+.vd-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin }
+.drawer-body { padding: 14px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start }
+.drawer-body .vq-wrap { max-height: var(--vq-max, 60vh) }
+.vd-fold { flex: none; align-self: center; margin-left: auto; min-height: var(--ctl-md); padding: 0 12px; font-size: var(--fs-sm); white-space: nowrap }
+.vd-fold[aria-expanded="false"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
 .drawer-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--line) }
 .toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: var(--fs-md) }
 .toggle:has(input:checked) { background: var(--surface-2); border-color: var(--muted); color: var(--muted) }
@@ -1816,10 +1821,12 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="vdTitle">
     <header class="drawer-head">
       <div><div class="eyebrow" id="vdRfq"></div><div id="vdWho"><h2 id="vdTitle"></h2><div class="muted" id="vdMeta"></div></div><span class="vd-save" id="vdSaveState" aria-live="polite"></span></div>
+      <button class="btn-ghost vd-fold" id="vdFold" type="button" aria-controls="vdScroll" title="위 도구 · 파일 · 환율을 접고 견적 표를 크게 봅니다 (표를 아래로 스크롤해도 위가 접힘)">▲ 위 접기</button>
       <button class="btn-x drawer-x" id="vdClose" type="button" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="vd-progress" aria-hidden="true"><i id="vdBar"></i></div>
     </header>
     <nav class="vd-steps" id="vdSteps" aria-label="업체"></nav>
+    <div class="vd-scroll" id="vdScroll">
     <div class="drawer-tools">
       <label class="toggle" for="vdNoReply"><input type="checkbox" id="vdNoReply"><span>회신 없음</span></label>
       <label class="inline" for="vdCur">통화 일괄<select id="vdCur"><option value="">선택</option></select></label>
@@ -1834,6 +1841,7 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
     <input type="file" id="vdFile" multiple hidden accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.png,.jpg,.jpeg,.msg,.eml,.zip">
     <div class="vd-rates" id="vdRates" hidden></div>
     <div class="drawer-body" id="vdBody"></div>
+    </div>
     <footer class="drawer-foot">
       <div class="row"><button class="btn-ghost" id="vdPrev" type="button">← 이전 업체</button><button class="btn-ghost" id="vdNext" type="button">다음 업체 →</button></div>
       <div class="row"><span class="muted" id="vdSaved"></span><button class="btn" id="vdDone" type="button">저장하고 닫기</button></div>
@@ -3396,13 +3404,47 @@ function refreshVendorList(rec) {
 
 /* 업체 견적 입력 창 (가운데 팝업) */
 var dr = { rec: null, v: null, closing: null, busy: false };
+/* 견적 입력 창 위 접기: 도구 · 파일 · 환율 줄과 표가 한 스크롤(#vdScroll). 표 높이 = 스크롤 창 높이 →
+   끝까지 내리면 위는 안 보이고 표만 창을 채움. 표 위에서 휠을 내리면 위부터 접고, 올리면 표 맨 위에서 위를 다시 펼침 */
+function vdFoldMax() { var sc = $('vdScroll'); return Math.max(0, sc.scrollHeight - sc.clientHeight); }
+function vdFitTable() {
+  var sc = $('vdScroll'); if (!sc || $('vDrawer').hidden) return;
+  sc.style.setProperty('--vq-max', Math.max(180, sc.clientHeight - 14) + 'px');   // 14 = 표 아래 여백 (접으면 표 머리글이 창 위에 딱 붙음)
+  vdFoldSync();
+}
+function vdFoldSync() {
+  var sc = $('vdScroll'), b = $('vdFold'), max = vdFoldMax(), folded = max > 4 && sc.scrollTop >= max - 4;
+  b.hidden = max <= 4;   // 접을 것이 없으면(창이 아주 크면) 버튼 숨김
+  b.setAttribute('aria-expanded', folded ? 'false' : 'true');
+  b.textContent = folded ? '▼ 위 펼치기' : '▲ 위 접기';
+  if (max > 4 && dr.foldMem !== folded && !dr.foldAuto) { dr.foldMem = folded; try { localStorage.setItem('vdFolded', folded ? '1' : ''); } catch (e) { } }
+}
+function vdFold(on, smooth) {
+  var sc = $('vdScroll');
+  sc.scrollTo({ top: on ? vdFoldMax() : 0, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+}
+function vdFoldInit() {
+  var sc = $('vdScroll');
+  $('vdFold').onclick = function () { vdFold($('vdFold').getAttribute('aria-expanded') !== 'false', true); };
+  sc.addEventListener('scroll', vdFoldSync, { passive: true });
+  sc.addEventListener('wheel', function (e) {   // 표 안에서 휠: 내릴 때는 위를 먼저 접고, 올릴 때는 표 맨 위에서 위를 펼침
+    var wrap = e.target.closest && e.target.closest('.vq-wrap');
+    if (!wrap || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * sc.clientHeight : e.deltaY, max = vdFoldMax();
+    if (dy > 0 && sc.scrollTop < max - 1) { e.preventDefault(); sc.scrollTop = Math.min(max, sc.scrollTop + dy); }
+    else if (dy < 0 && wrap.scrollTop <= 0 && sc.scrollTop > 0) { e.preventDefault(); sc.scrollTop = Math.max(0, sc.scrollTop + dy); }
+  }, { passive: false });
+  if (window.ResizeObserver) new ResizeObserver(vdFitTable).observe(sc); else window.addEventListener('resize', vdFitTable);
+}
 function openDrawer(rec, v) {
   dr.rec = rec; dr.v = v;
   var c = quoteFor(rec);
+  if (!dr.foldInit) { dr.foldInit = true; vdFoldInit(); try { dr.foldMem = localStorage.getItem('vdFolded') === '1'; } catch (e) { dr.foldMem = false; } }
   renderDrawer();
   var w = $('vDrawer');
   clearTimeout(dr.closing);
   w.hidden = false;
+  dr.foldAuto = true; vdFitTable(); vdFold(dr.foldMem); dr.foldAuto = false; vdFoldSync();   // 지난번에 접어 두었으면 접힌 채로 엶
   requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add('open'); }); });
   setTimeout(function () { var f = $('vdBody').querySelector('[data-f="price"]:not([disabled])') || $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); }, 230);
   void c;
@@ -3512,6 +3554,7 @@ function renderDrawer() {
   $('vdBody').classList.toggle('compact', vqCols() === 'basic');
   document.querySelectorAll('[data-cols]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cols === vqCols()); });
   vdSaveState(c.vdState || '');
+  vdFoldSync();
 }
 var Q_OPT = ['mfg', 'moq', 'shelf', 'alt'];   // 기본 칸 보기에서 숨기는 칸
 function vqCols() { try { return localStorage.getItem('vqCols') || 'all'; } catch (e) { return 'all'; } }
@@ -3846,7 +3889,7 @@ function goVendor(nv, dir) {   // 이전/다음 업체로: 저장하고 밀어�
   clearTimeout(dr.autoT);
   var note = function () { saving.then(function () { if (dr.v === nv) { $('vdSaved').textContent = '✓ ' + from + ' 저장됨'; var d = new Date(); vdSaveState('ok', ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2)); } }, function (e) { $('vdSaved').textContent = '저장 실패: ' + errMsg(e); vdSaveState('bad'); }); };
   var parts = [$('vdWho'), $('vdBody')], dx = dir > 0 ? -48 : 48;
-  var swap = function () { dr.v = nv; renderDrawer(); $('vdBody').scrollTop = 0; note(); };
+  var swap = function () { var sc = $('vdScroll'), top = sc.scrollTop; dr.v = nv; renderDrawer(); sc.scrollTop = top; var wq = $('vdBody').querySelector('.vq-wrap'); if (wq) wq.scrollTop = 0; vdFoldSync(); note(); };   // 접은 채로 다음 업체
   var focus = function () { var f = $('vdBody').querySelector('[data-f="price"]:not([disabled])') || $('vdBody').querySelector('input:not([disabled])'); if (f) f.focus({ preventScroll: true }); };
   if (!parts[1].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); focus(); return; }
   dr.busy = true;
