@@ -1772,10 +1772,10 @@ function expiringContracts_(contracts, today, days) {
 
 /* ------------------------------------------------------------------
  * 견적 입력용 시트: 업체별 탭, 사이트 견적 입력 표와 같은 열 순서 (복사해 사이트에 붙여넣기)
- *   A No · B Item code · C Item name · D 요청 수량 · E Need-by | F U/P · G CUR · H Vendor Qty · I UOM · J MFG · K MOQ · L Lead Time · M Shelf Life · N Supplier Remarks
+ *   A No · B Item code · C Description(없으면 Item name) · D 요청 수량 · E Need-by | F U/P · G CUR · H Vendor Qty · I UOM · J MFG · K MOQ · L Lead Time · M Shelf Life · N Supplier Remarks
  * ------------------------------------------------------------------ */
 var QUOTE_SHEET = {
-  HEAD: ['No', 'Item code', 'Item name', '요청 수량', 'Need-by', 'U/P (단가)', 'CUR', 'Vendor Qty', 'UOM', 'MFG', 'MOQ', 'Lead Time', 'Shelf Life', 'Supplier Remarks', '대체 P/N (제안 시)'],
+  HEAD: ['No', 'Item code', 'Description', '요청 수량', 'Need-by', 'U/P (단가)', 'CUR', 'Vendor Qty', 'UOM', 'MFG', 'MOQ', 'Lead Time', 'Shelf Life', 'Supplier Remarks', '대체 P/N (제안 시)'],
   FIXED: 5, WIDTHS: [40, 130, 190, 90, 150, 100, 60, 90, 60, 160, 80, 90, 110, 260, 140]
 };
 /** 견적요청서 품목 → 시트 값 (머리글 + 품목 줄). Vendor Qty·UOM 은 요청 값으로 미리 채움 */
@@ -1787,7 +1787,7 @@ function quoteSheetRows_(items) {
   };
   return [QUOTE_SHEET.HEAD.slice()].concat(items.map(function (it, i) {
     var qty = Number(toNumber_(it.qty)) || 0;
-    return [i + 1, String(it.item || ''), String(it.name || ''), qty, need(it), '', '', qty, String(it.uom || ''), '', '', '', '', '', ''];
+    return [i + 1, String(it.item || ''), String(it.desc || it.name || ''), qty, need(it), '', '', qty, String(it.uom || ''), '', '', '', '', '', ''];
   }));
 }
 /** 시트 탭 이름 (금지 글자 빼고, 겹치면 번호) */

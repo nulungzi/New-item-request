@@ -1234,6 +1234,23 @@ kbd { font: var(--fs-xs) var(--font-data); border: 1px solid var(--line-strong);
 }
 
 /* 날짜 칸 (글자 칸 + 달력 그림) */
+.dp { position: fixed; z-index: 1000; width: 268px; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 14px 40px rgba(0, 0, 0, .22); font-size: var(--fs-sm) }
+.dp-head { display: flex; align-items: center; gap: 2px; margin-bottom: 6px }
+.dp-title { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-weight: 700 }
+.dp-title select { width: auto; min-height: 28px; padding: 0 4px; border: 1px solid transparent; background: transparent; font: inherit; font-weight: 700; color: inherit; cursor: pointer }
+.dp-title select:hover, .dp-title select:focus { border-color: var(--line) }
+.dp-nav { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer }
+.dp-nav:hover { background: var(--surface-2); color: var(--ink) }
+.dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px }
+.dp-w { text-align: center; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; padding: 2px 0 4px }
+.dp-d { height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: var(--fs-sm) var(--font-data); cursor: pointer; display: flex; align-items: center; justify-content: center }
+.dp-d:hover { background: var(--accent-soft) }
+.dp-d.out { color: var(--placeholder) }
+.dp-w.sun, .dp-d.sun:not(.out):not(.sel) { color: #c2410c } .dp-w.sat, .dp-d.sat:not(.out):not(.sel) { color: var(--accent) }
+.dp-d.today { box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700 }
+.dp-d.sel { background: var(--accent); color: var(--accent-ink); font-weight: 700 }
+.dp-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.dp-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line) }
 input.dt { font-family: var(--font-data); font-variant-numeric: tabular-nums; min-width: 9.5em; padding-right: 30px !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b869c' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 8px center; background-size: 15px }
@@ -1634,7 +1651,7 @@ label.inline > input:not([type=checkbox]):not([type=radio]), label.inline > sele
       <div class="scroll tbl-cap"><table class="list" id="pricedTbl"></table></div>
     </div>
     <div class="sub" id="rfqBox">
-      <div class="sub-title"><h3>단가 없음 → 견적요청서</h3><span class="muted">Item name은 꼭 적어 주세요 · Description·QPL·UOM·Remark는 고칠 수 있습니다</span></div>
+      <div class="sub-title"><h3>단가 없음 → 견적요청서</h3><span class="muted">Description · Item name(선택) · QPL · UOM · Remark 는 고칠 수 있습니다 · Item name 은 비워도 됩니다</span></div>
       <div class="fixed-note" id="fixedNote" hidden></div>
       <div class="scroll tbl-cap"><table class="list rfq-edit" id="spotTbl"></table></div>
       <div class="rfq-title">
@@ -2706,7 +2723,7 @@ function rfqMonthNote(needBy) {   // 월 칸은 가장 이른 Need-by 달부터 
 }
 function renderRfq(list) {
   state.rfqList = list;
-  var cols = [['name', 'Item name *', 'w-name'], ['desc', 'Description', 'w-desc'], ['qpl', 'QPL (Mfg)', ''], ['uom', 'UOM', 'w-s'], ['remark', 'Remark', 'w-r']];
+  var cols = [['desc', 'Description', 'w-desc'], ['name', 'Item name (선택)', 'w-name'], ['qpl', 'QPL (Mfg)', ''], ['uom', 'UOM', 'w-s'], ['remark', 'Remark', 'w-r']];   // Item name 은 선택 (찾는 일이 많아 비워도 견적요청서를 만듦)
   var groups = state.rfqGroups = rfqGroups(list);
   $('spotTbl').innerHTML = '<tr><th>Item</th>' + cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') +
     '<th class="n">수량</th><th>Need-by</th><th>사유</th></tr>' + groups.map(function (g) {
@@ -2717,7 +2734,7 @@ function renderRfq(list) {
         return '<div class="nb-line">' + esc(x.needBy || 'ASAP') + (multi ? ' <span class="muted">· ' + fmt(x.qty) + '</span>' : '') + (note ? '<div class="warn">' + esc(note) + '</div>' : '') + '</div>';
       }).join('');
       return '<tr><td class="data nw">' + esc(r.item) + (multi ? '<div class="muted merged">' + g.rows.length + '건 → 한 줄</div>' : '') + '</td>' + cols.map(function (c) {
-          return '<td><input class="' + c[2] + '" data-k="' + esc(k) + '" data-f="' + c[0] + '" value="' + esc(e[c[0]]) + '" aria-label="' + esc(r.item + ' ' + c[1]) + '"' + (c[0] === 'name' ? ' placeholder="예: LOCTITE EA 9837.1"' : '') + '></td>';
+          return '<td><input class="' + c[2] + '" data-k="' + esc(k) + '" data-f="' + c[0] + '" value="' + esc(e[c[0]]) + '" aria-label="' + esc(r.item + ' ' + c[1]) + '"' + (c[0] === 'name' ? ' placeholder="선택 · 예: LOCTITE EA 9837.1"' : '') + '></td>';
         }).join('') +
         '<td class="n data">' + fmt(g.qty) + '</td><td class="data nw">' + needs + '</td><td class="muted">' + esc(r.reason) +
         (r.registered || itemDesc[r.item] ? '' : ' <button type="button" class="link-btn" data-reg="' + esc(r.item) + '">신규 등록</button>') + '</td></tr>';
@@ -2742,15 +2759,7 @@ $('rfqTitle').addEventListener('input', function () { state.rfqTitleEdited = thi
 $('btnRfq').onclick = function () {
   var groups = state.rfqGroups || [];
   $('rfqMsg').innerHTML = '';
-  var missing = groups.filter(function (g) { return !String(state.rfqEdit[g.key].name).trim(); });
   $('spotTbl').querySelectorAll('input.need').forEach(function (el) { el.classList.remove('need'); el.removeAttribute('aria-invalid'); });
-  if (missing.length) {
-    $('rfqMsg').innerHTML = '<span class="err">Item name을 적어 주세요: ' + esc(missing.map(function (g) { return g.first.item; }).join(', ')) + '</span>';
-    var bad = missing.map(function (g) { return [].filter.call($('spotTbl').querySelectorAll('input[data-f="name"]'), function (el) { return el.dataset.k === g.key; })[0]; }).filter(Boolean);
-    bad.forEach(function (el) { el.classList.add('need'); el.setAttribute('aria-invalid', 'true'); el.addEventListener('input', function () { el.classList.remove('need'); el.removeAttribute('aria-invalid'); }, { once: true }); });
-    if (bad[0]) { bad[0].scrollIntoView({ block: 'center', inline: 'nearest' }); bad[0].focus({ preventScroll: true }); }
-    return;
-  }
   if (!$('rfqDue').value) { $('rfqMsg').innerHTML = '<span class="err">회신 기한(due)을 골라 주세요.</span>'; $('rfqDue').focus(); return; }
   if (!needPickOk($('rfqMsg'))) return;
   openRfqPick();
@@ -3536,14 +3545,14 @@ function renderDrawer() {
     '<span>시트의 <b>줄 전체</b>를 복사하면 Item code로 맞춰 들어가고, 입력 칸만 복사하면 커서가 있는 칸부터 채웁니다.</span><span class="vq-pasted" id="vqPasted"></span>' +
       '<span class="vq-keys"><kbd>Enter</kbd>/<kbd>↓</kbd> 아래 줄 같은 칸 · <kbd>Ctrl</kbd>+<kbd>D</kbd> 위 줄 값 · 단가에 <kbd>n</kbd> = NO BID · <kbd>Alt</kbd>+<kbd>N</kbd> 그 줄 NO BID · <kbd>Alt</kbd>+<kbd>→</kbd> 다음 업체</span></div>' +
     '<div class="vq-hint" id="vqHint" aria-live="polite"></div>' +
-    '<div class="vq-wrap"><table class="vq-table"><thead><tr><th class="sticky">No</th><th>Item code</th><th>Item name</th><th>요청 수량</th><th>Need-by</th>' +
+    '<div class="vq-wrap"><table class="vq-table"><thead><tr><th class="sticky">No</th><th>Item code</th><th>Description</th><th>요청 수량</th><th>Need-by</th>' +
       '<th class="in c-nb" title="이 품목은 견적 불가 (NO BID) — 체크하면 단가 칸에 NO BID">NO BID</th>' +
       Q_COLS.map(function (k) { return '<th class="in c-' + k[0] + (Q_OPT.indexOf(k[0]) >= 0 ? ' c-opt' : '') + '">' + k[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     c.items.map(function (x, i) {
       var q = qOf(x, v), it = x.src, nb = isNb(q.price);
       if (nb && q.price !== 'NO BID') q.price = 'NO BID';   // 예전에 0 으로 넣은 값도 NO BID 로
       return '<tr class="vq' + (nb ? ' nobid' : '') + (qFilled(q) ? ' filled' : '') + '" data-i="' + i + '">' +
-        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx code">' + esc(it.item) + '</td><td class="fx nm">' + esc(it.name || '') + '</td>' +
+        '<td class="fx no sticky">' + (i + 1) + '</td><td class="fx code">' + esc(it.item) + '</td><td class="fx nm">' + esc(it.desc || it.name || '') + '</td>' +
         '<td class="fx">' + fmt(it.qty) + ' ' + esc(it.uom || '') + '</td><td class="fx">' + esc(needText(it)).replace(/, /g, '<br>') +
           (canSplit(x) ? '<button type="button" class="link-btn vq-split" data-split="' + i + '" title="Need-by 마다 단가 · 수량이 다르면 줄을 나눠 따로 입력 (모든 업체 같이)">Need-by별로 나누기</button>' : '') +
           (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(c, x)) + '</span>' : '') +
@@ -4348,10 +4357,10 @@ function renderQSum() {
     var it = x.src;
     return '<div class="q-item' + (qs.fold[i] ? ' fold' : '') + (qs.skipAt[x.at] ? ' skip' : '') + '" data-i="' + i + '">' +
       '<div class="q-head"><label class="q-incl" title="체크를 풀면 이번 구매내역서에서 빼고, 만들 때 남은 자재만 담은 다음 차수 견적요청서로 이어서 견적을 받습니다"><input type="checkbox" data-qskip="' + x.at + '"' + (qs.skipAt[x.at] ? '' : ' checked') + '> 이번에 넣기</label>' +
-        '<button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span>' + esc(it.name || '') + '</span>' +
+        '<button type="button" class="q-fold" data-qfold aria-label="' + (i + 1) + '번 펼치기 · 접기">' + ic('right') + '</button><span class="q-best" data-best></span><span class="chip chip-spot">' + (i + 1) + '</span><span class="data">' + esc(it.item) + '</span><span class="q-desc">' + esc(it.desc || it.name || '') + '</span>' +
         '<span data-pick></span><span class="q-flags" data-flags></span>' +
         (x.part !== undefined || x.sk !== undefined ? '<span class="vq-part">' + esc(lineTag(qs, x)) + '</span>' : '') +
-        '<span class="muted">' + esc(it.desc || '') + '</span><span class="muted data">수량 ' + fmt(it.qty) + ' ' + esc(it.uom || '') + ' · Need-by ' + esc(needText(it)) + '</span></div>' +
+        (it.name && it.desc ? '<span class="muted">' + esc(it.name) + '</span>' : '') + '<span class="muted data">수량 ' + fmt(it.qty) + ' ' + esc(it.uom || '') + ' · Need-by ' + esc(needText(it)) + '</span></div>' +
       dupHtml(qs, it.item) +
       '<div class="q-meta">' +
         '<label class="field">소요사업 (Program)<input data-m="program" value="' + esc(x.program) + '" placeholder="비우면 시트에서 입력" title="비워 두면 구매내역서의 소요사업 칸이 노란색으로 남아, 시트에서 나중에 채울 수 있습니다"></label>' +
@@ -4630,7 +4639,7 @@ function renderQBest() {
   $('qBest').innerHTML = !rows.length ? '' : '<h3>자재별 최저가 <span class="muted">(원화 환산 기준)</span></h3><div class="scroll"><table class="list qb-tbl"><tr><th>Item</th><th>최저가 업체</th><th class="n">원화 금액</th><th class="n">2위와 차이</th><th>선정</th></tr>' +
     rows.map(function (x) {
       var sel = qs.vendors.filter(function (v) { return x.quotes[v] && x.quotes[v].sel; })[0];
-      return '<tr><td><div class="data item-code">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.name || x.src.desc || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
+      return '<tr><td><div class="data item-code">' + esc(x.src.item) + '</div><div class="desc">' + esc(x.src.desc || x.src.name || '') + '</div></td><td class="ok">' + esc(x.best.v) + '</td>' +
         '<td class="n data">₩' + Math.round(x.best.krw).toLocaleString('ko-KR') + '</td><td class="n data">' + (x.best.gap === null ? '<span class="muted">견적 1곳</span>' : x.best.gap + '% 저렴') + '</td>' +
         '<td>' + (!sel ? '<span class="muted">아직</span>' : sel === x.best.v ? '<span class="best-tag">최저가 선정</span>' : esc(sel) + ' <span class="warn-txt">최저가 아님 · 검토 문구 확인</span>') + '</td></tr>';
     }).join('') + '</table></div>';
@@ -5862,7 +5871,7 @@ var GUIDES = [
   { id: 'rfq', view: 'new', title: '견적요청서 · 메일 초안', desc: '단가가 없는 품목으로 견적요청서를 만들고, 고른 업체에 보낼 Gmail 초안을 만듭니다.',
     points: ['양식 1 월별 수량 / 양식 2 목록형', '예전에 견적·구매한 업체 추천', '견적을 먼저 받았으면 견적요청서 없이 바로 입력'],
     steps: [
-      { id: 'r1', img: 'rfqbox', t: 'Item name · 제목 · 회신 기한', d: '같은 자재는 Need-by가 달라도 한 줄로 모입니다. Item name은 꼭 적고 Description · QPL · UOM · Remark는 고칠 수 있습니다. 제목과 회신 기한(due)을 정합니다.' },
+      { id: 'r1', img: 'rfqbox', t: 'Description · 제목 · 회신 기한', d: '같은 자재는 Need-by가 달라도 한 줄로 모입니다. Description · Item name(선택, 비워도 됨) · QPL · UOM · Remark는 고칠 수 있습니다. 제목과 회신 기한(due)을 정합니다.' },
       { id: 'r2', img: 'rfqpick', t: '양식 고르기', d: '견적요청서 만들기를 누르면 지금 품목으로 만든 두 양식의 예시가 나옵니다. 양식 1은 월별 수량, 양식 2는 Need-by마다 한 줄인 목록형입니다. 어느 양식이든 파일 이름 · 메일 제목은 처음 화면에서 정한 제목 그대로입니다 (여기서 고칠 수도 있음).' },
       { id: 'r3', img: 'draft', t: '받는 업체 · 담당자 고르기', d: '진행 중에서 메일 초안 만들기. 업체를 체크하면 담당자 전부, 담당자 n명을 펼치면 특정 담당자만 고릅니다. 모두 숨은 참조로 들어가고 받는 사람은 비워 둡니다. 메일 표에는 KE No(Item code)도 들어갑니다.' },
       { id: 'r6', img: 'draft', t: '추천 업체', d: '이 자재를 예전에 견적 냈거나 구매한 업체가 맨 위에 올라오고 최저가 n회 · 구매 n회 · 견적 n회가 붙습니다 (마우스를 올리면 회신율 · 평균 L/T). 추천 업체 모두 선택으로 한 번에 체크합니다. 자동으로 체크하지는 않습니다.' },
@@ -6396,7 +6405,7 @@ function rfqLinesOf(items) {   // Logic.gs rfqLines_ 와 같음: 한 줄 = Need-
   });
   return out;
 }
-var RV_COLS = [['item', 'Item'], ['name', 'Item name *'], ['desc', 'Description'], ['qpl', 'QPL'], ['uom', 'UOM'], ['remark', 'Remark'], ['qty', '수량 *'], ['needBy', 'Need-by'], ['program', 'Program']];
+var RV_COLS = [['item', 'Item'], ['desc', 'Description'], ['name', 'Item name'], ['qpl', 'QPL'], ['uom', 'UOM'], ['remark', 'Remark'], ['qty', '수량 *'], ['needBy', 'Need-by'], ['program', 'Program']];
 function rvKey(l) { return String(l.item || l.name || '').trim().toUpperCase(); }
 function rvSig(l) { return [rvKey(l), String(l.qty == null ? '' : l.qty).trim(), l.needBy, l.name, l.desc, l.qpl, l.uom, l.remark, l.program].join('|'); }
 function rvClass(l) {   // 새 품목 · 바뀐 줄 (칸을 옮겨 다녀도 다시 그리지 않고 표시만 바꿈)
@@ -6481,9 +6490,9 @@ $('rvModal').addEventListener('click', function (e) { if (e.target === this) rvC
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rvModal').hidden) rvClose(!!$('rvCancel').dataset.ok); });
 $('rvSave').onclick = function () {
   var lines = rv.lines.filter(function (l) { return rvKey(l) || String(l.qty || '').trim(); });
-  var miss = lines.filter(function (l) { return !String(l.name || '').trim() || !(parseFloat(String(l.qty).replace(/,/g, '')) > 0); });
+  var miss = lines.filter(function (l) { return !(parseFloat(String(l.qty).replace(/,/g, '')) > 0); });   // Item name 은 선택
   if (!lines.length) { $('rvMsg').textContent = '품목이 한 줄 이상 있어야 합니다.'; return; }
-  if (miss.length) { $('rvMsg').textContent = 'Item name 과 수량(0보다 큼)을 적어 주세요: ' + miss.map(function (l) { return l.item || '(빈 Item)'; }).join(', '); return; }
+  if (miss.length) { $('rvMsg').textContent = '수량(0보다 큼)을 적어 주세요: ' + miss.map(function (l) { return l.item || '(빈 Item)'; }).join(', '); return; }
   var b = this, r = rv.rec, noFile = !r.direct && !$('rvFileOn').checked;
   if (rv.lose && rv.lose.length && !b.dataset.ok) { twoStep(b, '견적도 빼고 저장', 4000); $('rvMsg').textContent = '견적을 입력한 자재를 뺍니다. 맞으면 한 번 더 누르세요.'; return; }
   twoStepReset(b);
@@ -7227,16 +7236,96 @@ function dtUpgrade(el) {
 }
 function dtScan(root) { (root.querySelectorAll ? root : document).querySelectorAll('input[type="date"]').forEach(dtUpgrade); }
 function dtDispatch(el) { el._dtLast = el.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
-function dtPicker(el) {   // 달력: 잠깐 진짜 날짜 칸을 그 자리에 두고 열기
-  var p = document.createElement('input'), r = el.getBoundingClientRect();
-  p.type = 'date'; p.tabIndex = -1; p.setAttribute('aria-hidden', 'true');
-  p.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.bottom + 'px;width:' + r.width + 'px;height:1px;opacity:0;border:0;padding:0;z-index:200';
-  if (dtValid(el.value)) p.value = el.value;
-  document.body.appendChild(p);
-  var done = function () { if (p.value) { el.value = p.value; el.classList.remove('dt-bad'); dtDispatch(el); } p.remove(); el.focus({ preventScroll: true }); };
-  p.addEventListener('change', done); p.addEventListener('blur', function () { setTimeout(function () { if (p.isConnected) p.remove(); }, 200); });
-  try { p.showPicker(); } catch (e) { p.focus(); try { p.click(); } catch (e2) {} }
+/* 달력: 화면 안에 직접 그리는 달력 (Apps Script 웹 앱은 다른 도메인 틀(iframe) 안이라 브라우저 날짜 칸의 showPicker() 가 막혀 달력이 안 뜸)
+   오른쪽 달력 그림 누르기 · Alt+↓ 로 열고, 날짜 누르기 · 화살표 + Enter 로 고름. Esc · 바깥 누르기로 닫힘 */
+var dp = { el: null, box: null, y: 0, m: 0, f: '' };
+function dpYmd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function dpToday() { return dpYmd(new Date()); }
+function dtPicker(el, kb) {
+  if (dp.box && dp.el === el) { dpClose(); return; }
+  dpClose();
+  var v = dtValid(el.value) ? el.value : '', base = v ? new Date(v + 'T00:00:00') : new Date();
+  dp.el = el; dp.y = base.getFullYear(); dp.m = base.getMonth(); dp.f = v || dpToday();
+  var box = document.createElement('div');
+  box.className = 'dp'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '날짜 고르기');
+  box.addEventListener('mousedown', function (e) { if (!e.target.closest('select')) e.preventDefault(); });   // 날짜 칸 포커스 유지
+  box.addEventListener('click', dpClick);
+  box.addEventListener('keydown', dpKey);
+  document.body.appendChild(box); dp.box = box;
+  dpRender(); dpPlace();
+  if (kb) dpFocusDay();
 }
+function dpClose(back) {
+  if (!dp.box) return;
+  dp.box.remove(); dp.box = null;
+  var el = dp.el; dp.el = null;
+  if (back && el && el.isConnected) el.focus({ preventScroll: true });
+}
+function dpRender() {
+  var y = dp.y, m = dp.m, first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), today = dpToday(), sel = dtValid(dp.el.value) ? dp.el.value : '';
+  var yrs = []; for (var k = y - 5; k <= y + 6; k++) yrs.push(k);
+  var h = '<div class="dp-head"><button type="button" class="dp-nav" data-dpm="-12" aria-label="작년">«</button><button type="button" class="dp-nav" data-dpm="-1" aria-label="지난달">‹</button>' +
+    '<span class="dp-title"><select class="dp-y" aria-label="년">' + yrs.map(function (k) { return '<option' + (k === y ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>년 ' +
+    '<select class="dp-m" aria-label="월">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<option value="' + (k - 1) + '"' + (k - 1 === m ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>월</span>' +
+    '<button type="button" class="dp-nav" data-dpm="1" aria-label="다음 달">›</button><button type="button" class="dp-nav" data-dpm="12" aria-label="내년">»</button></div>' +
+    '<div class="dp-grid" role="grid">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<span class="dp-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</span>'; }).join('');
+  for (var i = 0; i < 42; i++) {
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), ymd = dpYmd(d);
+    h += '<button type="button" class="dp-d' + (d.getMonth() !== m ? ' out' : '') + (ymd === today ? ' today' : '') + (ymd === sel ? ' sel' : '') + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-dpd="' + ymd + '" tabindex="' + (ymd === dp.f ? '0' : '-1') + '" aria-label="' + ymd + '"' + (ymd === sel ? ' aria-selected="true"' : '') + '>' + d.getDate() + '</button>';
+  }
+  h += '</div><div class="dp-foot"><button type="button" class="link-btn" data-dpd="' + today + '">오늘</button>' + (dp.el.value ? '<button type="button" class="link-btn" data-dpclear>지우기</button>' : '') + '<button type="button" class="link-btn" data-dpclose>닫기</button></div>';
+  dp.box.innerHTML = h;
+  dp.box.querySelector('.dp-y').onchange = function () { dp.y = +this.value; dp.f = dpClamp(dp.f); dpRender(); };
+  dp.box.querySelector('.dp-m').onchange = function () { dp.m = +this.value; dp.f = dpClamp(dp.f); dpRender(); };
+}
+function dpClamp(f) {   // 보는 달이 바뀌면 키보드 위치도 그 달 같은 날로
+  var d = +String(f).slice(8, 10) || 1, last = new Date(dp.y, dp.m + 1, 0).getDate();
+  return dpYmd(new Date(dp.y, dp.m, Math.min(d, last)));
+}
+function dpPlace() {
+  if (!dp.box || !dp.el) return;
+  var r = dp.el.getBoundingClientRect(), b = dp.box, w = b.offsetWidth, hgt = b.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+  if (r.bottom < 0 || r.top > vh) { dpClose(); return; }   // 날짜 칸이 화면 밖으로 스크롤되면 닫음
+  var top = r.bottom + 4 + hgt > vh && r.top - 4 - hgt > 0 ? r.top - 4 - hgt : r.bottom + 4;
+  b.style.left = Math.max(8, Math.min(r.right - w, vw - w - 8)) + 'px';
+  b.style.top = Math.max(8, Math.min(top, vh - hgt - 8)) + 'px';
+}
+function dpPick(ymd) {
+  var el = dp.el; if (!el) return;
+  el.value = ymd; el.classList.remove('dt-bad');
+  dpClose(true);
+  dtDispatch(el);
+}
+function dpClick(e) {
+  var t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.dpm) { var n = new Date(dp.y, dp.m + (+t.dataset.dpm), 1); dp.y = n.getFullYear(); dp.m = n.getMonth(); dp.f = dpClamp(dp.f); dpRender(); dpPlace(); return; }
+  if (t.dataset.dpd) { dpPick(t.dataset.dpd); return; }
+  if (t.hasAttribute('data-dpclear')) { var el = dp.el; el.value = ''; dpClose(true); dtDispatch(el); return; }
+  if (t.hasAttribute('data-dpclose')) dpClose(true);
+}
+function dpFocusDay() { var b = dp.box && dp.box.querySelector('[data-dpd="' + dp.f + '"].dp-d'); if (b) b.focus({ preventScroll: true }); }
+function dpKey(e) {
+  var t = e.target;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dpClose(true); return; }
+  if (!t.classList.contains('dp-d')) return;
+  var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (e.key === 'PageUp' || e.key === 'PageDown') { var n = new Date(dp.y, dp.m + (e.key === 'PageUp' ? -1 : 1), 1); dp.y = n.getFullYear(); dp.m = n.getMonth(); dp.f = dpClamp(dp.f); e.preventDefault(); dpRender(); dpFocusDay(); return; }
+  if (!step) return;
+  e.preventDefault();
+  var d = new Date(dp.f + 'T00:00:00'); d.setDate(d.getDate() + step); dp.f = dpYmd(d);
+  if (d.getMonth() !== dp.m || d.getFullYear() !== dp.y) { dp.y = d.getFullYear(); dp.m = d.getMonth(); dpRender(); }
+  else dp.box.querySelectorAll('.dp-d').forEach(function (b) { b.tabIndex = b.dataset.dpd === dp.f ? 0 : -1; });
+  dpFocusDay();
+}
+(function () {
+  document.addEventListener('mousedown', function (e) { if (dp.box && !dp.box.contains(e.target) && e.target !== dp.el) dpClose(); }, true);
+  window.addEventListener('keydown', function (e) {   // 달력이 열려 있으면 Esc 는 달력만 닫음 (창이 같이 닫히지 않게)
+    if (dp.box && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dpClose(true); }
+    else if (dp.box && e.target === dp.el && e.key === 'Tab') dpClose();
+  }, true);
+  window.addEventListener('scroll', function () { if (dp.box) dpPlace(); }, true);
+  window.addEventListener('resize', function () { if (dp.box) dpPlace(); });
+})();
 (function () {
   dtScan(document);
   if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType !== 1) return; if (n.matches && n.matches('input[type="date"]')) dtUpgrade(n); else if (n.querySelector && n.querySelector('input[type="date"]')) dtScan(n); }); }); })
@@ -7267,7 +7356,9 @@ function dtPicker(el) {   // 달력: 잠깐 진짜 날짜 칸을 그 자리에 �
     if (el.value !== el._dtLast) dtDispatch(el);
   }, true);
   document.addEventListener('keydown', function (e) {
-    var el = e.target; if (!isDt(el) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var el = e.target; if (!isDt(el)) return;
+    if (e.altKey && e.key === 'ArrowDown') { e.preventDefault(); dtPicker(el, true); return; }   // Alt+↓ 달력 (키보드)
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     var v = el.value, atEnd = el.selectionStart === v.length && el.selectionEnd === v.length;
     if ((e.key === 'Tab' && !e.shiftKey) || ((e.key === '-' || e.key === '.' || e.key === '/') && atEnd)) {
       if (!atEnd) return;
@@ -7283,7 +7374,6 @@ function dtPicker(el) {   // 달력: 잠깐 진짜 날짜 칸을 그 자리에 �
       el.value = segs.join('-') + '-';
       return;
     }
-    if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); dtPicker(el); }
   }, true);
   document.addEventListener('paste', function (e) {
     var el = e.target; if (!isDt(el)) return;

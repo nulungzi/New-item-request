@@ -697,7 +697,6 @@ test('견적요청서 수정: 새 파일(예전 파일은 이름만 바꿈), 견
   ctx.apiCreateRfqDraft({ recordId: r.recordId, bcc: ['a@hexcel.com'], vendors: ['Hexcel'] });
   ctx.apiSaveQuotes(r.recordId, { vendors: ['Hexcel'], items: [{ quotes: { Hexcel: { price: '10' } } }, { quotes: { Hexcel: { price: '3' } } }] });
   clock = '2026-11-16 11:00';
-  assert.throws(() => ctx.apiReviseRfq({ recordId: r.recordId, items: [{ item: 'K9', qty: 1 }] }), /Item name/);
   const v = ctx.apiReviseRfq({ recordId: r.recordId, baseDate: '2026-11-16', items: [{ item: 'K1', name: 'A', uom: 'EA', qty: 5, needBy: '2027-01-10' }, { item: 'K3', name: 'C', uom: 'KT', qty: 4, needBy: '2027-03-01' }] });
   assert.deepStrictEqual(JSON.parse(JSON.stringify([v.rev.no, v.rev.added, v.rev.removed])), [1, ['K3'], ['K2']]);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(v.rev.changes.map(c => c.kind).sort())), ['added', 'changed', 'removed']);   // [Revised] 메일 표 (K1 수량 · K2 삭제 · K3 추가)

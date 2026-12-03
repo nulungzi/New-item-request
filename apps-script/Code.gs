@@ -1211,8 +1211,7 @@ function apiReviseRfq_(payload) {
   if (spotLive_(rec)) throw new Error('이미 견적 구매내역서를 만든 견적요청서는 고칠 수 없습니다. 만든 견적 구매내역서를 지우면(기록 삭제 또는 파일 휴지통) 다시 고칠 수 있습니다.');
   var lines = (payload.items || []).filter(function (l) { return String(l.item || l.name || '').trim() && (Number(toNumber_(l.qty)) || 0) > 0; });
   if (!lines.length) throw new Error('견적요청서에 넣을 품목이 없습니다 (Item 과 수량을 적어 주세요).');
-  var bad = lines.filter(function (l) { return !String(l.name || '').trim(); }).map(function (l) { return l.item; });
-  if (bad.length && !rec.direct) throw new Error('Item name 을 적어 주세요: ' + bad.join(', '));
+  // Item name 은 선택 (비워도 견적요청서를 만듦 — 찾는 일이 많음)
   var list = rfqTemplateOf_(rec) === 'list';
   // KE No: 자재정보에 있는지 지금 다시 확인 (수정 창에서 더한 자재 · 그 사이 등록한 자재도 파일 · 메일에 같은 규칙)
   try {
@@ -1299,7 +1298,7 @@ function fillQuoteSheet_(found, rec, ss, name, folder) {
     ['2. NO BID 는 U/P 칸에 NO BID 라고 적습니다. CUR 은 USD·EUR·JPY·SGD·KRW.'],
     ['3. 줄 전체(A~N)를 복사해 사이트 → 진행 중 → 그 업체 견적 입력 창 표에 붙여넣으면 Item code 로 맞춰 들어갑니다.'],
     ['4. 입력 칸(F~N)만 복사했다면 사이트 표에서 같은 칸을 누르고 붙여넣으세요.'],
-    ['A~E열(No·Item code·Item name·요청 수량·Need-by)은 견적요청서 그대로이니 고치지 마세요.']]);
+    ['A~E열(No·Item code·Description·요청 수량·Need-by)은 견적요청서 그대로이니 고치지 마세요.']]);
   guide.getRange(1, 1).setFontWeight('bold').setFontSize(12);
   guide.setColumnWidth(1, 900);
   rec.vendors.forEach(function (v) {
