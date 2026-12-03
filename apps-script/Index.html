@@ -3427,12 +3427,30 @@ function vdFoldInit() {
   var sc = $('vdScroll');
   $('vdFold').onclick = function () { vdFold($('vdFold').getAttribute('aria-expanded') !== 'false', true); };
   sc.addEventListener('scroll', vdFoldSync, { passive: true });
-  sc.addEventListener('wheel', function (e) {   // 표 안에서 휠: 내릴 때는 위를 먼저 접고, 올릴 때는 표 맨 위에서 위를 펼침
+  /* 표 안에서 휠: 한 번의 휠 동작(이벤트 간격 220ms 안 · 트랙패드 관성 포함)을 한 묶음으로 봄.
+     내릴 때: 위가 펼쳐져 있으면 한 번에 부드럽게 접고 그 동작의 나머지는 버림(표는 다음 동작부터 스크롤).
+     올릴 때: 표를 맨 위까지 올린 그 동작에서는 펼치지 않고 표 맨 위에 걸쳐 멈춤 → 다음 동작에서 한 번에 부드럽게 펼침 */
+  var wg = { t: 0 };
+  sc.addEventListener('wheel', function (e) {
     var wrap = e.target.closest && e.target.closest('.vq-wrap');
     if (!wrap || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * sc.clientHeight : e.deltaY, max = vdFoldMax();
-    if (dy > 0 && sc.scrollTop < max - 1) { e.preventDefault(); sc.scrollTop = Math.min(max, sc.scrollTop + dy); }
-    else if (dy < 0 && wrap.scrollTop <= 0 && sc.scrollTop > 0) { e.preventDefault(); sc.scrollTop = Math.max(0, sc.scrollTop + dy); }
+    var now = e.timeStamp || performance.now(), dy = e.deltaY, max = vdFoldMax();
+    if (now - wg.t > 220) wg = { block: '', moved: false };
+    wg.t = now;
+    if (dy > 0) {
+      if (wg.block === 'up') { e.preventDefault(); return; }
+      if (sc.scrollTop < max - 1) { e.preventDefault(); if (!wg.block) { wg.block = 'down'; vdFold(true, true); } return; }
+      if (wg.block === 'down') e.preventDefault();   // 접은 동작의 나머지(관성)는 표를 움직이지 않음
+      return;
+    }
+    if (dy < 0) {
+      if (wg.block === 'down') { e.preventDefault(); return; }
+      if (wrap.scrollTop > 0) { wg.moved = true; return; }   // 표가 먼저 올라감 (기본 스크롤)
+      if (sc.scrollTop <= 0) return;                         // 이미 펼쳐져 있음
+      e.preventDefault();                                     // 위로 이어서 스크롤되지 않게 (표 맨 위에 걸침)
+      if (wg.moved || wg.block) return;                       // 표를 맨 위까지 올린 그 동작이면 여기서 멈춤
+      wg.block = 'up'; vdFold(false, true);
+    }
   }, { passive: false });
   if (window.ResizeObserver) new ResizeObserver(vdFitTable).observe(sc); else window.addEventListener('resize', vdFitTable);
 }
